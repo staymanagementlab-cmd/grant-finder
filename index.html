@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>지원사업 찾기</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root {
+  color-scheme: light dark;
+  --ground: #F4F6F8;
+  --card: #FFFFFF;
+  --fill: #F2F4F7;
+  --line: #E5E8EB;
+  --text: #111214;
+  --mid: #333D4B;
+  --quiet: #64707D;
+  --faint: #5E6A78;
+  --key: #1E4D3B;
+  --key-ink: #1E4D3B;
+  --key-soft: #E3EFE9;
+  --on-key: #FFFFFF;
+  --link: #1B64DA;
+  --warn-ink: #8A4B08;
+  --warn-bg: #FDF1DF;
+  --check-edge: #7C8693;
+  --dot: #C5CCD6;
+  --toast-bg: #16211C;
+  --toast-fg: #FFFFFF;
+  --radius: 20px;
+  --radius-sm: 12px;
+  --radius-slide: 16px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #111827;
+    --card: #1A2333;
+    --fill: #232E42;
+    --line: #2B3650;
+    --text: #F4F5F7;
+    --mid: #D5DBE5;
+    --quiet: #A9B3C1;
+    --faint: #8E9AAB;
+    --key: #6FD3A8;
+    --key-ink: #86DFB8;
+    --key-soft: rgba(111, 211, 168, .16);
+    --on-key: #0B1A14;
+    --link: #7AB0FF;
+    --warn-ink: #F2C078;
+    --warn-bg: rgba(146, 64, 14, .30);
+    --check-edge: #8C97A8;
+    --dot: #3D4B63;
+    --toast-bg: #E7F4EE;
+    --toast-fg: #0E1820;
+  }
+}
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Malgun Gothic', sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-appearance: none; appearance: none; background: none; border: 0; padding: 0; }
+a { color: inherit; }
+h1, h2, p, ol, ul { margin: 0; }
+:focus-visible { outline: 3px solid var(--key); outline-offset: 2px; }
+.glyph {
+  width: 20px; height: 20px; flex: none; display: inline-block; vertical-align: middle;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ---------- shell ---------- */
+.wrap { width: 100%; max-width: 780px; margin: 0 auto; padding: 18px 16px calc(40px + env(safe-area-inset-bottom)); }
+.head { display: grid; gap: 8px; padding: 4px 2px 0; margin-bottom: 18px; }
+.head h1 {
+  font-size: clamp(26px, 6.6vw, 36px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.16;
+  text-wrap: balance;
+}
+.lead { font-size: 16.5px; font-weight: 500; color: var(--quiet); line-height: 1.5; }
+.lead strong { color: var(--mid); font-weight: 700; }
+.steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14.5px; font-weight: 600; color: var(--mid); line-height: 1.4; }
+.steps .sn { color: var(--key-ink); font-weight: 800; }
+.steps .arr { color: var(--quiet); font-weight: 500; }
+
+.layout { display: grid; gap: 16px; }
+.col { display: grid; gap: 16px; align-content: start; min-width: 0; }
+
+/* ---------- card ---------- */
+.card {
+  display: grid; gap: 14px; align-content: start; min-width: 0;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 22px 18px;
+}
+#promptCard { scroll-margin-top: 14px; }
+.card-head { display: grid; gap: 4px; }
+.card-head h2 { font-size: 20px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.3; color: var(--text); }
+.card-head p { font-size: 14.5px; font-weight: 500; color: var(--quiet); line-height: 1.5; }
+.card-head--form { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 12px; }
+.ch-text { display: grid; gap: 4px; min-width: 0; }
+
+/* ---------- form ---------- */
+.form { display: grid; gap: 14px; }
+.field { min-width: 0; }
+.flabel { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--mid); line-height: 1.3; }
+.tag { font-size: 13px; font-weight: 500; color: var(--quiet); }
+
+.yearctl { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.year-label { font-size: 13.5px; font-weight: 500; color: var(--quiet); }
+.seg { display: inline-flex; gap: 2px; padding: 3px; background: var(--fill); border-radius: 999px; max-width: 100%; }
+.seg-btn {
+  min-height: 44px; padding: 0 13px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  font-size: 17px; font-weight: 700; color: var(--quiet);
+  transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+}
+.seg-btn:active { transform: scale(.97); }
+.seg-btn.is-on { background: var(--key); color: var(--on-key); font-weight: 800; }
+.seg-tag { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; opacity: .82; }
+
+/* checkbox (drawn) */
+input.cb { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
+.box {
+  flex: none; width: 26px; height: 26px; border-radius: 8px;
+  border: 1.5px solid var(--check-edge); background: transparent;
+  display: grid; place-items: center;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+.box .glyph { width: 16px; height: 16px; stroke-width: 3; color: var(--on-key); opacity: 0; transition: opacity 120ms ease-out; }
+input.cb:checked + .box { background: var(--key); border-color: var(--key); }
+input.cb:checked + .box .glyph { opacity: 1; }
+input.cb:focus-visible + .box { outline: 3px solid var(--key); outline-offset: 2px; }
+
+.check-row {
+  display: flex; align-items: center; gap: 12px; min-height: 62px;
+  padding: 10px 14px; border-radius: var(--radius-sm); background: var(--fill); cursor: pointer;
+}
+.ctext { display: grid; gap: 2px; min-width: 0; }
+.ctitle { font-size: 17px; font-weight: 700; color: var(--text); line-height: 1.35; }
+.csub { font-size: 14px; font-weight: 500; color: var(--quiet); line-height: 1.4; }
+
+.ctl {
+  width: 100%; min-width: 0; height: 54px; padding: 0 14px; border: 0; border-radius: var(--radius-sm);
+  background: var(--fill); color: var(--text); font-size: 17px; font-weight: 500; line-height: 1.3;
+  transition: box-shadow 120ms ease-out, background-color 140ms;
+}
+.ctl::placeholder { color: var(--faint); opacity: 1; font-weight: 500; }
+.ctl:focus { outline: none; box-shadow: inset 0 0 0 2px var(--key); }
+input.ctl::-webkit-calendar-picker-indicator { display: none !important; opacity: 0; }
+.sel-wrap { position: relative; }
+select.ctl { -webkit-appearance: none; appearance: none; padding-right: 42px; cursor: pointer; }
+select.ctl.is-empty { color: var(--faint); }
+select.ctl option { background: var(--card); color: var(--text); }
+.sel-chev { position: absolute; right: 13px; top: 50%; margin-top: -9px; width: 18px; height: 18px; color: var(--quiet); pointer-events: none; }
+
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.grid-2--stack { grid-template-columns: minmax(0, 1fr); }
+.sub-input { margin-top: 8px; }
+
+.chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.chips .cap { flex: 0 0 100%; font-size: 14px; font-weight: 500; color: var(--quiet); line-height: 1.4; }
+.chip {
+  min-height: 46px; padding: 0 16px; border-radius: 999px; background: var(--fill); color: var(--text);
+  display: inline-flex; align-items: center; font-size: 15.5px; font-weight: 600;
+  transition: transform 120ms ease-out, background-color 140ms;
+}
+.chip:active { transform: scale(.97); }
+
+.btn-soft {
+  width: 100%; min-height: 52px; padding: 8px 14px; border-radius: var(--radius-sm);
+  background: var(--key-soft); color: var(--key-ink);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.35; text-align: center;
+  transition: transform 120ms ease-out, background-color 140ms;
+}
+.btn-soft:active { transform: scale(.985); }
+
+/* ---------- prompt ---------- */
+.prompt { background: var(--fill); border-radius: var(--radius-sm); padding: 16px 14px; display: grid; gap: 4px; }
+.pline { font-size: 17px; line-height: 1.64; color: var(--text); font-weight: 500; }
+.pline.lead { font-weight: 800; letter-spacing: -0.01em; }
+.pline.lead .hl { font-weight: 800; }
+.pline.scope { font-weight: 700; color: var(--mid); }
+.pline.rule, .pline.me { font-weight: 500; color: var(--mid); }
+.hl { color: var(--key-ink); font-weight: 700; }
+.num { color: var(--quiet); font-weight: 500; }
+
+.opts { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 16px; }
+.opt { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; cursor: pointer; font-size: 15.5px; font-weight: 600; color: var(--mid); line-height: 1.35; }
+
+.btn-primary {
+  width: 100%; min-height: 60px; padding: 10px 16px; border-radius: var(--radius-sm);
+  background: var(--key); color: var(--on-key);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 19px; font-weight: 800; letter-spacing: -0.01em;
+  transition: transform 120ms ease-out, background-color 140ms;
+}
+.btn-primary:active { transform: scale(.985); }
+.btn-primary .glyph { display: none; width: 22px; height: 22px; stroke-width: 2.6; }
+.btn-primary.is-done .glyph { display: inline-block; }
+.hint { font-size: 14px; font-weight: 500; color: var(--quiet); line-height: 1.5; }
+.nb { white-space: nowrap; }
+.w-only { display: none; }
+
+/* ---------- 가로 스와이프 캐러셀 ---------- */
+.cw { display: grid; gap: 10px; min-width: 0; }
+.carousel {
+  position: relative; display: flex; gap: 10px; min-width: 0;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; -ms-overflow-style: none;
+  overscroll-behavior-x: contain;
+}
+.carousel::-webkit-scrollbar { display: none; }
+.carousel::after { content: ""; flex: 0 0 34px; }
+.slide {
+  flex: 0 0 calc(100% - 44px); min-width: 0;
+  scroll-snap-align: start; scroll-snap-stop: always;
+}
+.slide:focus-visible { outline-offset: -3px; }
+.dots { display: flex; justify-content: center; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 999px; background: var(--dot); transition: width 160ms ease-out, background-color 160ms ease-out; }
+.dot.is-on { width: 22px; background: var(--key); }
+
+/* ---------- 4단계 스와이프 위저드 ---------- */
+.wizard { display: grid; gap: 10px; min-width: 0; }
+.wz-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; min-width: 0; }
+.wz-now { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.wz-count { font-size: 15px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.wz-count b { font-size: 21px; font-weight: 800; color: var(--key-ink); }
+.wz-name { font-size: 19px; font-weight: 800; color: var(--text); letter-spacing: -0.015em; line-height: 1.3; }
+.wz-dots { display: flex; align-items: center; margin: -8px 0 -8px auto; }
+.wz-dot { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 999px; }
+.wz-dot i { display: block; width: 9px; height: 9px; border-radius: 999px; background: var(--dot); transition: width 160ms ease-out, background-color 160ms ease-out, transform 120ms ease-out; }
+.wz-dot.is-past i { background: var(--key-ink); opacity: .5; }
+.wz-dot.is-on i { width: 24px; background: var(--key); opacity: 1; }
+.wz-dot:active i { transform: scale(.86); }
+.wz-track {
+  position: relative; display: flex; gap: 10px; min-width: 0;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior-x: contain;
+}
+.wz-track::-webkit-scrollbar { display: none; }
+.wz-track::after { content: ""; flex: 0 0 34px; }
+.wz-slide { flex: 0 0 calc(100% - 44px); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.wz-shead { display: none; }
+.wz-body { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.wz-tip { font-size: 14px; font-weight: 500; color: var(--quiet); line-height: 1.5; }
+.wz-nav { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 10px; }
+.wz-btn {
+  min-height: 52px; padding: 6px 10px; border-radius: var(--radius-sm);
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  font-size: 17px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3;
+  transition: transform 120ms ease-out, background-color 140ms, opacity 140ms;
+}
+.wz-btn .glyph { width: 20px; height: 20px; stroke-width: 2.4; }
+.wz-btn:active { transform: scale(.98); }
+.wz-prev { background: var(--fill); color: var(--mid); }
+.wz-prev:disabled { opacity: .42; cursor: default; }
+.wz-next { background: var(--key); color: var(--on-key); }
+
+/* ---------- official links (slide card) ---------- */
+.link-row {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  min-height: 122px; padding: 18px 16px; border-radius: var(--radius-slide);
+  background: var(--fill); text-decoration: none; color: var(--text);
+  transition: transform 120ms ease-out, background-color 140ms;
+}
+.link-row:active { transform: scale(.985); }
+.lr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%; min-width: 0; }
+.lr-title { font-size: 18px; font-weight: 700; color: var(--text); line-height: 1.35; min-width: 0; overflow-wrap: break-word; }
+.lr-title--call .glyph { width: 20px; height: 20px; color: var(--link); vertical-align: -4px; margin-right: 4px; }
+.lr-ic { width: 20px; height: 20px; color: var(--link); margin-top: 2px; }
+.lr-sub { font-size: 14px; font-weight: 500; color: var(--quiet); line-height: 1.45; }
+.lr-url { color: var(--link); font-weight: 600; }
+
+/* ---------- policy fund schedule (slide card) ---------- */
+.sched { list-style: none; padding: 0; margin: 0; }
+.scard { display: flex; flex-direction: column; gap: 4px; min-height: 168px; padding: 18px 16px; border-radius: var(--radius-slide); background: var(--fill); }
+.sdate { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; font-size: 21px; font-weight: 800; color: var(--key-ink); line-height: 1.3; letter-spacing: -0.015em; }
+.sdate small { font-size: 14px; font-weight: 600; color: var(--quiet); letter-spacing: 0; }
+.stitle { margin-top: 2px; font-size: 19px; font-weight: 700; color: var(--text); line-height: 1.35; }
+.sdesc { font-size: 15px; font-weight: 500; color: var(--quiet); line-height: 1.5; }
+.caution {
+  display: flex; align-items: flex-start; gap: 8px; padding: 12px 14px; border-radius: var(--radius-sm);
+  background: var(--warn-bg); color: var(--warn-ink); font-size: 14.5px; font-weight: 600; line-height: 1.5;
+}
+.caution .glyph { width: 20px; height: 20px; margin-top: 1px; }
+.caution strong { font-weight: 800; }
+.fine { display: grid; gap: 4px; }
+.fine p { font-size: 14px; font-weight: 500; color: var(--quiet); line-height: 1.55; }
+
+/* ---------- provinces ---------- */
+.picked { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 14.5px; font-weight: 500; color: var(--quiet); line-height: 1.4; }
+.picked .glyph { width: 18px; height: 18px; color: var(--key-ink); }
+.picked strong { color: var(--key-ink); font-weight: 700; }
+.provs { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.prov {
+  min-height: 46px; padding: 4px 6px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--fill); color: var(--text); text-decoration: none;
+  font-size: 15.5px; font-weight: 600; white-space: nowrap;
+  transition: transform 120ms ease-out, background-color 140ms;
+}
+.prov:active { transform: scale(.96); }
+.prov.is-picked { background: var(--key); color: var(--on-key); font-weight: 800; }
+
+/* ---------- footer ---------- */
+.law { display: grid; gap: 6px; margin-top: 20px; padding: 0 4px; }
+.law p { font-size: 14px; font-weight: 500; color: var(--quiet); line-height: 1.6; }
+.law p.mark { margin-top: 4px; font-weight: 700; color: var(--mid); }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 10px); max-width: calc(100vw - 32px); z-index: 50;
+  padding: 12px 18px; border-radius: 14px;
+  background: var(--toast-bg); color: var(--toast-fg);
+  font-size: 15px; font-weight: 600; line-height: 1.45; text-align: center;
+  box-shadow: 0 8px 28px rgb(0 0 0 / .18);
+  opacity: 0; pointer-events: none;
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- wider screens ---------- */
+@media (min-width: 520px) {
+  .grid-2--stack { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+}
+@media (min-width: 640px) {
+  .wrap { padding: 26px 24px calc(56px + env(safe-area-inset-bottom)); }
+  .head { margin-bottom: 22px; }
+  .card { padding: 28px 26px; gap: 16px; }
+  .card-head h2 { font-size: 21px; }
+  .form { gap: 16px; }
+  .layout, .col { gap: 18px; }
+  .grid-2 { gap: 12px; }
+}
+@media (min-width: 1000px) {
+  .wrap { max-width: 1080px; padding: 32px 28px calc(64px + env(safe-area-inset-bottom)); }
+  .head { margin-bottom: 24px; }
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .col { gap: 20px; }
+  .law { margin-top: 26px; }
+  /* PC: 캐러셀 대신 그리드로 펼침 */
+  .carousel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; overflow: visible; scroll-snap-type: none; }
+  .carousel::after { display: none; }
+  .slide { flex: none; }
+  .dots { display: none; }
+  .lr-head { gap: 6px; }
+  .lr-title { font-size: 17px; }
+  .lr-ic { width: 18px; height: 18px; }
+  .w-only { display: inline; }
+  .n-only { display: none; }
+  /* PC: 위저드 4단계를 세로로 모두 펼침 */
+  .wz-top, .wz-nav { display: none; }
+  .wz-track { display: grid; gap: 0; overflow: visible; scroll-snap-type: none; }
+  .wz-track::after { display: none; }
+  .wz-slide { flex: none; padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--line); }
+  .wz-slide:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
+  .wz-shead { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 16.5px; font-weight: 800; color: var(--mid); letter-spacing: -0.01em; line-height: 1.3; }
+  .wz-n { width: 24px; height: 24px; flex: none; border-radius: 999px; background: var(--key-soft); color: var(--key-ink); display: inline-grid; place-items: center; font-size: 13.5px; font-weight: 800; }
+  .wz-body { gap: 16px; }
+}
+@media (max-width: 359px) {
+  .wz-slide { flex: 0 0 calc(100% - 28px); }
+  .wz-track::after { flex: 0 0 18px; }
+  .seg-btn { padding: 0 9px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false">
+  <symbol id="glyph-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="glyph-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="glyph-chevron-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="glyph-chevron-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="glyph-phone" viewBox="0 0 24 24"><path d="M21.5 16.6v2.6a2 2 0 0 1-2.2 2 19.6 19.6 0 0 1-8.5-3 19.3 19.3 0 0 1-6-6 19.6 19.6 0 0 1-3-8.6 2 2 0 0 1 2-2.2h2.6a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L7.4 8.9a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></symbol>
+  <symbol id="glyph-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/></symbol>
+  <symbol id="glyph-map-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.7-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.3 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></symbol>
+</svg>
+
+<main class="wrap">
+  <header class="head">
+    <h1>내 동네 지원사업 공고 찾기</h1>
+    <p class="lead">동네와 업종을 고르면 <strong>AI 비서에게 붙여넣을 지시문</strong>이 저절로 만들어져요.</p>
+    <p class="steps">
+      <span><span class="sn">①</span> 동네 고르기</span>
+      <span class="arr" aria-hidden="true">→</span>
+      <span><span class="sn">②</span> 지시문 복사</span>
+      <span class="arr" aria-hidden="true">→</span>
+      <span><span class="sn">③</span> AI 비서에 붙여넣기</span>
+    </p>
+  </header>
+
+  <div class="layout">
+    <div class="col">
+
+      <!-- ===== 내 가게 정보 (4단계 스와이프) ===== -->
+      <section class="card" aria-labelledby="h-form">
+        <header class="card-head">
+          <h2 id="h-form">내 가게 정보</h2>
+          <p><span class="n-only">네 단계만 고르면 지시문이 완성돼요. 옆으로 밀거나 [다음]을 누르세요.</span><span class="w-only">네 단계만 고르면 아래 지시문이 바로 바뀌어요.</span></p>
+        </header>
+
+        <div class="wizard">
+          <div class="wz-top">
+            <p class="wz-now" aria-live="polite"><span class="wz-count"><b id="wzNow">1</b> / 4</span><span class="wz-name" id="wzName">연도 · 전국</span></p>
+            <div class="wz-dots" id="wzDots" role="group" aria-label="단계 바로 가기">
+              <button type="button" class="wz-dot is-on" data-step="0" aria-label="1단계 연도 · 전국" aria-current="step"><i></i></button>
+              <button type="button" class="wz-dot" data-step="1" aria-label="2단계 시·도"><i></i></button>
+              <button type="button" class="wz-dot" data-step="2" aria-label="3단계 시·군 · 구"><i></i></button>
+              <button type="button" class="wz-dot" data-step="3" aria-label="4단계 업종 · 업력"><i></i></button>
+            </div>
+          </div>
+
+          <div class="wz-track" id="wzTrack" tabindex="0" role="group" aria-roledescription="4단계 입력" aria-label="내 가게 정보 4단계 · 옆으로 밀거나 다음 버튼으로 이동">
+
+            <!-- 1단계: 연도 · 전국 -->
+            <section class="wz-slide" data-step="0" aria-label="1단계 연도 · 전국">
+              <p class="wz-shead" aria-hidden="true"><span class="wz-n">1</span>연도 · 전국</p>
+              <div class="wz-body">
+                <div class="yearctl">
+                  <span class="year-label" id="yearLab">기준 연도</span>
+                  <div class="seg" id="yearSeg" role="group" aria-labelledby="yearLab">
+                    <button type="button" class="seg-btn" data-offset="-1">2026</button>
+                    <button type="button" class="seg-btn is-on" data-offset="0" aria-pressed="true">2027<span class="seg-tag">올해</span></button>
+                    <button type="button" class="seg-btn" data-offset="1">2028</button>
+                  </div>
+                </div>
+                <label class="check-row" for="nation">
+                  <input type="checkbox" class="cb" id="nation" checked>
+                  <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+                  <span class="ctext">
+                    <span class="ctitle">① 전국 공통</span>
+                    <span class="csub">전국 어디서나 받을 수 있는 정부·공공기관 사업</span>
+                  </span>
+                </label>
+                <button type="button" class="btn-soft" id="exampleBtn">예시로 채우기 · 경남 창원시 진해구</button>
+              </div>
+            </section>
+
+            <!-- 2단계: 시·도 -->
+            <section class="wz-slide" data-step="1" aria-label="2단계 시·도">
+              <p class="wz-shead" aria-hidden="true"><span class="wz-n">2</span>시·도</p>
+              <div class="wz-body">
+                <div class="field">
+                  <label class="flabel" for="sido">② 시·도</label>
+                  <div class="sel-wrap">
+                    <select class="ctl is-empty" id="sido">
+                      <option value="">고르세요</option>
+                      <option value="서울특별시">서울특별시</option>
+                      <option value="부산광역시">부산광역시</option>
+                      <option value="대구광역시">대구광역시</option>
+                      <option value="인천광역시">인천광역시</option>
+                      <option value="광주광역시">광주광역시</option>
+                      <option value="대전광역시">대전광역시</option>
+                      <option value="울산광역시">울산광역시</option>
+                      <option value="세종특별자치시">세종특별자치시</option>
+                      <option value="경기도">경기도</option>
+                      <option value="강원특별자치도">강원특별자치도</option>
+                      <option value="충청북도">충청북도</option>
+                      <option value="충청남도">충청남도</option>
+                      <option value="전북특별자치도">전북특별자치도</option>
+                      <option value="전라남도">전라남도</option>
+                      <option value="경상북도">경상북도</option>
+                      <option value="경상남도">경상남도</option>
+                      <option value="제주특별자치도">제주특별자치도</option>
+                    </select>
+                    <svg class="glyph sel-chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+                  </div>
+                </div>
+                <p class="wz-tip">시·도를 고르면 다음 단계에서 그 지역의 시·군·구를 바로 고를 수 있어요.</p>
+              </div>
+            </section>
+
+            <!-- 3단계: 시·군 · 구 -->
+            <section class="wz-slide" data-step="2" aria-label="3단계 시·군 · 구">
+              <p class="wz-shead" aria-hidden="true"><span class="wz-n">3</span>시·군 · 구</p>
+              <div class="wz-body">
+                <div class="grid-2">
+                  <div class="field">
+                    <label class="flabel" for="sigungu">③ 시·군</label>
+                    <input class="ctl" id="sigungu" type="text" placeholder="예: 창원시" autocomplete="off" list="sigunguList" enterkeyhint="next">
+                    <datalist id="sigunguList"></datalist>
+                  </div>
+                  <div class="field">
+                    <label class="flabel" for="gu">④ 구 <span class="tag">선택</span></label>
+                    <input class="ctl" id="gu" type="text" placeholder="예: 진해구" autocomplete="off" list="guList" enterkeyhint="done">
+                    <datalist id="guList"></datalist>
+                  </div>
+                </div>
+                <div class="chips" id="sggChips" hidden aria-label="주요 시·군 빠른 선택"></div>
+                <p class="wz-tip">구가 없거나 잘 모르면 비워 둬도 돼요.</p>
+              </div>
+            </section>
+
+            <!-- 4단계: 업종 · 업력 -->
+            <section class="wz-slide" data-step="3" aria-label="4단계 업종 · 업력">
+              <p class="wz-shead" aria-hidden="true"><span class="wz-n">4</span>업종 · 업력</p>
+              <div class="wz-body">
+                <div class="grid-2 grid-2--stack">
+                  <div class="field">
+                    <label class="flabel" for="industry">업종</label>
+                    <div class="sel-wrap">
+                      <select class="ctl is-empty" id="industry">
+                        <option value="">고르세요</option>
+                        <option value="음식점·카페·치킨배달">음식점·카페·치킨배달</option>
+                        <option value="소매·도매">소매·도매</option>
+                        <option value="미용·서비스">미용·서비스</option>
+                        <option value="제조·공방">제조·공방</option>
+                        <option value="숙박·여행">숙박·여행</option>
+                        <option value="교육·학원">교육·학원</option>
+                        <option value="수리·건설">수리·건설</option>
+                        <option value="기타">기타 (직접 입력)</option>
+                      </select>
+                      <svg class="glyph sel-chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+                    </div>
+                    <input class="ctl sub-input" id="industryText" type="text" placeholder="업종 직접 입력 · 예: 세탁소" aria-label="업종 직접 입력" autocomplete="off" hidden>
+                  </div>
+                  <div class="field">
+                    <label class="flabel" for="tenure">업력</label>
+                    <div class="sel-wrap">
+                      <select class="ctl is-empty" id="tenure">
+                        <option value="">고르세요</option>
+                        <option value="6개월 미만">6개월 미만</option>
+                        <option value="6개월~1년">6개월~1년</option>
+                        <option value="1~3년">1~3년</option>
+                        <option value="3~7년">3~7년</option>
+                        <option value="7년 이상">7년 이상</option>
+                      </select>
+                      <svg class="glyph sel-chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+                    </div>
+                  </div>
+                </div>
+                <p class="wz-tip">업종·업력은 골라도 되고, 비워 두면 지역 기준으로만 찾아 드려요.</p>
+              </div>
+            </section>
+          </div>
+
+          <div class="wz-nav">
+            <button type="button" class="wz-btn wz-prev" id="wzPrev" disabled aria-label="이전 단계로">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg><span>이전</span>
+            </button>
+            <button type="button" class="wz-btn wz-next" id="wzNext" aria-label="다음 단계로">
+              <span id="wzNextLabel">다음</span><svg class="glyph" aria-hidden="true"><use id="wzNextIcon" href="#glyph-chevron-right"></use></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== 지시문 ===== -->
+      <section class="card" id="promptCard" aria-labelledby="h-prompt">
+        <header class="card-head">
+          <h2 id="h-prompt">AI 비서에게 붙여넣을 지시문</h2>
+          <p>복사해서 피클 같은 AI 비서 대화창에 그대로 붙여넣으세요.</p>
+        </header>
+        <div class="prompt" id="promptBox" role="region" aria-label="생성된 지시문" tabindex="0"></div>
+        <div class="opts" role="group" aria-label="지시문 조건">
+          <label class="opt"><input type="checkbox" class="cb" id="optClosed" checked><span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span><span>마감된 공고·지난해 제외</span></label>
+          <label class="opt"><input type="checkbox" class="cb" id="optOfficial"><span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span><span>공식 링크만</span></label>
+          <label class="opt"><input type="checkbox" class="cb" id="optShare"><span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span><span>단톡방 공유용 5줄 요약</span></label>
+        </div>
+        <button type="button" class="btn-primary" id="copyBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>
+          <span id="copyLabel">지시문 복사하기</span>
+        </button>
+        <p class="hint" id="promptHint" hidden></p>
+        <p class="hint">복사 버튼이 안 되면 지시문을 길게 눌러 직접 복사해도 돼요.</p>
+      </section>
+    </div>
+
+    <div class="col">
+
+      <!-- ===== 주관기관 공식 링크 (가로 스와이프) ===== -->
+      <section class="card" aria-labelledby="h-links">
+        <header class="card-head">
+          <h2 id="h-links">주관기관 공식 링크</h2>
+          <p><span class="n-only">옆으로 넘겨서 공고 원문 확인·신청 사이트를 열어 보세요.</span><span class="w-only">공고 원문 확인과 실제 신청은 공식 사이트에서 하세요.</span></p>
+        </header>
+        <div class="cw">
+          <div class="carousel" id="linksCarousel" aria-label="주관기관 공식 링크 6곳 · 가로로 넘기기" tabindex="0">
+            <a class="slide link-row" href="https://ols.semas.or.kr" target="_blank" rel="noopener noreferrer">
+              <span class="lr-head"><span class="lr-title">소상공인정책자금 접수</span><svg class="glyph lr-ic" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></span>
+              <span class="lr-sub"><span class="lr-url">ols.semas.or.kr</span> · 온라인 신청</span>
+            </a>
+            <a class="slide link-row" href="https://www.sbiz24.kr" target="_blank" rel="noopener noreferrer">
+              <span class="lr-head"><span class="lr-title">소상공인24</span><svg class="glyph lr-ic" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></span>
+              <span class="lr-sub"><span class="lr-url">sbiz24.kr</span> · 지원사업 신청·확인</span>
+            </a>
+            <a class="slide link-row" href="https://www.bizinfo.go.kr" target="_blank" rel="noopener noreferrer">
+              <span class="lr-head"><span class="lr-title">기업마당</span><svg class="glyph lr-ic" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></span>
+              <span class="lr-sub"><span class="lr-url">bizinfo.go.kr</span> · 전국+지자체 공고 통합 검색</span>
+            </a>
+            <a class="slide link-row" href="https://www.mss.go.kr" target="_blank" rel="noopener noreferrer">
+              <span class="lr-head"><span class="lr-title">중소벤처기업부</span><svg class="glyph lr-ic" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></span>
+              <span class="lr-sub"><span class="lr-url">mss.go.kr</span> · 공고 원문 확인</span>
+            </a>
+            <a class="slide link-row" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">
+              <span class="lr-head"><span class="lr-title">정부24</span><svg class="glyph lr-ic" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></span>
+              <span class="lr-sub"><span class="lr-url">gov.kr</span> · 내 조건 맞춤 혜택</span>
+            </a>
+            <a class="slide link-row" href="tel:15330100">
+              <span class="lr-head"><span class="lr-title lr-title--call"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>소상공인통합콜센터 1533-0100</span></span>
+              <span class="lr-sub">전화 연결 · 내선 1번</span>
+            </a>
+          </div>
+          <div class="dots" id="linksDots" aria-hidden="true"><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        </div>
+      </section>
+
+      <!-- ===== 2027년 1월 정책자금 일정 (가로 스와이프) ===== -->
+      <section class="card" aria-labelledby="h-sched">
+        <header class="card-head">
+          <h2 id="h-sched">2027년 1월 주요 정책자금 일정</h2>
+          <p>중소벤처기업부 공고 <span class="nb">제2026-705호</span> · <span class="nb">2026-12-29</span> 기준</p>
+        </header>
+        <div class="cw">
+          <ol class="carousel sched" id="schedCarousel" aria-label="2027년 1월 정책자금 일정 4건 · 가로로 넘기기" tabindex="0">
+            <li class="slide scard">
+              <span class="sdate">1월 4일<small>월요일</small></span>
+              <strong class="stitle">대리대출</strong>
+              <span class="sdesc">대환대출 · 일시적경영애로자금 · 재해자금</span>
+            </li>
+            <li class="slide scard">
+              <span class="sdate">1월 11일<small>월요일</small></span>
+              <strong class="stitle">직접대출</strong>
+              <span class="sdesc">신용취약소상공인자금 · 재도전특별자금 등</span>
+            </li>
+            <li class="slide scard">
+              <span class="sdate">1월 26일<small>화요일</small></span>
+              <strong class="stitle">성장촉진자금</strong>
+              <span class="sdesc">직접대출</span>
+            </li>
+            <li class="slide scard">
+              <span class="sdate">3월 중</span>
+              <strong class="stitle">이차보전</strong>
+              <span class="sdesc">일정은 별도 안내</span>
+            </li>
+          </ol>
+          <div class="dots" id="schedDots" aria-hidden="true"><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        </div>
+        <p class="caution">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-alert-circle"></use></svg>
+          <span><strong>본인 신청 원칙</strong> · 브로커(대행) 주의 — 수수료를 요구하거나 대신 신청해 주겠다는 곳은 조심하세요.</span>
+        </p>
+        <div class="fine">
+          <p>※ 대리대출은 신청 순서가 아니라 대출 실행 순서 기준으로 예산 소진 시까지 접수해요.</p>
+          <p>※ 위 일정은 2027년 1월 공고 기준이에요. 이후 일정과 자격·금리는 ols.semas.or.kr 또는 1533-0100에서 확인하세요.</p>
+        </div>
+      </section>
+
+      <!-- ===== 시·도별 공식 홈페이지 ===== -->
+      <section class="card" aria-labelledby="h-prov">
+        <header class="card-head">
+          <h2 id="h-prov">시·도별 공식 홈페이지 17곳</h2>
+          <p>시·도청 누리집에서 ‘소상공인 지원사업’을 검색하면 그 지역 공고가 나와요.</p>
+        </header>
+        <p class="picked">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>
+          <span>내가 고른 지역</span>
+          <strong id="pickedRegion">아직 고르지 않았어요</strong>
+        </p>
+        <div class="provs">
+          <a class="prov" data-sido="서울특별시" href="https://www.seoul.go.kr" target="_blank" rel="noopener noreferrer">서울</a>
+          <a class="prov" data-sido="부산광역시" href="https://www.busan.go.kr" target="_blank" rel="noopener noreferrer">부산</a>
+          <a class="prov" data-sido="대구광역시" href="https://www.daegu.go.kr" target="_blank" rel="noopener noreferrer">대구</a>
+          <a class="prov" data-sido="인천광역시" href="https://www.incheon.go.kr" target="_blank" rel="noopener noreferrer">인천</a>
+          <a class="prov" data-sido="광주광역시" href="https://www.gwangju.go.kr" target="_blank" rel="noopener noreferrer">광주</a>
+          <a class="prov" data-sido="대전광역시" href="https://www.daejeon.go.kr" target="_blank" rel="noopener noreferrer">대전</a>
+          <a class="prov" data-sido="울산광역시" href="https://www.ulsan.go.kr" target="_blank" rel="noopener noreferrer">울산</a>
+          <a class="prov" data-sido="세종특별자치시" href="https://www.sejong.go.kr" target="_blank" rel="noopener noreferrer">세종</a>
+          <a class="prov" data-sido="경기도" href="https://www.gg.go.kr" target="_blank" rel="noopener noreferrer">경기</a>
+          <a class="prov" data-sido="강원특별자치도" href="https://state.gwd.go.kr" target="_blank" rel="noopener noreferrer">강원</a>
+          <a class="prov" data-sido="충청북도" href="https://www.chungbuk.go.kr" target="_blank" rel="noopener noreferrer">충북</a>
+          <a class="prov" data-sido="충청남도" href="https://www.chungnam.go.kr" target="_blank" rel="noopener noreferrer">충남</a>
+          <a class="prov" data-sido="전북특별자치도" href="https://www.jeonbuk.go.kr" target="_blank" rel="noopener noreferrer">전북</a>
+          <a class="prov" data-sido="전라남도" href="https://www.jeonnam.go.kr" target="_blank" rel="noopener noreferrer">전남</a>
+          <a class="prov" data-sido="경상북도" href="https://www.gb.go.kr" target="_blank" rel="noopener noreferrer">경북</a>
+          <a class="prov" data-sido="경상남도" href="https://www.gyeongnam.go.kr" target="_blank" rel="noopener noreferrer">경남</a>
+          <a class="prov" data-sido="제주특별자치도" href="https://www.jeju.go.kr" target="_blank" rel="noopener noreferrer">제주</a>
+        </div>
+        <div class="fine">
+          <p>※ 17곳 모두 시·도청 대표 홈페이지예요. 공고 전용 페이지가 아니라서 누리집 안에서 검색해 주세요.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="law">
+    <p>※ 연도·공고·조건은 수시로 바뀔 수 있으니 신청 전 반드시 주관기관 공식 링크 원문 또는 1533-0100에서 확인하세요.</p>
+    <p>※ 소상공인 정책자금은 본인 신청 원칙이며 제3자(브로커) 대행 시 불이익이 발생할 수 있습니다.</p>
+    <p class="mark">※ 본 도구는 피클(Pickle) 기준으로 제작됐습니다. · 나도 AI 비서 있다</p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var PREFIX = 'grantfinder.v1.';
+  var CURRENT_YEAR = new Date().getFullYear();
+  var CIRCLE = ['①', '②', '③', '④', '⑤', '⑥'];
+  var MIN_OFFSET = -1, MAX_OFFSET = 1;
+
+  var SIDO_INFO = {
+    '서울특별시': { short: '서울', metro: true },
+    '부산광역시': { short: '부산', metro: true },
+    '대구광역시': { short: '대구', metro: true },
+    '인천광역시': { short: '인천', metro: true },
+    '광주광역시': { short: '광주', metro: true },
+    '대전광역시': { short: '대전', metro: true },
+    '울산광역시': { short: '울산', metro: true },
+    '세종특별자치시': { short: '세종', metro: true },
+    '경기도': { short: '경기', metro: false },
+    '강원특별자치도': { short: '강원', metro: false },
+    '충청북도': { short: '충북', metro: false },
+    '충청남도': { short: '충남', metro: false },
+    '전북특별자치도': { short: '전북', metro: false },
+    '전라남도': { short: '전남', metro: false },
+    '경상북도': { short: '경북', metro: false },
+    '경상남도': { short: '경남', metro: false },
+    '제주특별자치도': { short: '제주', metro: false }
+  };
+
+  /* 시·군 (도 지역) */
+  var SGG_BY_SIDO = {
+    '경기도': ['수원시','고양시','용인시','성남시','부천시','화성시','안산시','남양주시','평택시','안양시','시흥시','파주시','의정부시','김포시','광주시','광명시','군포시','하남시','오산시','이천시','안성시','구리시','의왕시','포천시','양주시','동두천시','과천시','여주시','연천군','가평군','양평군'],
+    '강원특별자치도': ['춘천시','원주시','강릉시','동해시','태백시','속초시','삼척시','홍천군','횡성군','영월군','평창군','정선군','철원군','화천군','양구군','인제군','고성군','양양군'],
+    '충청북도': ['청주시','충주시','제천시','보은군','옥천군','영동군','증평군','진천군','괴산군','음성군','단양군'],
+    '충청남도': ['천안시','공주시','보령시','아산시','서산시','논산시','계룡시','당진시','금산군','부여군','서천군','청양군','홍성군','예산군','태안군'],
+    '전북특별자치도': ['전주시','군산시','익산시','정읍시','남원시','김제시','완주군','진안군','무주군','장수군','임실군','순창군','고창군','부안군'],
+    '전라남도': ['목포시','여수시','순천시','나주시','광양시','담양군','곡성군','구례군','고흥군','보성군','화순군','장흥군','강진군','해남군','영암군','무안군','함평군','영광군','장성군','완도군','진도군','신안군'],
+    '경상북도': ['포항시','경주시','김천시','안동시','구미시','영주시','영천시','상주시','문경시','경산시','의성군','청송군','영양군','영덕군','청도군','고령군','성주군','칠곡군','예천군','봉화군','울진군','울릉군'],
+    '경상남도': ['창원시','김해시','진주시','양산시','거제시','통영시','사천시','밀양시','함안군','창녕군','고성군','남해군','하동군','산청군','함양군','거창군','합천군','의령군'],
+    '제주특별자치도': ['제주시','서귀포시']
+  };
+
+  /* 구 (광역시·특별자치시) */
+  var GU_BY_SIDO = {
+    '서울특별시': ['종로구','중구','용산구','성동구','광진구','동대문구','중랑구','성북구','강북구','도봉구','노원구','은평구','서대문구','마포구','양천구','강서구','구로구','금천구','영등포구','동작구','관악구','서초구','강남구','송파구','강동구'],
+    '부산광역시': ['중구','서구','동구','영도구','부산진구','동래구','남구','북구','해운대구','사하구','금정구','강서구','연제구','수영구','사상구','기장군'],
+    '대구광역시': ['중구','동구','서구','남구','북구','수성구','달서구','달성군','군위군'],
+    '인천광역시': ['중구','동구','미추홀구','연수구','남동구','부평구','계양구','서구','강화군','옹진군'],
+    '광주광역시': ['동구','서구','남구','북구','광산구'],
+    '대전광역시': ['동구','중구','서구','유성구','대덕구'],
+    '울산광역시': ['중구','남구','동구','북구','울주군']
+  };
+
+  /* 구가 있는 시 (도 지역) */
+  var GU_BY_CITY = {
+    '창원시': ['의창구','성산구','마산합포구','마산회원구','진해구'],
+    '수원시': ['장안구','권선구','팔달구','영통구'],
+    '성남시': ['수정구','중원구','분당구'],
+    '안양시': ['만안구','동안구'],
+    '안산시': ['상록구','단원구'],
+    '고양시': ['덕양구','일산동구','일산서구'],
+    '용인시': ['처인구','기흥구','수지구'],
+    '청주시': ['상당구','서원구','흥덕구','청원구'],
+    '천안시': ['동남구','서북구'],
+    '전주시': ['완산구','덕진구'],
+    '포항시': ['남구','북구']
+  };
+
+  var INDUSTRY_VALUES = ['', '음식점·카페·치킨배달', '소매·도매', '미용·서비스', '제조·공방', '숙박·여행', '교육·학원', '수리·건설', '기타'];
+  var TENURE_VALUES = ['', '6개월 미만', '6개월~1년', '1~3년', '3~7년', '7년 이상'];
+
+  var EXAMPLE = {
+    sido: '경상남도', sigungu: '창원시', gu: '진해구',
+    industry: '음식점·카페·치킨배달', industryText: '', tenure: '3~7년'
+  };
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function store(key, val) { try { localStorage.setItem(PREFIX + key, String(val)); } catch (e) {} }
+  function load(key) { try { return localStorage.getItem(PREFIX + key); } catch (e) { return null; } }
+
+  var el = {
+    nation: $('nation'), sido: $('sido'), sigungu: $('sigungu'), gu: $('gu'),
+    industry: $('industry'), industryText: $('industryText'), tenure: $('tenure'),
+    optClosed: $('optClosed'), optOfficial: $('optOfficial'), optShare: $('optShare'),
+    promptBox: $('promptBox'), promptHint: $('promptHint'), copyBtn: $('copyBtn'), copyLabel: $('copyLabel'),
+    toast: $('toast'), pickedRegion: $('pickedRegion'), chips: $('sggChips'),
+    sggList: $('sigunguList'), guList: $('guList'), yearSeg: $('yearSeg'),
+    wzTrack: $('wzTrack'), wzDots: $('wzDots'), wzPrev: $('wzPrev'), wzNext: $('wzNext'),
+    wzNextLabel: $('wzNextLabel'), wzNextIcon: $('wzNextIcon'), wzNow: $('wzNow'), wzName: $('wzName'),
+    promptCard: $('promptCard')
+  };
+
+  var yearOffset = 0;
+  var promptText = '';
+  var toastTimer = null;
+  var copyTimer = null;
+
+  /* ---------- helpers ---------- */
+  function has(obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); }
+
+  function sggListFor(sido) { return sido && has(SGG_BY_SIDO, sido) ? SGG_BY_SIDO[sido] : []; }
+
+  function guListFor(sido, sigungu) {
+    if (sido && has(GU_BY_SIDO, sido)) return GU_BY_SIDO[sido];
+    if (sigungu && has(GU_BY_CITY, sigungu)) return GU_BY_CITY[sigungu];
+    return [];
+  }
+
+  function setOptions(datalist, arr) {
+    while (datalist.firstChild) datalist.removeChild(datalist.firstChild);
+    for (var i = 0; i < arr.length; i++) {
+      var o = document.createElement('option');
+      o.value = arr[i];
+      datalist.appendChild(o);
+    }
+  }
+
+  /* ---------- render ---------- */
+  function renderYearSeg() {
+    var btns = el.yearSeg.querySelectorAll('.seg-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var off = parseInt(btns[i].getAttribute('data-offset'), 10);
+      var yy = CURRENT_YEAR + off;
+      btns[i].innerHTML = esc(yy) + (off === 0 ? '<span class="seg-tag">올해</span>' : '');
+      var on = (off === yearOffset);
+      btns[i].classList.toggle('is-on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+  }
+
+  function updatePicked() {
+    var bits = [el.sido.value, el.sigungu.value.trim(), el.gu.value.trim()].filter(Boolean);
+    el.pickedRegion.textContent = bits.length ? bits.join(' ') : '아직 고르지 않았어요';
+    var links = document.querySelectorAll('.prov');
+    for (var i = 0; i < links.length; i++) {
+      var on = links[i].getAttribute('data-sido') === el.sido.value;
+      links[i].classList.toggle('is-picked', on);
+      if (on) links[i].setAttribute('aria-current', 'true');
+      else links[i].removeAttribute('aria-current');
+    }
+  }
+
+  function renderGeo(rebuildChips) {
+    var sido = el.sido.value;
+    var info = sido && has(SIDO_INFO, sido) ? SIDO_INFO[sido] : null;
+    var sgg = sggListFor(sido);
+    setOptions(el.sggList, sgg);
+    var isMetro = info ? !!info.metro : false;
+    el.sigungu.placeholder = isMetro ? '비워 두세요' : '예: 창원시';
+    setOptions(el.guList, guListFor(sido, el.sigungu.value.trim()));
+
+    el.sido.classList.toggle('is-empty', !sido);
+    el.industry.classList.toggle('is-empty', !el.industry.value);
+    el.tenure.classList.toggle('is-empty', !el.tenure.value);
+
+    var sgVal = el.sigungu.value.trim();
+    if (!isMetro && sgg.length && !sgVal) {
+      if (rebuildChips || el.chips.getAttribute('data-sido') !== sido) {
+        el.chips.innerHTML = '';
+        var cap = document.createElement('span');
+        cap.className = 'cap';
+        cap.textContent = '주요 시·군 빠른 선택';
+        el.chips.appendChild(cap);
+        var pick = sgg.slice(0, 6);
+        for (var i = 0; i < pick.length; i++) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'chip';
+          b.setAttribute('data-val', pick[i]);
+          b.textContent = pick[i];
+          el.chips.appendChild(b);
+        }
+        el.chips.setAttribute('data-sido', sido);
+      }
+      el.chips.hidden = false;
+    } else {
+      el.chips.hidden = true;
+    }
+    updatePicked();
+  }
+
+  function buildPrompt() {
+    var y = CURRENT_YEAR + yearOffset;
+    var prevY = y - 1;
+    var nation = el.nation.checked;
+    var sido = el.sido.value;
+    var sg = el.sigungu.value.trim();
+    var gu = el.gu.value.trim();
+    var industry = el.industry.value;
+    var indText = el.industryText.value.trim();
+    var tenure = el.tenure.value;
+    var exclude = el.optClosed.checked;
+    var official = el.optOfficial.checked;
+    var share = el.optShare.checked;
+
+    var lines = [];
+    lines.push({
+      cls: 'lead',
+      html: '[<span class="hl">' + esc(y) + '년</span>] 우리 가게가 받을 수 있는 지원사업·정책자금을',
+      plain: '[' + y + '년] 우리 가게가 받을 수 있는 지원사업·정책자금을'
+    });
+
+    var levels = [];
+    if (nation) levels.push('전국 공통');
+    if (sido) levels.push(sido);
+    if (sg) levels.push(sg);
+    if (gu) levels.push(gu);
+
+    var fallback = false;
+    if (levels.length === 0) {
+      fallback = true;
+      lines.push({
+        cls: 'scope',
+        html: '<span class="hl">전국 공통</span> 기준으로 검색해서 빠짐없이 정리해 줘.',
+        plain: '전국 공통 기준으로 검색해서 빠짐없이 정리해 줘.'
+      });
+    } else if (levels.length === 1) {
+      lines.push({
+        cls: 'scope',
+        html: '<span class="hl">' + esc(levels[0]) + '</span> 기준으로 검색해서 빠짐없이 정리해 줘.',
+        plain: levels[0] + ' 기준으로 검색해서 빠짐없이 정리해 줘.'
+      });
+    } else {
+      var hp = [], pp = [];
+      for (var i = 0; i < levels.length; i++) {
+        hp.push('<span class="num">' + CIRCLE[i] + '</span> <span class="hl">' + esc(levels[i]) + '</span>');
+        pp.push(CIRCLE[i] + ' ' + levels[i]);
+      }
+      var tail = '까지 함께 검색해서 빠짐없이 정리해 줘.';
+      lines.push({ cls: 'scope', html: hp.join(' ') + tail, plain: pp.join(' ') + tail });
+    }
+
+    if (exclude) {
+      var ex = '- 이미 마감됐거나 ' + prevY + '년 이하 과거 공고는 제외해 줘.';
+      lines.push({ cls: 'rule', html: esc(ex), plain: ex });
+    } else {
+      var ex2 = '- 이미 마감된 공고나 ' + prevY + '년 이하 과거 공고도 함께 보여 주고, 신청 가능 여부를 표시해 줘.';
+      lines.push({ cls: 'rule', html: esc(ex2), plain: ex2 });
+    }
+    if (official) {
+      var of = '- 주관기관(정부·지자체·공공기관) 공식 링크만 넣고, 출처가 불분명한 블로그·카페 링크는 빼 줘.';
+      lines.push({ cls: 'rule', html: esc(of), plain: of });
+    }
+
+    var head = '- 항목마다 [사업명 · 접수기간 · 지원 금액/조건 · 대상/제외 · 문의전화 · 주관기관 공식 링크]를 표로 보여 줘.';
+    lines.push({ cls: 'rule', html: esc(head), plain: head });
+
+    var regionText = (sido || sg || gu) ? [sido, sg, gu].filter(Boolean).join(' ') : '전국';
+    var indName = industry === '기타' ? (indText || '기타 업종') : industry;
+    var meHtml = '- 내 가게: 지역 [<span class="hl">' + esc(regionText) + '</span>]';
+    var mePlain = '- 내 가게: 지역 [' + regionText + ']';
+    if (indName) {
+      meHtml += ' / 업종 [<span class="hl">' + esc(indName) + '</span>]';
+      mePlain += ' / 업종 [' + indName + ']';
+    }
+    if (tenure) {
+      meHtml += ' / 업력 [<span class="hl">' + esc(tenure) + '</span>]';
+      mePlain += ' / 업력 [' + tenure + ']';
+    }
+    lines.push({ cls: 'me', html: meHtml, plain: mePlain });
+
+    if (share) {
+      var sh = "- 다 찾은 뒤 단톡방에 붙여넣을 수 있게 '단톡방 공유용 5줄 요약'을 따로 만들어 줘. (매장명·개인정보 없이)";
+      lines.push({ cls: 'rule', html: esc(sh), plain: sh });
+    }
+
+    return { lines: lines, missingIndustry: !indName, missingTenure: !tenure, fallback: fallback };
+  }
+
+  function renderPrompt() {
+    var m = buildPrompt();
+    promptText = m.lines.map(function (l) { return l.plain; }).join('\n');
+
+    var box = el.promptBox;
+    while (box.firstChild) box.removeChild(box.firstChild);
+    for (var i = 0; i < m.lines.length; i++) {
+      var d = document.createElement('div');
+      d.className = 'pline ' + m.lines[i].cls;
+      d.innerHTML = m.lines[i].html;
+      box.appendChild(d);
+    }
+
+    var msgs = [];
+    if (m.missingIndustry || m.missingTenure) msgs.push('업종·업력을 고르면 조건에 맞는 공고만 더 정확히 찾아 줘요.');
+    if (m.fallback) msgs.push('지역을 고르지 않아 전국 공통 기준으로 만들었어요.');
+    if (msgs.length) {
+      el.promptHint.textContent = msgs.join(' ');
+      el.promptHint.hidden = false;
+    } else {
+      el.promptHint.textContent = '';
+      el.promptHint.hidden = true;
+    }
+  }
+
+  /* ---------- persistence (user changes only) ---------- */
+  function syncIndustryText() {
+    var isEtc = el.industry.value === '기타';
+    el.industryText.hidden = !isEtc;
+    el.industry.classList.toggle('is-empty', !el.industry.value);
+  }
+
+  function restore() {
+    var v;
+    v = load('nation'); if (v === '0' || v === '1') el.nation.checked = (v === '1');
+    v = load('sido'); if (v !== null && has(SIDO_INFO, v)) el.sido.value = v;
+    v = load('sigungu'); if (v !== null) el.sigungu.value = v;
+    v = load('gu'); if (v !== null) el.gu.value = v;
+    v = load('industry'); if (v !== null && INDUSTRY_VALUES.indexOf(v) !== -1) el.industry.value = v;
+    v = load('industryText'); if (v !== null) el.industryText.value = v;
+    v = load('tenure'); if (v !== null && TENURE_VALUES.indexOf(v) !== -1) el.tenure.value = v;
+    v = load('yearOffset'); if (v !== null && (v === '-1' || v === '0' || v === '1')) yearOffset = parseInt(v, 10);
+    v = load('optClosed'); if (v === '0' || v === '1') el.optClosed.checked = (v === '1');
+    v = load('optOfficial'); if (v === '0' || v === '1') el.optOfficial.checked = (v === '1');
+    v = load('optShare'); if (v === '0' || v === '1') el.optShare.checked = (v === '1');
+  }
+
+  function renderAll(rebuildChips) {
+    renderYearSeg();
+    syncIndustryText();
+    renderGeo(rebuildChips !== false);
+    renderPrompt();
+  }
+
+  /* ---------- 가로 스와이프 캐러셀 인디케이터 ---------- */
+  function setupCarousel(car, dots) {
+    if (!car || !dots) return;
+    var slides = Array.prototype.slice.call(car.querySelectorAll('.slide'));
+    var dotsArr = Array.prototype.slice.call(dots.querySelectorAll('.dot'));
+    if (!slides.length) return;
+    var raf = null;
+    function update() {
+      raf = null;
+      var sl = car.scrollLeft;
+      var best = 0, bd = Infinity;
+      for (var i = 0; i < slides.length; i++) {
+        var d = Math.abs(slides[i].offsetLeft - sl);
+        if (d < bd) { bd = d; best = i; }
+      }
+      for (var j = 0; j < dotsArr.length; j++) dotsArr[j].classList.toggle('is-on', j === best);
+    }
+    function queue() { if (raf === null) raf = window.requestAnimationFrame(update); }
+    car.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    update();
+  }
+
+  /* ---------- 4단계 스와이프 위저드 ---------- */
+  var WZ_NAMES = ['연도 · 전국', '시·도', '시·군 · 구', '업종 · 업력'];
+  var wzStep = 0;
+  var wzLock = null;        // 점·버튼으로 이동하는 동안 스크롤 이벤트가 단계를 되돌리지 않게
+  var wzLockTimer = null;
+  var wzRaf = null;
+
+  function wzSlides() { return el.wzTrack.querySelectorAll('.wz-slide'); }
+  function wzReduce() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+  function wzApply(i) {
+    wzStep = i;
+    el.wzNow.textContent = String(i + 1);
+    el.wzName.textContent = WZ_NAMES[i];
+    var dots = el.wzDots.querySelectorAll('.wz-dot');
+    for (var k = 0; k < dots.length; k++) {
+      var on = k === i;
+      dots[k].classList.toggle('is-on', on);
+      dots[k].classList.toggle('is-past', k < i);
+      if (on) dots[k].setAttribute('aria-current', 'step');
+      else dots[k].removeAttribute('aria-current');
+    }
+    el.wzPrev.disabled = (i === 0);
+    var last = (i === WZ_NAMES.length - 1);
+    el.wzNextLabel.textContent = last ? '지시문 보기' : '다음';
+    el.wzNextIcon.setAttribute('href', last ? '#glyph-chevron-down' : '#glyph-chevron-right');
+    el.wzNext.setAttribute('aria-label', last ? '완성된 지시문 카드로 내려가기' : '다음 단계로');
+    el.wzNext.classList.toggle('is-last', last);
+  }
+
+  function wzGo(i, instant) {
+    var slides = wzSlides();
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    wzLock = i;
+    clearTimeout(wzLockTimer);
+    wzLockTimer = setTimeout(function () { wzLock = null; wzSync(); }, 700);
+    wzApply(i);
+    el.wzTrack.scrollTo({ left: slides[i].offsetLeft, behavior: (instant || wzReduce()) ? 'auto' : 'smooth' });
+  }
+
+  function wzSync() {
+    var slides = wzSlides();
+    var sl = el.wzTrack.scrollLeft;
+    var best = 0, bd = Infinity;
+    for (var i = 0; i < slides.length; i++) {
+      var d = Math.abs(slides[i].offsetLeft - sl);
+      if (d < bd) { bd = d; best = i; }
+    }
+    if (wzLock !== null) {
+      if (Math.abs(slides[wzLock].offsetLeft - sl) <= 2) wzLock = null;
+      else return;
+    }
+    if (best !== wzStep) wzApply(best);
+  }
+
+  function wzOnScroll() {
+    if (wzRaf !== null) return;
+    wzRaf = window.requestAnimationFrame(function () {
+      wzRaf = null;
+      wzSync();
+    });
+  }
+
+  function setupWizard() {
+    if (!el.wzTrack) return;
+    el.wzTrack.addEventListener('scroll', wzOnScroll, { passive: true });
+    el.wzTrack.addEventListener('scrollend', function () { if (wzLock === null) wzSync(); });
+    el.wzTrack.addEventListener('touchstart', function () { wzLock = null; }, { passive: true });
+    el.wzTrack.addEventListener('pointerdown', function () { wzLock = null; });
+    el.wzTrack.addEventListener('keydown', function (e) {
+      if (e.target !== el.wzTrack) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); wzGo(wzStep + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); wzGo(wzStep - 1); }
+    });
+    el.wzDots.addEventListener('click', function (e) {
+      var dot = e.target.closest ? e.target.closest('.wz-dot') : null;
+      if (!dot) return;
+      wzGo(parseInt(dot.getAttribute('data-step'), 10));
+    });
+    el.wzPrev.addEventListener('click', function () { if (wzStep > 0) wzGo(wzStep - 1); });
+    el.wzNext.addEventListener('click', function () {
+      if (wzStep >= WZ_NAMES.length - 1) {
+        el.promptCard.scrollIntoView({ behavior: wzReduce() ? 'auto' : 'smooth', block: 'start' });
+        try { el.promptBox.focus({ preventScroll: true }); } catch (err) { el.promptBox.focus(); }
+        return;
+      }
+      wzGo(wzStep + 1);
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth >= 1000) return;
+      var s = wzSlides()[wzStep];
+      if (s && Math.abs(el.wzTrack.scrollLeft - s.offsetLeft) > 1) el.wzTrack.scrollLeft = s.offsetLeft;
+    });
+    wzApply(0);
+  }
+
+  /* ---------- events ---------- */
+  el.yearSeg.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.seg-btn') : null;
+    if (!btn) return;
+    var off = parseInt(btn.getAttribute('data-offset'), 10);
+    if (off < MIN_OFFSET || off > MAX_OFFSET || off === yearOffset) return;
+    yearOffset = off;
+    store('yearOffset', yearOffset);
+    renderYearSeg();
+    renderPrompt();
+  });
+
+  el.nation.addEventListener('change', function () {
+    store('nation', el.nation.checked ? '1' : '0');
+    renderPrompt();
+  });
+
+  el.sido.addEventListener('change', function () {
+    store('sido', el.sido.value);
+    el.sigungu.value = ''; store('sigungu', '');
+    el.gu.value = ''; store('gu', '');
+    renderGeo(true);
+    renderPrompt();
+  });
+
+  el.sigungu.addEventListener('input', function () {
+    store('sigungu', el.sigungu.value);
+    var guVal = el.gu.value.trim();
+    if (guVal) {
+      var arr = guListFor(el.sido.value, el.sigungu.value.trim());
+      if (arr.length && arr.indexOf(guVal) === -1) { el.gu.value = ''; store('gu', ''); }
+    }
+    renderGeo(false);
+    renderPrompt();
+  });
+
+  el.gu.addEventListener('input', function () {
+    store('gu', el.gu.value);
+    renderGeo(false);
+    renderPrompt();
+  });
+
+  el.chips.addEventListener('click', function (e) {
+    var chip = e.target.closest ? e.target.closest('.chip') : null;
+    if (!chip) return;
+    el.sigungu.value = chip.getAttribute('data-val');
+    store('sigungu', el.sigungu.value);
+    el.gu.value = ''; store('gu', '');
+    renderGeo(false);
+    renderPrompt();
+  });
+
+  el.industry.addEventListener('change', function () {
+    store('industry', el.industry.value);
+    syncIndustryText();
+    renderPrompt();
+  });
+
+  el.industryText.addEventListener('input', function () {
+    store('industryText', el.industryText.value);
+    renderPrompt();
+  });
+
+  el.tenure.addEventListener('change', function () {
+    store('tenure', el.tenure.value);
+    el.tenure.classList.toggle('is-empty', !el.tenure.value);
+    renderPrompt();
+  });
+
+  el.optClosed.addEventListener('change', function () {
+    store('optClosed', el.optClosed.checked ? '1' : '0');
+    renderPrompt();
+  });
+  el.optOfficial.addEventListener('change', function () {
+    store('optOfficial', el.optOfficial.checked ? '1' : '0');
+    renderPrompt();
+  });
+  el.optShare.addEventListener('change', function () {
+    store('optShare', el.optShare.checked ? '1' : '0');
+    renderPrompt();
+  });
+
+  $('exampleBtn').addEventListener('click', function () {
+    el.sido.value = EXAMPLE.sido; store('sido', EXAMPLE.sido);
+    el.sigungu.value = EXAMPLE.sigungu; store('sigungu', EXAMPLE.sigungu);
+    el.gu.value = EXAMPLE.gu; store('gu', EXAMPLE.gu);
+    el.industry.value = EXAMPLE.industry; store('industry', EXAMPLE.industry);
+    el.industryText.value = EXAMPLE.industryText; store('industryText', EXAMPLE.industryText);
+    el.tenure.value = EXAMPLE.tenure; store('tenure', EXAMPLE.tenure);
+    renderAll(true);
+    showToast('예시로 4단계를 모두 채웠어요. 아래 지시문이 완성됐어요!');
+  });
+
+  /* ---------- copy ---------- */
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2600);
+  }
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch (e) { return false; }
+  }
+
+  function selectPrompt() {
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(el.promptBox);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+  }
+
+  function markCopied(ok) {
+    el.copyBtn.classList.add('is-done');
+    el.copyLabel.textContent = ok ? '복사됐어요' : '직접 복사해 주세요';
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(function () {
+      el.copyBtn.classList.remove('is-done');
+      el.copyLabel.textContent = '지시문 복사하기';
+    }, 2200);
+    if (ok) showToast('지시문을 복사했어요. AI 비서 대화창에 붙여넣어 보세요.');
+    else { selectPrompt(); showToast('자동 복사가 안 돼서 지시문을 선택했어요. 길게 눌러 복사해 주세요.'); }
+  }
+
+  el.copyBtn.addEventListener('click', function () {
+    var text = promptText;
+    // 1) 클릭 순간(사용자 제스처) 안에서 동기 방식으로 먼저 시도 — 앱 화면(WebView)에서도 동작
+    if (legacyCopy(text)) { markCopied(true); return; }
+    // 2) 안 되면 Clipboard API 시도, 그것도 안 되면 지시문을 선택해 직접 복사 안내
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { markCopied(true); },
+        function () { markCopied(false); }
+      );
+    } else {
+      markCopied(false);
+    }
+  });
+
+  /* ---------- boot ---------- */
+  restore();
+  renderAll(true);
+  setupCarousel($('linksCarousel'), $('linksDots'));
+  setupCarousel($('schedCarousel'), $('schedDots'));
+  setupWizard();
+})();
+</script>
+</body>
+</html>
