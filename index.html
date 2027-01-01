@@ -393,21 +393,23 @@ select.ctl option { background: var(--card); color: var(--text); }
 .jumpbar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 8px; min-width: 0; }
 .jpos { font-size: 13.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .jpos b { font-size: 16px; font-weight: 800; color: var(--key-ink); }
-.jchips {
-  position: relative; display: flex; align-items: center; gap: 6px; min-width: 0;
-  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none;
-  overscroll-behavior-x: contain; padding: 1px;
-}
-.jchips::-webkit-scrollbar { display: none; }
+/* 확장형 바인더 탭: 비활성 = 2자 이름, 활성 탭만 풀 명칭으로 펼침 (우측 잘림 0px) */
+.jchips { position: relative; display: flex; align-items: stretch; gap: 4px; min-width: 0; overflow: visible; padding: 1px; }
 .jchip {
-  flex: none; min-height: 44px; padding: 0 13px; border-radius: 999px;
+  flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 8px; border-radius: 12px;
   background: var(--fill); color: var(--mid);
-  display: inline-flex; align-items: center; white-space: nowrap;
-  font-size: 14.5px; font-weight: 700; line-height: 1.2;
+  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
+  font-size: 12.5px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em;
   transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
 }
 .jchip:active { transform: scale(.97); }
-.jchip.is-on { background: var(--key); color: var(--on-key); font-weight: 800; }
+.jchip .jc-full { display: none; }
+.jchip.is-on {
+  flex: 1 1 auto; min-width: 0; white-space: normal; text-align: center; padding: 4px 8px;
+  background: var(--key); color: var(--on-key); font-weight: 800;
+}
+.jchip.is-on .jc-short { display: none; }
+.jchip.is-on .jc-full { display: inline; }
 
 .head .h1like { font-size: clamp(26px, 6.6vw, 36px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.16; text-wrap: balance; }
 .dstack { display: grid; gap: 16px; min-width: 0; }
@@ -600,7 +602,8 @@ body.has-sumbar .wrap { padding-bottom: calc(84px + env(safe-area-inset-bottom))
 @media (max-width: 380px) {
   .deasy { font-size: 16.5px; }
   .tab { font-size: 15.5px; }
-  .jchip { font-size: 13.5px; padding: 0 11px; }
+  .jchip { font-size: 12px; padding: 0 6px; }
+  .jchip.is-on { padding: 4px 6px; }
   .spill { font-size: 13.5px; }
 }
 
@@ -811,11 +814,11 @@ button:active, a:active { transform: scale(0.985); }
     <div class="jumpbar" id="jumpbar" hidden>
       <span class="jpos" aria-live="polite">[<b id="jumpNow">1</b>/5]</span>
       <div class="jchips" role="group" aria-label="서류 도감 목차">
-        <button type="button" class="jchip is-on" data-sec="0" aria-label="1번 검색·체크로 이동">① 검색·체크</button>
-        <button type="button" class="jchip" data-sec="1" aria-label="2번 세무사 요청문으로 이동">② 세무사 요청문</button>
-        <button type="button" class="jchip" data-sec="2" aria-label="3번 대리인·위임장으로 이동">③ 대리인·위임장</button>
-        <button type="button" class="jchip" data-sec="3" aria-label="4번 가족 예외·유효기간으로 이동">④ 가족 예외·유효기간</button>
-        <button type="button" class="jchip" data-sec="4" aria-label="5번 기관 위치·연락처로 이동">⑤ 기관 위치·연락처</button>
+        <button type="button" class="jchip is-on" data-sec="0" aria-label="1번 검색·체크로 이동"><span class="jc-short">검색</span><span class="jc-full">검색·체크</span></button>
+        <button type="button" class="jchip" data-sec="1" aria-label="2번 세무사 요청문으로 이동"><span class="jc-short">요청</span><span class="jc-full">세무사 요청문</span></button>
+        <button type="button" class="jchip" data-sec="2" aria-label="3번 대리인·위임장으로 이동"><span class="jc-short">위임</span><span class="jc-full">대리인·위임장</span></button>
+        <button type="button" class="jchip" data-sec="3" aria-label="4번 가족 예외·유효기간으로 이동"><span class="jc-short">가족</span><span class="jc-full">가족 예외·유효기간</span></button>
+        <button type="button" class="jchip" data-sec="4" aria-label="5번 기관 위치·연락처로 이동"><span class="jc-short">기관</span><span class="jc-full">기관 위치·연락처</span></button>
       </div>
     </div>
   </nav>
@@ -2662,15 +2665,20 @@ button:active, a:active { transform: scale(0.985); }
     if (!secEls[i]) return;
     jumpLock = i;
     clearTimeout(jumpTimer);
-    jumpTimer = setTimeout(function () { jumpLock = null; spyUpdate(); }, 950);
+    jumpTimer = setTimeout(function () { jumpLock = null; spyUpdate(); }, 2600);
     setJump(i);
     secEls[i].scrollIntoView({ behavior: wzReduce() ? 'auto' : 'smooth', block: 'start' });
   }
 
   function spyUpdate() {
     if (currentTab !== 'docs') return;
-    if (jumpLock !== null) return;
     var th = (topnavEl ? topnavEl.getBoundingClientRect().height : 0) + 24;
+    if (jumpLock !== null) {
+      var lr = secEls[jumpLock] ? secEls[jumpLock].getBoundingClientRect() : null;
+      if (!lr) { jumpLock = null; }
+      else if (lr.top <= th + 44 && lr.top >= th - 70) { jumpLock = null; clearTimeout(jumpTimer); }
+      else return;
+    }
     var best = 0;
     for (var i = 0; i < secEls.length; i++) {
       if (!secEls[i]) continue;
