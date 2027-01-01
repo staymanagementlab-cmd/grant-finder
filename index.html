@@ -390,26 +390,7 @@ select.ctl option { background: var(--card); color: var(--text); }
 }
 .tab:active { transform: scale(.98); }
 .tab.is-on { background: var(--card); color: var(--key-ink); font-weight: 800; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
-.jumpbar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 8px; min-width: 0; }
-.jpos { font-size: 13.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.jpos b { font-size: 16px; font-weight: 800; color: var(--key-ink); }
-/* 확장형 바인더 탭: 비활성 = 2자 이름, 활성 탭만 풀 명칭으로 펼침 (우측 잘림 0px) */
-.jchips { position: relative; display: flex; align-items: stretch; gap: 4px; min-width: 0; overflow: visible; padding: 1px; }
-.jchip {
-  flex: 0 0 auto; min-width: 44px; min-height: 44px; padding: 0 8px; border-radius: 12px;
-  background: var(--fill); color: var(--mid);
-  display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
-  font-size: 12.5px; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em;
-  transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
-}
-.jchip:active { transform: scale(.97); }
-.jchip .jc-full { display: none; }
-.jchip.is-on {
-  flex: 1 1 auto; min-width: 0; white-space: normal; text-align: center; padding: 4px 8px;
-  background: var(--key); color: var(--on-key); font-weight: 800;
-}
-.jchip.is-on .jc-short { display: none; }
-.jchip.is-on .jc-full { display: inline; }
+/* V2.4: 확장형 바인더 탭 폐기 → 폰 목차 버튼(바텀시트) / PC 왼쪽 고정 목차 */
 
 .head .h1like { font-size: clamp(26px, 6.6vw, 36px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.16; text-wrap: balance; }
 .dstack { display: grid; gap: 16px; min-width: 0; }
@@ -602,8 +583,6 @@ body.has-sumbar .wrap { padding-bottom: calc(84px + env(safe-area-inset-bottom))
 @media (max-width: 380px) {
   .deasy { font-size: 16.5px; }
   .tab { font-size: 15.5px; }
-  .jchip { font-size: 12px; padding: 0 6px; }
-  .jchip.is-on { padding: 4px 6px; }
   .spill { font-size: 13.5px; }
 }
 
@@ -706,7 +685,7 @@ body.sheet-open { overflow: hidden; }
 /* ================= V2.1: 인쇄 / PDF 저장 ================= */
 @media print {
   html, body { background: #fff !important; }
-  .topnav, .actbar, .savepop, .sheetwrap, .toast, .sumbar,
+  .topnav, .actbar, .savepop, .sheetwrap, .toast, .sumbar, .tocbtn, .tocside, .dhelp, .tipbtn, .hqbtn,
   .searchwrap, .chips, #docSearchCount, #presetHint, #presetClear,
   .btn-primary, .btn-soft, .wz-nav, .wz-top, .wz-steps, .wz-dots, .wz-tip { display: none !important; }
   .wrap { max-width: none !important; padding: 0 !important; }
@@ -785,10 +764,106 @@ button:active, a:active { transform: scale(0.985); }
   .savepop { bottom: auto; top: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  button:active, a:active, .act:active, .chip:active, .tab:active, .jchip:active, .schip:active,
+  button:active, a:active, .act:active, .chip:active, .tab:active, .schip:active,
   .rbtn:active, .wz-step:active, .wz-btn:active, .btn-primary:active, .btn-soft:active { transform: none !important; }
 }
 
+/* ================= V2.4: 목차(폰 바텀시트 · PC 왼쪽 고정) + ? 도움말 ================= */
+.tocbtn {
+  display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px;
+  margin-top: 8px; padding: 4px 12px; border-radius: 12px;
+  background: var(--card); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line);
+  font-size: 16px; font-weight: 700; line-height: 1.3; text-align: left;
+}
+.tocbtn .tocb-chev { width: 18px; height: 18px; color: var(--quiet); }
+.tocb-t { font-weight: 800; color: var(--key-ink); white-space: nowrap; }
+.tocb-dot { color: var(--quiet); font-weight: 700; }
+.tocb-cur { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; }
+.tocb-pos { flex: none; font-size: 13.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tocb-pos b { color: var(--key-ink); font-weight: 800; }
+
+.docslay, .docs-main { min-width: 0; }
+.tocside { display: none; }
+
+.sheet-sub { margin-top: 2px; font-size: 15px; font-weight: 500; color: var(--quiet); line-height: 1.45; }
+.toclist { display: grid; gap: 6px; align-content: start; margin-top: 12px; overflow-y: auto; min-height: 0; padding-bottom: 2px; }
+.tocitem {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 60px; padding: 8px 12px;
+  border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); text-align: left;
+}
+.toc-badge {
+  flex: none; width: 34px; height: 34px; border-radius: 999px; background: var(--fill); color: var(--mid);
+  display: inline-grid; place-items: center; font-size: 16px; font-weight: 800; line-height: 1;
+}
+.toc-badge.fit { width: auto; min-width: 34px; padding: 0 9px; background: var(--key-soft); color: var(--key-ink); font-size: 13.5px; white-space: nowrap; }
+.tname { flex: 1 1 auto; min-width: 0; font-size: 18px; font-weight: 700; color: var(--text); line-height: 1.3; letter-spacing: -0.01em; }
+.toc-pos { flex: none; font-size: 13.5px; font-weight: 800; color: var(--quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.toc-now { flex: none; display: none; align-items: center; padding: 4px 9px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 13px; font-weight: 800; white-space: nowrap; line-height: 1.3; }
+.tocitem.is-on { background: var(--key-soft); box-shadow: inset 0 0 0 1.5px var(--key); }
+.tocitem.is-on .toc-badge { background: var(--key); color: var(--on-key); }
+.tocitem.is-on .tname { color: var(--key-ink); font-weight: 800; }
+.tocitem.is-on .toc-now { display: inline-flex; }
+.tocitem.is-on .toc-pos { display: none; }
+
+.hcat { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--key-soft); color: var(--key-ink); font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+.sheet--help .sheet-t h3 { margin-top: 6px; }
+.hbody { display: grid; gap: 12px; align-content: start; margin-top: 14px; overflow-y: auto; min-height: 0; font-size: 17px; line-height: 1.65; color: var(--text); }
+.hbody p { font-size: 17px; font-weight: 500; line-height: 1.65; }
+.hbody p b, .hbody li b, .hbody span b { font-weight: 800; color: var(--text); }
+.hsec { display: grid; gap: 8px; padding: 14px; border-radius: 14px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
+.hsec-t { font-size: 15.5px; font-weight: 800; color: var(--key-ink); line-height: 1.4; }
+.hsteps { list-style: none; padding: 0; display: grid; gap: 8px; }
+.hsteps li { display: flex; gap: 10px; align-items: flex-start; font-size: 16.5px; font-weight: 600; color: var(--mid); line-height: 1.55; }
+.hs-n { flex: none; width: 26px; height: 26px; border-radius: 999px; background: var(--key-soft); color: var(--key-ink); display: inline-grid; place-items: center; font-size: 14px; font-weight: 800; margin-top: 2px; }
+.hnote { font-size: 14.5px; font-weight: 500; color: var(--quiet); line-height: 1.55; }
+.hfoot { flex: none; padding-top: 12px; }
+
+.dhelp { display: grid; gap: 6px; min-width: 0; }
+.hchips { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.hchip { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 12px; border-radius: 999px; background: var(--card); color: var(--mid); box-shadow: inset 0 0 0 1.5px var(--line); font-size: 14.5px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+.hq { flex: none; display: inline-grid; place-items: center; width: 21px; height: 21px; border-radius: 999px; background: var(--key-soft); color: var(--key-ink); font-size: 13px; font-weight: 800; line-height: 1; }
+.hstep { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 8px; width: 100%; min-height: 48px; padding: 6px 12px; border-radius: 12px; background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); text-align: left; }
+.hstep-q { font-size: 15px; font-weight: 600; color: var(--mid); line-height: 1.35; }
+.hstep-go { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; font-size: 15px; font-weight: 800; color: var(--key-ink); white-space: nowrap; line-height: 1.3; }
+.hqbtn { flex: none; display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 999px; vertical-align: middle; }
+.hqbtn .hq { width: 24px; height: 24px; font-size: 14px; box-shadow: inset 0 0 0 1.5px var(--key); }
+.hqbtn--in { margin: -14px -4px; }
+.tipbtn { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin: -8px 0; padding: 0 11px; border-radius: 999px; background: var(--card); color: var(--key-ink); box-shadow: inset 0 0 0 1.5px var(--line); font-size: 14px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.tipbtn .hq { width: 22px; height: 22px; font-size: 13px; }
+.wz-shead .tipbtn { margin: 0 0 0 auto; }
+
+@media (max-width: 359px) {
+  .tocbtn { font-size: 15px; gap: 4px; padding: 4px 10px; }
+  .tocb-pos { font-size: 12.5px; }
+  .tname { font-size: 17px; }
+  .hstep-q { font-size: 14.5px; }
+  .hstep-go { font-size: 14.5px; }
+}
+
+@media (min-width: 901px) {
+  .tocbtn { display: none !important; }
+  body.is-docs .wrap { max-width: 1080px; }
+  .docslay { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; }
+  .tocside {
+    display: block; position: sticky; top: calc(var(--topnav-h, 112px) + 16px); align-self: start;
+    max-height: calc(100vh - var(--topnav-h, 112px) - 32px); overflow-y: auto;
+    padding: 14px 10px 10px; border-radius: var(--radius);
+    background: var(--card); border: 1px solid var(--line);
+  }
+  .tocside-h { padding: 0 8px 8px; font-size: 13.5px; font-weight: 800; color: var(--quiet); line-height: 1.3; letter-spacing: 0.01em; }
+  .tocside-list { display: grid; gap: 2px; }
+  .tside {
+    display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 6px 8px;
+    border-radius: 10px; text-align: left; color: var(--mid);
+    font-size: 15px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em;
+  }
+  .tside:hover { background: var(--fill); }
+  .tside .toc-badge { width: 26px; height: 26px; font-size: 13px; }
+  .tside .toc-badge.fit { width: auto; min-width: 26px; padding: 0 7px; font-size: 12px; }
+  .tside-name { min-width: 0; }
+  .tside.is-on { background: var(--key-soft); color: var(--key-ink); font-weight: 800; }
+  .tside.is-on .toc-badge { background: var(--key); color: var(--on-key); }
+}
 </style>
 </head>
 <body>
@@ -811,16 +886,13 @@ button:active, a:active { transform: scale(0.985); }
       <button type="button" class="tab is-on" id="tabFind" role="tab" aria-selected="true" aria-controls="panelFind">🔎 공고 찾기</button>
       <button type="button" class="tab" id="tabDocs" role="tab" aria-selected="false" aria-controls="panelDocs" tabindex="-1">📄 서류 도감</button>
     </div>
-    <div class="jumpbar" id="jumpbar" hidden>
-      <span class="jpos" aria-live="polite">[<b id="jumpNow">1</b>/5]</span>
-      <div class="jchips" role="group" aria-label="서류 도감 목차">
-        <button type="button" class="jchip is-on" data-sec="0" aria-label="1번 검색·체크로 이동"><span class="jc-short">검색</span><span class="jc-full">검색·체크</span></button>
-        <button type="button" class="jchip" data-sec="1" aria-label="2번 세무사 요청문으로 이동"><span class="jc-short">요청</span><span class="jc-full">세무사 요청문</span></button>
-        <button type="button" class="jchip" data-sec="2" aria-label="3번 대리인·위임장으로 이동"><span class="jc-short">위임</span><span class="jc-full">대리인·위임장</span></button>
-        <button type="button" class="jchip" data-sec="3" aria-label="4번 가족 예외·유효기간으로 이동"><span class="jc-short">가족</span><span class="jc-full">가족 예외·유효기간</span></button>
-        <button type="button" class="jchip" data-sec="4" aria-label="5번 기관 위치·연락처로 이동"><span class="jc-short">기관</span><span class="jc-full">기관 위치·연락처</span></button>
-      </div>
-    </div>
+    <button type="button" class="tocbtn" id="tocBtn" aria-haspopup="dialog" aria-controls="tocWrap" aria-expanded="false" hidden>
+      <span class="tocb-t">목차</span>
+      <svg class="glyph tocb-chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
+      <span class="tocb-dot" aria-hidden="true">·</span>
+      <span class="tocb-cur" id="tocCur">맞춤 내 상황 고르기</span>
+      <span class="tocb-pos" id="tocPos">맞춤</span>
+    </button>
   </nav>
 
   <section class="panel" id="panelFind" role="tabpanel" aria-labelledby="tabFind">
@@ -849,6 +921,7 @@ button:active, a:active { transform: scale(0.985); }
         <div class="wizard">
           <div class="wz-top">
             <p class="wz-now" aria-live="polite"><span class="wz-count"><b id="wzNow">1</b> / 4</span><span class="wz-name" id="wzName">연도 · 전국</span></p>
+            <button type="button" class="tipbtn" id="wzTipBtn" data-help="tip.0" aria-label="연도 · 전국 공통 팁 보기">팁 <span class="hq" aria-hidden="true">?</span></button>
           </div>
           <div class="wz-steps" id="wzSteps" role="group" aria-label="단계 번호 탭 — 눌러서 바로 이동">
             <button type="button" class="wz-step is-on" data-step="0" aria-current="step"><span class="ws-n">1</span><span class="ws-t">연도·전국</span></button>
@@ -861,7 +934,7 @@ button:active, a:active { transform: scale(0.985); }
 
             <!-- 1단계: 연도 · 전국 -->
             <section class="wz-slide" data-step="0" aria-label="1단계 연도 · 전국">
-              <p class="wz-shead" aria-hidden="true"><span class="wz-n">1</span>연도 · 전국</p>
+              <p class="wz-shead"><span class="wz-n">1</span>연도 · 전국 <button type="button" class="tipbtn" data-help="tip.0" aria-label="연도 · 전국 공통 팁 보기">팁 <span class="hq" aria-hidden="true">?</span></button></p>
               <div class="wz-body">
                 <div class="yearctl">
                   <span class="year-label" id="yearLab">기준 연도</span>
@@ -885,7 +958,7 @@ button:active, a:active { transform: scale(0.985); }
 
             <!-- 2단계: 시·도 -->
             <section class="wz-slide" data-step="1" aria-label="2단계 시·도">
-              <p class="wz-shead" aria-hidden="true"><span class="wz-n">2</span>시·도</p>
+              <p class="wz-shead"><span class="wz-n">2</span>시·도 <button type="button" class="tipbtn" data-help="tip.1" aria-label="시·도 고르기 팁 보기">팁 <span class="hq" aria-hidden="true">?</span></button></p>
               <div class="wz-body">
                 <div class="field">
                   <label class="flabel" for="sido">② 시·도</label>
@@ -913,13 +986,12 @@ button:active, a:active { transform: scale(0.985); }
                     <svg class="glyph sel-chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg>
                   </div>
                 </div>
-                <p class="wz-tip">시·도를 고르면 다음 단계에서 그 지역의 시·군·구를 바로 고를 수 있어요.</p>
               </div>
             </section>
 
             <!-- 3단계: 시·군 · 구 -->
             <section class="wz-slide" data-step="2" aria-label="3단계 시·군 · 구">
-              <p class="wz-shead" aria-hidden="true"><span class="wz-n">3</span>시·군 · 구</p>
+              <p class="wz-shead"><span class="wz-n">3</span>시·군 · 구 <button type="button" class="tipbtn" data-help="tip.2" aria-label="시·군·구 고르기 팁 보기">팁 <span class="hq" aria-hidden="true">?</span></button></p>
               <div class="wz-body">
                 <div class="grid-2">
                   <div class="field">
@@ -934,13 +1006,12 @@ button:active, a:active { transform: scale(0.985); }
                   </div>
                 </div>
                 <div class="chips" id="sggChips" hidden aria-label="주요 시·군 빠른 선택"></div>
-                <p class="wz-tip">구가 없거나 잘 모르면 비워 둬도 돼요.</p>
               </div>
             </section>
 
             <!-- 4단계: 업종 · 업력 -->
             <section class="wz-slide" data-step="3" aria-label="4단계 업종 · 업력">
-              <p class="wz-shead" aria-hidden="true"><span class="wz-n">4</span>업종 · 업력</p>
+              <p class="wz-shead"><span class="wz-n">4</span>업종 · 업력 <button type="button" class="tipbtn" data-help="tip.3" aria-label="업종·업력 고르기 팁 보기">팁 <span class="hq" aria-hidden="true">?</span></button></p>
               <div class="wz-body">
                 <div class="grid-2 grid-2--stack">
                   <div class="field">
@@ -976,7 +1047,6 @@ button:active, a:active { transform: scale(0.985); }
                     </div>
                   </div>
                 </div>
-                <p class="wz-tip">업종·업력은 골라도 되고, 비워 두면 지역 기준으로만 찾아 드려요.</p>
               </div>
             </section>
           </div>
@@ -1143,6 +1213,19 @@ button:active, a:active { transform: scale(0.985); }
   </section>
 
   <section class="panel" id="panelDocs" role="tabpanel" aria-labelledby="tabDocs" hidden>
+    <div class="docslay">
+      <aside class="tocside" id="tocSide" aria-label="서류 도감 목차">
+        <p class="tocside-h">서류 도감 목차</p>
+        <div class="tocside-list" role="group" aria-label="서류 도감 6개 구역 바로 가기">
+          <button type="button" class="tside is-on" data-toc="0" aria-current="true"><span class="toc-badge fit">맞춤</span><span class="tside-name">내 상황 고르기</span></button>
+          <button type="button" class="tside" data-toc="1"><span class="toc-badge" aria-hidden="true">①</span><span class="tside-name">서류 검색·체크</span></button>
+          <button type="button" class="tside" data-toc="2"><span class="toc-badge" aria-hidden="true">②</span><span class="tside-name">세무사 요청문</span></button>
+          <button type="button" class="tside" data-toc="3"><span class="toc-badge" aria-hidden="true">③</span><span class="tside-name">대리인·위임장</span></button>
+          <button type="button" class="tside" data-toc="4"><span class="toc-badge" aria-hidden="true">④</span><span class="tside-name">가족 예외·유효기간</span></button>
+          <button type="button" class="tside" data-toc="5"><span class="toc-badge" aria-hidden="true">⑤</span><span class="tside-name">기관 위치·연락처</span></button>
+        </div>
+      </aside>
+      <div class="docs-main">
     <header class="head">
       <h2 class="h1like">서류 도감</h2>
       <p class="lead">떼야 할 서류를 <strong>체크</strong>하면 수수료·발급처·세무사 요청문이 한 번에 정리돼요.</p>
@@ -1231,6 +1314,9 @@ button:active, a:active { transform: scale(0.985); }
   </dl>
   <div class="dbadge ok">✅ 세무사 가능 (국세)</div>
   <div class="dlinks"><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer">홈택스<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://digitaldocs.kakao.com/home/apply" target="_blank" rel="noopener noreferrer">카톡 전자증명서<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+  <div class="dhelp">
+    <button type="button" class="hstep" data-help="step.biz" aria-label="사업자등록증명 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
 <article class="dcard" data-doc="idcard" data-keys="신분증 주민등록증 운전면허증 모바일신분증 대표자">
   <label class="dhead" for="doc-idcard">
@@ -1249,6 +1335,9 @@ button:active, a:active { transform: scale(0.985); }
   </dl>
   <div class="dbadge no">❌ 직접·별도 위임</div>
   <div class="dlinks"><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+  <div class="dhelp">
+    <button type="button" class="hstep" data-help="step.idcard" aria-label="대표자 신분증 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
 <article class="dcard" data-doc="ntax" data-keys="국세 납세 증명서 세금 체납 납세증명">
   <label class="dhead" for="doc-ntax">
@@ -1268,6 +1357,9 @@ button:active, a:active { transform: scale(0.985); }
   <div class="dperiod"><span class="dp-k">📅 조회기간·선택 팁</span><span class="dp-v">조회기간 선택 없음 = <b>발급일 현재 기준</b> · 유효 <b>30일</b> (고지된 세금이 있으면 그 납부기한까지 짧아져요)</span></div>
   <div class="dbadge ok">✅ 세무사 가능 (국세)</div>
   <div class="dlinks"><a class="dlink" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer">홈택스<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+  <div class="dhelp">
+    <button type="button" class="hstep" data-help="step.ntax" aria-label="국세 납세증명서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
 <article class="dcard" data-doc="ltax" data-keys="지방세 납세 증명서 재산세 자동차세 위택스 체납">
   <label class="dhead" for="doc-ltax">
@@ -1284,9 +1376,12 @@ button:active, a:active { transform: scale(0.985); }
     <div class="drow"><dt>수수료</dt><dd><b>온라인 0원</b> · 창구 0원</dd></div>
     <div class="drow"><dt>유효기간</dt><dd><b>30일</b></dd></div>
   </dl>
-  <div class="dperiod"><span class="dp-k">📅 조회기간·선택 팁</span><span class="dp-v">조회기간 선택 없음 = <b>발급일 현재 기준</b> · 유효 <b>30일</b> · 다른 시·군·구의 자동차세·재산세 체납도 함께 나와요</span></div>
+  <div class="dperiod"><span class="dp-k">📅 조회기간·선택 팁</span><span class="dp-v">조회기간 선택 없음 = <b>발급일 현재 기준</b> · 유효 <b>30일</b> · 다른 시·군·구의 자동차세·재산세 체납도 함께 나와요 · <b>지방세 체납이 있으면 발급되지 않아요</b></span></div>
   <div class="dbadge no">❌ 직접·별도 위임</div>
   <div class="dlinks"><a class="dlink" href="https://www.wetax.go.kr" target="_blank" rel="noopener noreferrer">위택스<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+  <div class="dhelp">
+    <button type="button" class="hstep" data-help="step.ltax" aria-label="지방세 납세증명서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
 <article class="dcard" data-doc="res" data-keys="주민등록등본 등본 초본 주민등록 세대원 주소">
   <label class="dhead" for="doc-res">
@@ -1305,6 +1400,9 @@ button:active, a:active { transform: scale(0.985); }
   </dl>
   <div class="dbadge no">❌ 직접·별도 위임</div>
   <div class="dlinks"><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://digitaldocs.kakao.com/home/apply" target="_blank" rel="noopener noreferrer">카톡 전자증명서<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://certificate.nid.naver.com/info/landing" target="_blank" rel="noopener noreferrer">네이버 전자증명서<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+  <div class="dhelp">
+    <button type="button" class="hstep" data-help="step.res" aria-label="주민등록등본 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
 <article class="dcard" data-doc="vat" data-keys="부가세 부가가치세 매출 과세표준 매출증명 매출 증명서 면세 수입금액">
   <label class="dhead" for="doc-vat">
@@ -1324,6 +1422,12 @@ button:active, a:active { transform: scale(0.985); }
   <div class="dperiod"><span class="dp-k">📅 조회기간·선택 팁</span><span class="dp-v"><b>최근 3개년 과세기간</b> · 2027년 1월 기준 신고 완료분: 2023~2025년 또는 2024년 1기~2026년 1기 · 아직 신고 전인 2026년 2기는 <b>1/25 신고 전엔 안 나와요</b> · 업력 1년 미만은 가능한 최대 기간 · 면세 개인사업자는 면세사업자 수입금액증명</span></div>
   <div class="dbadge ok">✅ 세무사 가능 (국세)</div>
   <div class="dlinks"><a class="dlink" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer">홈택스<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+  <div class="dhelp">
+    <div class="hchips">
+      <button type="button" class="hchip" data-help="term.vat" aria-label="과세표준증명 뜻 보기"><span class="hq" aria-hidden="true">?</span> 과세표준증명</button>
+    </div>
+    <button type="button" class="hstep" data-help="step.vat" aria-label="부가세 신고 매출 증명서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
 <article class="dcard" data-doc="staff" data-keys="상시근로자 직원 건강보험 자격득실 4대보험 소상공인확인서 근로자">
   <label class="dhead" for="doc-staff">
@@ -1342,6 +1446,9 @@ button:active, a:active { transform: scale(0.985); }
   </dl>
   <div class="dbadge no">❌ 직접·별도 위임</div>
   <div class="dlinks"><a class="dlink" href="https://www.nhis.or.kr" target="_blank" rel="noopener noreferrer">국민건강보험<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://www.4insure.or.kr" target="_blank" rel="noopener noreferrer">4대사회보험<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://sminfo.mss.go.kr" target="_blank" rel="noopener noreferrer">중소기업현황정보<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+  <div class="dhelp">
+    <button type="button" class="hstep" data-help="step.staff" aria-label="상시근로자 확인서류 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
         </div>
         <p class="flabel"><span>단골 7종 — 창구에서 자주 되돌아오는 서류</span><span class="tag">해당되는 것만</span></p>
@@ -1364,6 +1471,12 @@ button:active, a:active { transform: scale(0.985); }
   <div class="dperiod"><span class="dp-k">📅 조회기간·선택 팁</span><span class="dp-v">개인·법인 <b>메뉴가 따로 있어요</b> · <b>최근 2~3개 사업연도</b>(2023~2025년 중 신고 완료 연도만 · 2026년분은 종소세·법인세 신고 전이라 안 나와요) · <b>간편장부 개인사업자는 발급 대상이 아니라 부가세 신고 매출 증명서로 대체!</b></span></div>
   <div class="dbadge ok">✅ 세무사 가능 (국세)</div>
   <div class="dlinks"><a class="dlink" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer">홈택스<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+  <div class="dhelp">
+    <div class="hchips">
+      <button type="button" class="hchip" data-help="term.simple" aria-label="간편장부 뜻 보기"><span class="hq" aria-hidden="true">?</span> 간편장부</button>
+    </div>
+    <button type="button" class="hstep" data-help="step.fs" aria-label="표준재무제표증명 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
 <article class="dcard" data-doc="fam" data-keys="가족관계증명서 가족관계 가족 배우자 부모 자녀">
   <label class="dhead" for="doc-fam">
@@ -1382,6 +1495,9 @@ button:active, a:active { transform: scale(0.985); }
   </dl>
   <div class="dbadge no">❌ 직접·별도 위임</div>
   <div class="dlinks"><a class="dlink" href="https://efamily.scourt.go.kr" target="_blank" rel="noopener noreferrer">전자가족관계등록<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://digitaldocs.kakao.com/home/apply" target="_blank" rel="noopener noreferrer">카톡 전자증명서<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://certificate.nid.naver.com/info/landing" target="_blank" rel="noopener noreferrer">네이버 전자증명서<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+  <div class="dhelp">
+    <button type="button" class="hstep" data-help="step.fam" aria-label="가족관계증명서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
 <article class="dcard" data-doc="seal" data-keys="인감증명서 인감 본인서명사실확인서 본인서명 도장 대리">
   <label class="dhead" for="doc-seal">
@@ -1400,6 +1516,9 @@ button:active, a:active { transform: scale(0.985); }
   </dl>
   <div class="dbadge no">❌ 직접·별도 위임</div>
   <div class="dlinks"><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+  <div class="dhelp">
+    <button type="button" class="hstep" data-help="step.seal" aria-label="인감증명서·본인서명사실확인서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
 <article class="dcard" data-doc="lease" data-keys="임대차계약서 임대차 계약서 사본 점포 사무실 자가 건물 등기">
   <label class="dhead" for="doc-lease">
@@ -1418,6 +1537,9 @@ button:active, a:active { transform: scale(0.985); }
   </dl>
   <div class="dbadge no">❌ 직접·별도 위임</div>
   <div class="dlinks"><a class="dlink" href="https://www.iros.go.kr" target="_blank" rel="noopener noreferrer">인터넷등기소<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+  <div class="dhelp">
+    <button type="button" class="hstep" data-help="step.lease" aria-label="사업장 임대차계약서 사본 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
 <article class="dcard" data-doc="lic" data-keys="영업신고증 영업신고 허가증 구청 음식점 재발급">
   <label class="dhead" for="doc-lic">
@@ -1436,6 +1558,9 @@ button:active, a:active { transform: scale(0.985); }
   </dl>
   <div class="dbadge no">❌ 직접·별도 위임</div>
   <div class="dlinks"><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+  <div class="dhelp">
+    <button type="button" class="hstep" data-help="step.lic" aria-label="영업신고증 재발급 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
 <article class="dcard" data-doc="bank" data-keys="통장사본 통장 금융거래확인서 부채증명원 여신증명서 대출 은행 부채">
   <label class="dhead" for="doc-bank">
@@ -1454,6 +1579,9 @@ button:active, a:active { transform: scale(0.985); }
   </dl>
   <div class="dbadge no">❌ 직접·별도 위임</div>
   <div class="dlinks"><p class="hint">거래 은행 앱에서 발급받아요.</p></div>
+  <div class="dhelp">
+    <button type="button" class="hstep" data-help="step.bank" aria-label="통장사본·금융거래확인서·부채증명원 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
 <article class="dcard" data-doc="corp" data-keys="법인등기부등본 법인등기 법인 등기부 등기 말소사항 주주명부 법인인감">
   <label class="dhead" for="doc-corp">
@@ -1472,10 +1600,16 @@ button:active, a:active { transform: scale(0.985); }
   </dl>
   <div class="dbadge no">❌ 직접·별도 위임</div>
   <div class="dlinks"><a class="dlink" href="https://www.iros.go.kr" target="_blank" rel="noopener noreferrer">인터넷등기소<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+  <div class="dhelp">
+    <div class="hchips">
+      <button type="button" class="hchip" data-help="term.malso" aria-label="말소사항 포함 뜻 보기"><span class="hq" aria-hidden="true">?</span> 말소사항 포함</button>
+    </div>
+    <button type="button" class="hstep" data-help="step.corp" aria-label="법인등기부등본 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="hstep-q">어느 메뉴 눌러서 떼나요?</span><span class="hstep-go">발급 순서 <span class="hq" aria-hidden="true">?</span></span></button>
+  </div>
 </article>
         </div>
         <p class="empty" id="docEmpty" hidden>검색 결과가 없어요. 다른 말로 찾아보세요 — 예: 등본, 부가세, 법인, 매출</p>
-        <p class="dnote">※ 제출일 기준 <b>최근 1개월~30일 이내</b> 발급분인지 꼭 확인하세요. 공공 마이데이터에 동의하면 자동으로 확인되더라도, 빈칸이거나 서류와 다르면 직접 추가로 제출해야 해요.</p>
+        <p class="dnote">※ 제출일 기준 <b>최근 1개월~30일 이내</b> 발급분인지 꼭 확인하세요. <button type="button" class="hqbtn hqbtn--in" data-help="term.mydata" aria-label="공공 마이데이터 뜻 보기"><span class="hq" aria-hidden="true">?</span></button> 공공 마이데이터에 동의하면 자동으로 확인되더라도, 빈칸이거나 서류와 다르면 직접 추가로 제출해야 해요.</p>
 
         <div class="sumcard" id="sumCard" aria-live="polite">
           <p class="sum-title">체크한 서류 요약 <span class="sum-n">모두 <b id="sumTotal">0</b>건</span></p>
@@ -1527,15 +1661,16 @@ button:active, a:active { transform: scale(0.985); }
             <li><span class="tn">2</span><span><b>맡기는 사람(위임자) 신분증</b> — 등본·국세·지방세·가족관계는 <b>사본 가능</b>, <b>인감증명서만 원본 제시!</b></span></li>
             <li><span class="tn">3</span><span><b>가는 사람(대리인) 신분증 원본</b></span></li>
           </ol>
+          <div class="hchips"><button type="button" class="hchip" data-help="term.wiim" aria-label="위임자·수임자 뜻 보기"><span class="hq" aria-hidden="true">?</span> 위임자 · 수임자</button></div>
         </div>
 
         <div class="dgrid2">
           <div class="ibox">
-            <h4 class="ih"><span class="itag soft">등본·초본</span> 별지 제9호</h4>
+            <h4 class="ih"><span class="itag soft">등본·초본</span> 별지 제9호 <button type="button" class="hqbtn" data-help="term.poa9" aria-label="별지 제9호 뜻 보기"><span class="hq" aria-hidden="true">?</span></button></h4>
             <p>위임장에 <b>한글 자필 성명</b> 또는 도장 <span class="no">(영어 사인·지문은 안 돼요)</span></p>
           </div>
           <div class="ibox">
-            <h4 class="ih"><span class="itag warn">인감증명서</span> 별지 제13호</h4>
+            <h4 class="ih"><span class="itag warn">인감증명서</span> 별지 제13호 <button type="button" class="hqbtn" data-help="term.poa13" aria-label="별지 제13호 뜻 보기"><span class="hq" aria-hidden="true">?</span></button></h4>
             <p><b>위임자 자필 작성 필수</b>(출력본 X) · 인감도장이 아니어도 OK · 사인 OK · 유효 <b>6개월</b> · 대리인 <b>17세 이상</b></p>
           </div>
         </div>
@@ -1549,7 +1684,7 @@ button:active, a:active { transform: scale(0.985); }
           <h4 class="ih"><span class="itag corp">법인</span> 국세 · 세무서 대리 발급</h4>
           <ul class="blist">
             <li>위임장에 <b>법인인감 또는 사용인감 날인</b></li>
-            <li>아래 중 <b>1개</b>: 법인인감증명서 · 사용인감계 · 대표자 신분증</li>
+            <li>아래 중 <b>1개</b>: 법인인감증명서 · 사용인감계 <button type="button" class="hqbtn hqbtn--in" data-help="term.usein" aria-label="사용인감계 뜻 보기"><span class="hq" aria-hidden="true">?</span></button> · 대표자 신분증</li>
             <li>준비 팁: <b>주주명부</b>(회사가 작성·본점 보관) · <b>법인 인감카드</b></li>
           </ul>
         </div>
@@ -1560,6 +1695,7 @@ button:active, a:active { transform: scale(0.985); }
             <li>일반 민원은 <b>별지 제3호 공통 위임장</b>을 자필로 써도 돼요.</li>
             <li>등본(<b>별지 제9호</b>)·인감(<b>별지 제13호</b>)은 전용 서식을 먼저 써요.</li>
           </ul>
+          <div class="hchips"><button type="button" class="hchip" data-help="term.poa3" aria-label="별지 제3호 공통 위임장 뜻 보기"><span class="hq" aria-hidden="true">?</span> 별지 제3호 공통 위임장</button><button type="button" class="hchip" data-help="term.poa9" aria-label="별지 제9호 뜻 보기"><span class="hq" aria-hidden="true">?</span> 별지 제9호</button><button type="button" class="hchip" data-help="term.poa13" aria-label="별지 제13호 뜻 보기"><span class="hq" aria-hidden="true">?</span> 별지 제13호</button></div>
           <div class="dlinks">
             <a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24 — 민원안내 → 신청서 칸<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a>
             <a class="dlink" href="https://www.law.go.kr" target="_blank" rel="noopener noreferrer">국가법령정보센터 — 별지 검색<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a>
@@ -1706,6 +1842,8 @@ button:active, a:active { transform: scale(0.985); }
         <p class="mark">※ 본 콘텐츠는 피클(Pickle) 기준으로 작성됐습니다. · 나도 AI 비서 있다</p>
       </footer>
     </div>
+      </div>
+    </div>
   </section>
 <div class="actbar" id="actBar" role="group" aria-label="결과 저장·공유">
   <button type="button" class="act" id="actKakao"><span class="act-ic" aria-hidden="true">📋</span><span class="act-l" id="actKakaoLabel">카톡 복붙</span></button>
@@ -1730,6 +1868,42 @@ button:active, a:active { transform: scale(0.985); }
     <div class="chklist" id="chkList"></div>
     <div class="chk-foot">
       <button type="button" class="btn-soft chk-reset" id="chkReset">전체 초기화</button>
+    </div>
+  </section>
+</div>
+<div class="sheetwrap" id="tocWrap" hidden>
+  <div class="sheet-bg" id="tocBackdrop"></div>
+  <section class="sheet sheet--toc" role="dialog" aria-modal="true" aria-labelledby="tocTitle">
+    <header class="sheet-head">
+      <div class="sheet-t">
+        <h3 id="tocTitle">서류 도감 목차</h3>
+        <p class="sheet-sub">가고 싶은 곳을 누르면 바로 이동해요.</p>
+      </div>
+      <button type="button" class="sheet-close" id="tocClose" aria-label="목차 닫기">✕</button>
+    </header>
+    <div class="toclist" id="tocList" role="group" aria-label="서류 도감 목차 6개">
+      <button type="button" class="tocitem is-on" data-toc="0" aria-current="true"><span class="toc-badge fit">맞춤</span><span class="tname">내 상황 고르기</span><span class="toc-pos"></span><span class="toc-now">✓ 여기</span></button>
+      <button type="button" class="tocitem" data-toc="1"><span class="toc-badge" aria-hidden="true">①</span><span class="tname">서류 검색·체크</span><span class="toc-pos">[1/5]</span><span class="toc-now">✓ 여기</span></button>
+      <button type="button" class="tocitem" data-toc="2"><span class="toc-badge" aria-hidden="true">②</span><span class="tname">세무사 요청문</span><span class="toc-pos">[2/5]</span><span class="toc-now">✓ 여기</span></button>
+      <button type="button" class="tocitem" data-toc="3"><span class="toc-badge" aria-hidden="true">③</span><span class="tname">대리인·위임장</span><span class="toc-pos">[3/5]</span><span class="toc-now">✓ 여기</span></button>
+      <button type="button" class="tocitem" data-toc="4"><span class="toc-badge" aria-hidden="true">④</span><span class="tname">가족 예외·유효기간</span><span class="toc-pos">[4/5]</span><span class="toc-now">✓ 여기</span></button>
+      <button type="button" class="tocitem" data-toc="5"><span class="toc-badge" aria-hidden="true">⑤</span><span class="tname">기관 위치·연락처</span><span class="toc-pos">[5/5]</span><span class="toc-now">✓ 여기</span></button>
+    </div>
+  </section>
+</div>
+<div class="sheetwrap" id="helpWrap" hidden>
+  <div class="sheet-bg" id="helpBackdrop"></div>
+  <section class="sheet sheet--help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <header class="sheet-head">
+      <div class="sheet-t">
+        <span class="hcat" id="helpCat">용어</span>
+        <h3 id="helpTitle">도움말</h3>
+      </div>
+      <button type="button" class="sheet-close" id="helpClose" aria-label="도움말 닫기">✕</button>
+    </header>
+    <div class="hbody" id="helpBody" tabindex="0"></div>
+    <div class="hfoot">
+      <button type="button" class="btn-soft" id="helpOk">확인했어요</button>
     </div>
   </section>
 </div>
@@ -1831,7 +2005,7 @@ button:active, a:active { transform: scale(0.985); }
     sggList: $('sigunguList'), guList: $('guList'), yearSeg: $('yearSeg'),
     wzTrack: $('wzTrack'), wzDots: $('wzDots'), wzPrev: $('wzPrev'), wzNext: $('wzNext'),
     wzNextLabel: $('wzNextLabel'), wzNextIcon: $('wzNextIcon'), wzNow: $('wzNow'), wzName: $('wzName'),
-    promptCard: $('promptCard'), wzSteps: $('wzSteps')
+    promptCard: $('promptCard'), wzSteps: $('wzSteps'), wzTipBtn: $('wzTipBtn')
   };
 
   var yearOffset = 0;
@@ -2125,6 +2299,11 @@ button:active, a:active { transform: scale(0.985); }
     el.wzNextIcon.setAttribute('href', last ? '#glyph-chevron-down' : '#glyph-chevron-right');
     el.wzNext.setAttribute('aria-label', last ? '완성된 지시문 카드로 내려가기' : '다음 단계로');
     el.wzNext.classList.toggle('is-last', last);
+    if (el.wzTipBtn) {
+      var hasTip = !!(HELP && HELP['tip.' + i]);
+      el.wzTipBtn.hidden = !hasTip;
+      if (hasTip) el.wzTipBtn.setAttribute('data-help', 'tip.' + i);
+    }
   }
 
   function wzGo(i, instant) {
@@ -2402,8 +2581,9 @@ button:active, a:active { transform: scale(0.985); }
   var REQ_ORDER = ['hwan', 'aero', 'fac', 'mine'];
 
   var topnavEl = $('topnav'), tabFindEl = $('tabFind'), tabDocsEl = $('tabDocs'),
-      panelFindEl = $('panelFind'), panelDocsEl = $('panelDocs'), jumpbarEl = $('jumpbar'),
-      jumpNowEl = $('jumpNow');
+      panelFindEl = $('panelFind'), panelDocsEl = $('panelDocs'),
+      tocBtnEl = $('tocBtn'), tocCurEl = $('tocCur'), tocPosEl = $('tocPos'),
+      tocWrapEl = $('tocWrap'), tocSideEl = $('tocSide');
   var docInputs = Array.prototype.slice.call(document.querySelectorAll('.dcb'));
   var docCards = Array.prototype.slice.call(document.querySelectorAll('.dcard'));
   var docCardHay = [];
@@ -2416,8 +2596,9 @@ button:active, a:active { transform: scale(0.985); }
   });
   var presetBtns = Array.prototype.slice.call(document.querySelectorAll('.chip[data-preset]'));
   var reqBtns = Array.prototype.slice.call(document.querySelectorAll('.rbtn[data-req]'));
-  var jchips = Array.prototype.slice.call(document.querySelectorAll('.jchip'));
-  var secEls = ['sec1', 'sec2', 'sec3', 'sec4', 'sec5'].map(function (id) { return $(id); });
+  var tocItems = Array.prototype.slice.call(document.querySelectorAll('.tocitem'));
+  var tsideItems = Array.prototype.slice.call(document.querySelectorAll('.tside'));
+  var secEls = ['secSit', 'sec1', 'sec2', 'sec3', 'sec4', 'sec5'].map(function (id) { return $(id); });
   var searchInp = $('docSearch'), searchClear = $('docSearchClear'), docEmptyEl = $('docEmpty'), searchCountEl = $('docSearchCount');
   var presetHintEl = $('presetHint');
   var reqBoxEl = $('reqBox'), reqCopyBtn = $('reqCopyBtn'), reqCopyLabel = $('reqCopyLabel'), reqWarnEl = $('reqWarn');
@@ -2427,7 +2608,15 @@ button:active, a:active { transform: scale(0.985); }
   var checked = {};
   var reqProduct = 'hwan';
   var currentTab = 'find';
-  var jumpIdx = 0, jumpLock = null, jumpTimer = null, spyRaf = null;
+  var TOC_LIST = [
+    { cur: '맞춤 내 상황 고르기', pos: '맞춤' },
+    { cur: '① 검색·체크', pos: '[<b>1</b>/5]' },
+    { cur: '② 세무사 요청문', pos: '[<b>2</b>/5]' },
+    { cur: '③ 대리인·위임장', pos: '[<b>3</b>/5]' },
+    { cur: '④ 가족 예외·유효기간', pos: '[<b>4</b>/5]' },
+    { cur: '⑤ 기관 위치·연락처', pos: '[<b>5</b>/5]' }
+  ];
+  var tocIdx = 0, tocLock = null, tocTimer = null, tocRaf = null;
   var localCopyTimer = null;
   var reqText = '';
 
@@ -2626,57 +2815,57 @@ button:active, a:active { transform: scale(0.985); }
     }
     if (panelFindEl) panelFindEl.hidden = docs;
     if (panelDocsEl) panelDocsEl.hidden = !docs;
-    if (jumpbarEl) jumpbarEl.hidden = !docs;
+    if (tocBtnEl) tocBtnEl.hidden = !docs;
+    document.body.classList.toggle('is-docs', docs);
     v2sset('tab', currentTab);
     measureTopnav();
     updateSumBar(countChecked());
     if (!silent) window.scrollTo(0, 0);
-    if (docs) { spyUpdate(); centerChip(jchips[jumpIdx]); }
+    if (docs) { tocLock = null; spyUpdate(); }
   }
 
-  function centerChip(chip) {
-    if (!chip) return;
-    var c = chip.parentElement;
-    if (!c) return;
-    var target = chip.offsetLeft - (c.clientWidth - chip.offsetWidth) / 2;
-    if (target < 0) target = 0;
-    if (Math.abs(c.scrollLeft - target) > 8) {
-      try { c.scrollTo({ left: target, behavior: wzReduce() ? 'auto' : 'smooth' }); }
-      catch (e) { c.scrollLeft = target; }
+  function syncTocUI() {
+    if (tocCurEl) tocCurEl.textContent = TOC_LIST[tocIdx].cur;
+    if (tocPosEl) tocPosEl.innerHTML = TOC_LIST[tocIdx].pos;
+    var i;
+    for (i = 0; i < tocItems.length; i++) {
+      var on = parseInt(tocItems[i].getAttribute('data-toc'), 10) === tocIdx;
+      tocItems[i].classList.toggle('is-on', on);
+      if (on) tocItems[i].setAttribute('aria-current', 'true');
+      else tocItems[i].removeAttribute('aria-current');
+    }
+    for (i = 0; i < tsideItems.length; i++) {
+      var son = parseInt(tsideItems[i].getAttribute('data-toc'), 10) === tocIdx;
+      tsideItems[i].classList.toggle('is-on', son);
+      if (son) tsideItems[i].setAttribute('aria-current', 'true');
+      else tsideItems[i].removeAttribute('aria-current');
     }
   }
 
-  function setJump(i) {
+  function setToc(i) {
     if (i < 0) i = 0;
-    if (i > jchips.length - 1) i = jchips.length - 1;
-    if (i === jumpIdx && jchips[i] && jchips[i].classList.contains('is-on')) return;
-    jumpIdx = i;
-    if (jumpNowEl) jumpNowEl.textContent = String(i + 1);
-    for (var k = 0; k < jchips.length; k++) {
-      var on = (k === i);
-      jchips[k].classList.toggle('is-on', on);
-      if (on) jchips[k].setAttribute('aria-current', 'true');
-      else jchips[k].removeAttribute('aria-current');
-    }
-    centerChip(jchips[i]);
+    if (i > secEls.length - 1) i = secEls.length - 1;
+    if (i === tocIdx) { syncTocUI(); return; }
+    tocIdx = i;
+    syncTocUI();
   }
 
-  function jumpTo(i) {
+  function tocGo(i) {
     if (!secEls[i]) return;
-    jumpLock = i;
-    clearTimeout(jumpTimer);
-    jumpTimer = setTimeout(function () { jumpLock = null; spyUpdate(); }, 2600);
-    setJump(i);
+    tocLock = i;
+    clearTimeout(tocTimer);
+    tocTimer = setTimeout(function () { tocLock = null; spyUpdate(); }, 2600);
+    setToc(i);
     secEls[i].scrollIntoView({ behavior: wzReduce() ? 'auto' : 'smooth', block: 'start' });
   }
 
   function spyUpdate() {
     if (currentTab !== 'docs') return;
     var th = (topnavEl ? topnavEl.getBoundingClientRect().height : 0) + 24;
-    if (jumpLock !== null) {
-      var lr = secEls[jumpLock] ? secEls[jumpLock].getBoundingClientRect() : null;
-      if (!lr) { jumpLock = null; }
-      else if (lr.top <= th + 44 && lr.top >= th - 70) { jumpLock = null; clearTimeout(jumpTimer); }
+    if (tocLock !== null) {
+      var lr = secEls[tocLock] ? secEls[tocLock].getBoundingClientRect() : null;
+      if (!lr) { tocLock = null; }
+      else if (lr.top <= th + 44 && lr.top >= th - 70) { tocLock = null; clearTimeout(tocTimer); }
       else return;
     }
     var best = 0;
@@ -2685,13 +2874,13 @@ button:active, a:active { transform: scale(0.985); }
       if (secEls[i].getBoundingClientRect().top - th <= 0) best = i;
     }
     if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) best = secEls.length - 1;
-    setJump(best);
+    setToc(best);
   }
 
   function onWindowScroll() {
     if (topnavEl) topnavEl.classList.toggle('is-stuck', window.scrollY > 2);
-    if (spyRaf !== null) return;
-    spyRaf = window.requestAnimationFrame(function () { spyRaf = null; spyUpdate(); });
+    if (tocRaf !== null) return;
+    tocRaf = window.requestAnimationFrame(function () { tocRaf = null; spyUpdate(); });
   }
 
   /* ---------- 내 동네 기관 링크 ---------- */
@@ -2778,9 +2967,6 @@ button:active, a:active { transform: scale(0.985); }
       '✓ 지시문을 복사했어요. AI 비서 대화창에 붙여넣어 보세요.',
       '자동 복사가 안 돼서 지시문을 선택했어요. 길게 눌러 복사해 주세요.');
   });
-  eachNode(jchips, function (c) {
-    c.addEventListener('click', function () { jumpTo(parseInt(c.getAttribute('data-sec'), 10)); });
-  });
   if (tabFindEl) tabFindEl.addEventListener('click', function () { if (currentTab !== 'find') setTab('find'); });
   if (tabDocsEl) tabDocsEl.addEventListener('click', function () { if (currentTab !== 'docs') setTab('docs'); });
   function onTabKey(e) {
@@ -2796,7 +2982,7 @@ button:active, a:active { transform: scale(0.985); }
   window.addEventListener('scroll', onWindowScroll, { passive: true });
   window.addEventListener('resize', function () {
     measureTopnav();
-    if (currentTab === 'docs' && jumpLock === null) spyUpdate();
+    if (currentTab === 'docs' && tocLock === null) spyUpdate();
   });
 
   /* V2 저장값 복원 */
@@ -3096,7 +3282,7 @@ button:active, a:active { transform: scale(0.985); }
     sheetOpen = true;
     renderChecklist();
     w.hidden = false;
-    document.body.classList.add('sheet-open');
+    syncBodyLock();
     var c = $('chkClose');
     if (c) { try { c.focus(); } catch (err) {} }
   }
@@ -3104,7 +3290,7 @@ button:active, a:active { transform: scale(0.985); }
     var w = $('chkWrap');
     sheetOpen = false;
     if (w) w.hidden = true;
-    document.body.classList.remove('sheet-open');
+    syncBodyLock();
     var b = $('actChk');
     if (b) { try { b.focus(); } catch (err) {} }
   }
@@ -3295,7 +3481,9 @@ button:active, a:active { transform: scale(0.985); }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    if (sheetOpen) closeSheet();
+    if (helpOpen) closeHelpSheet(true);
+    else if (tocOpen) closeTocSheet(true);
+    else if (sheetOpen) closeSheet();
     else toggleSavePop(false);
   });
 
@@ -3325,6 +3513,96 @@ button:active, a:active { transform: scale(0.985); }
   updateChkBadge();
   toggleSavePop(false);
   updateActBarVisibility();
+  /* ===================== V2.4: 목차 바텀시트 · ? 도움말 바텀시트 ===================== */
+  var HELP = {"term.vat": {"cat": "용어", "title": "과세표준증명이 뭐예요?", "html": "<p><b>과세표준</b>은 부가세를 뺀 <b>매출 금액</b>이에요. 부가세 신고 때 적은 그 금액을 세무서가 “이만큼 신고했다”고 증명해 주는 서류가 <b>부가가치세과세표준증명</b>이에요.</p><p>이름이 길어서 어렵지만, 쉽게 말하면 <b>부가세 신고한 매출 증명서</b>예요.</p>"}, "term.simple": {"cat": "용어", "title": "간편장부가 뭐예요?", "html": "<p>매출과 비용을 간단하게 <b>한 줄씩</b> 적는 장부예요. 복식부기처럼 모든 거래를 두 줄로 적지 않아요.</p><p>간편장부로 신고한 개인사업자는 <b>표준재무제표증명 발급 대상이 아니에요.</b> 대신 부가세 신고 매출 증명서로 매출을 보여 줘요.</p>"}, "term.malso": {"cat": "용어", "title": "말소사항 포함이 뭐예요?", "html": "<p>지금은 지워진(말소된) 등기 기록까지 <b>빠짐없이 함께 보여 달라</b>는 뜻이에요.</p><p>법인등기부등본을 뗄 때 <b>[말소사항 포함]</b>을 체크해야 예전에 바뀐 등기 이력까지 다 나와요.</p>"}, "term.mydata": {"cat": "용어", "title": "공공 마이데이터가 뭐예요?", "html": "<p>정부·공공기관이 가진 내 행정 정보를, <b>내가 동의하면</b> 다른 기관에 전자로 보내 주는 서비스예요.</p><p>신청할 때 동의하면 서류 일부가 자동으로 확인돼요. 다만 빈칸이거나 낸 서류와 다르면 직접 추가로 내야 해요.</p>"}, "term.poa9": {"cat": "용어", "title": "별지 제9호가 뭐예요?", "html": "<p><b>주민등록등본·초본을 대신 떼는 사람</b>이 내는 위임장의 공식 서식 번호예요.</p><p>‘별지 제9호’는 법령에 붙은 이름일 뿐이라, 주민센터·정부24에 있는 <b>등본·초본 위임장</b>을 쓰면 돼요. 위임장에는 <b>한글 자필 성명이나 도장</b>을 찍어요(영어 사인·지문은 안 돼요).</p>"}, "term.poa13": {"cat": "용어", "title": "별지 제13호가 뭐예요?", "html": "<p><b>인감증명서를 대신 떼는 사람</b>이 내는 위임장의 공식 서식 번호예요.</p><p>일반 위임장과 달리 <b>맡기는 사람(위임자)이 직접 손으로 써야 해요.</b> 출력해서 쓰면 안 돼요.</p>"}, "term.poa3": {"cat": "용어", "title": "별지 제3호가 뭐예요?", "html": "<p><b>공통 위임장</b>의 공식 서식 번호예요. 등본·인감처럼 전용 위임장이 따로 있는 민원을 뺀 <b>일반 민원</b>에 써요.</p><p>별지 제3호는 자필로 써도 돼요.</p>"}, "term.usein": {"cat": "용어", "title": "사용인감계가 뭐예요?", "html": "<p>회사가 법인인감과 다른 <b>업무용 도장(사용인감)</b>을 쓴다는 걸 확인해 주는 문서예요. 사용인감을 찍고, 그 도장이 회사의 사용인감이라고 대표자 명의로 적어요.</p><p>법인인감 대신 사용인감을 찍어 낼 때 <b>법인인감증명서 · 사용인감계 · 대표자 신분증 중 1개</b>로 함께 내요.</p>"}, "term.wiim": {"cat": "용어", "title": "위임자·수임자가 뭐예요?", "html": "<p><b>위임자</b> = 일을 맡기는 사람 (사장님)</p><p><b>수임자</b> = 맡아서 하는 사람 (대리인 · 세무사무실)</p><p>위임장에는 위임자 이름·주민등록번호·주소와, 수임자 이름·주민등록번호·주소·관계를 적어요.</p>"}, "step.biz": {"cat": "발급 순서", "title": "사업자등록증명 — 어느 메뉴 눌러서 떼나요?", "html": "<div class=\"hsec\"><p class=\"hsec-t\">정부24 — PC gov.kr · 폰 정부24 앱</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → 검색창에 <b>사업자등록증명</b> 입력</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span><b>[발급하기]</b> 클릭</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span>주민등록번호 뒷자리 <b>[포함]</b> 체크</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">4</span><span>수령방법 <b>온라인 발급(본인 출력)</b> 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">5</span><span>인쇄 창에서 대상 <b>[PDF로 저장]</b> → 저장</span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">홈택스 · 손택스 — 국세</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → <b>[국세증명·사업자등록 세금관련 신청/신고]</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span><b>[민원증명] → 즉시발급 증명</b> → 사업자등록증명 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span>주민번호 공개 · 발급용도 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">4</span><span>수령방법 <b>인터넷 발급(프린터 출력)</b> → PDF 저장</span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">카톡 전자증명서</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>카톡 <b>⋯ 더보기 → 지갑 → 전자문서 → 전자증명서</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span><b>[발급 신청]</b> → 사업자등록증명 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span>약관 동의 → <b>카카오 인증서</b>로 본인 확인 → 발급</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">4</span><span><b>[저장하기]</b> → PDF</span></li></ol></div><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "step.idcard": {"cat": "발급 순서", "title": "대표자 신분증 — 어느 메뉴 눌러서 떼나요?", "html": "<p>떼는 서류가 아니라서 발급 메뉴가 따로 없어요. 이미 가진 신분증을 챙기면 돼요.</p><div class=\"hsec\"><p class=\"hsec-t\">준비 방법</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>주민등록증 · 운전면허증 중 하나를 챙겨요. <b>유효기간</b> 확인!</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span>휴대폰이면 <b>모바일신분증</b> 앱 설치 → 본인 인증 → 모바일 주민등록증 발급</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span>대리인이 가면 맡기는 사람 신분증은 <b>사본</b>도 돼요. (인감증명서만 원본 제시!)</span></li></ol></div><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "step.ntax": {"cat": "발급 순서", "title": "국세 납세증명서 — 어느 메뉴 눌러서 떼나요?", "html": "<div class=\"hsec\"><p class=\"hsec-t\">홈택스 · 손택스 — 국세</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → <b>[국세증명·사업자등록 세금관련 신청/신고]</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span><b>[민원증명] → 즉시발급 증명</b> → 납세증명서(국세완납증명) 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span>주민번호 공개 · 발급용도 선택 (조회기간 선택 없음 = 발급일 현재 기준)</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">4</span><span>수령방법 <b>인터넷 발급(프린터 출력)</b> → PDF 저장</span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">정부24</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → 검색창에 <b>국세 납세증명서</b> 입력 → <b>[발급하기]</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span>주민등록번호 뒷자리 <b>[포함]</b> 체크 → 수령방법 <b>온라인 발급</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span>인쇄 창에서 <b>[PDF로 저장]</b></span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">세무서 · 주민센터 무인발급기</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>신분증 챙겨 방문 → 무인발급기에서 발급 (0원)</span></li></ol></div><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "step.ltax": {"cat": "발급 순서", "title": "지방세 납세증명서 — 어느 메뉴 눌러서 떼나요?", "html": "<div class=\"hsec\"><p class=\"hsec-t\">위택스 — wetax.go.kr (지방세)</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → <b>[발급]</b> → <b>지방세 납세증명서</b> 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span>정보 입력 · 용도 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span>PDF로 저장</span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">정부24</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → 검색창에 <b>지방세 납세증명서</b> 입력 → <b>[발급하기]</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span>주민등록번호 뒷자리 <b>[포함]</b> → 온라인 발급 → PDF 저장</span></li></ol></div><p class=\"hnote\">※ 다른 지역에 밀린 지방세가 있으면 발급이 안 돼요.</p><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "step.res": {"cat": "발급 순서", "title": "주민등록등본 — 어느 메뉴 눌러서 떼나요?", "html": "<div class=\"hsec\"><p class=\"hsec-t\">정부24</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → 검색창에 <b>주민등록등본</b> 입력 → <b>[발급하기]</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span>주민등록번호 뒷자리 <b>[포함]</b> 체크 → 수령방법 <b>온라인 발급(본인 출력)</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span>인쇄 창에서 <b>[PDF로 저장]</b></span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">카톡 전자증명서</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>카톡 <b>⋯ 더보기 → 지갑 → 전자문서 → 전자증명서</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span><b>[발급 신청]</b> → 주민등록등본 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span>표시 항목 선택(뒷자리·과거 주소는 필요 없으면 미표기) → 약관 동의 → <b>카카오 인증서</b>로 본인 확인 → 발급</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">4</span><span><b>[저장하기]</b> → PDF</span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">네이버 전자증명서</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>네이버 앱 → <b>전자증명서(내 서랍)</b> → 주민등록등본 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span><b>네이버 인증서</b>로 본인 확인 → 저장 / 기관 제출</span></li></ol></div><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "step.vat": {"cat": "발급 순서", "title": "부가세 신고 매출 증명서 — 어느 메뉴 눌러서 떼나요?", "html": "<div class=\"hsec\"><p class=\"hsec-t\">홈택스 · 손택스 — 국세</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → <b>[국세증명·사업자등록 세금관련 신청/신고]</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span><b>[민원증명] → 즉시발급 증명</b> → 부가가치세과세표준증명 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span>주민번호 공개 · 발급용도 · <b>조회기간(최근 3년, 과세기간 선택)</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">4</span><span>수령방법 <b>인터넷 발급(프린터 출력)</b> → PDF 저장</span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">정부24</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → 검색창에 <b>부가가치세과세표준증명</b> 입력 → <b>[발급하기]</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span>주민등록번호 뒷자리 <b>[포함]</b> → 온라인 발급 → PDF 저장</span></li></ol></div><p class=\"hnote\">※ 면세사업자는 같은 자리에서 <b>면세사업자수입금액증명</b>을 선택해요.</p><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "step.staff": {"cat": "발급 순서", "title": "상시근로자 확인서류 — 어느 메뉴 눌러서 떼나요?", "html": "<div class=\"hsec\"><p class=\"hsec-t\">국민건강보험 — nhis.or.kr · The건강보험 앱</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → <b>[민원여기요]</b> → <b>자격득실확인서</b>(과거 이력 포함)</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span>팩스 또는 <b>프린트/PDF 저장</b></span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">소상공인확인서</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>중소기업현황정보시스템 <b>sminfo.mss.go.kr</b> 접속</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span><b>소상공인확인서</b> 발급</span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">4대사회보험 정보연계센터 — 4insure.or.kr</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → <b>4대보험 가입확인서</b> → 자격득실확인서</span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">직원이 있다면 — 이 중 하나</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>월별 사업장가입자별 부과현황 · 개인별 고지산출내역 · 원천징수이행상황신고서 · 4대보험 확인서</span></li></ol></div><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "step.fs": {"cat": "발급 순서", "title": "표준재무제표증명 — 어느 메뉴 눌러서 떼나요?", "html": "<div class=\"hsec\"><p class=\"hsec-t\">홈택스 · 손택스 — 국세</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → <b>[국세증명·사업자등록 세금관련 신청/신고]</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span><b>[민원증명] → 즉시발급 증명</b> → 표준재무제표증명 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span><b>개인·법인 메뉴</b> 구분 확인 → 사업연도 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">4</span><span>수령방법 <b>인터넷 발급(프린터 출력)</b> → PDF 저장</span></li></ol></div><p class=\"hnote\">※ 간편장부 개인사업자는 발급 대상이 아니에요 → 부가세 신고 매출 증명서로 대체!</p><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "step.fam": {"cat": "발급 순서", "title": "가족관계증명서 — 어느 메뉴 눌러서 떼나요?", "html": "<div class=\"hsec\"><p class=\"hsec-t\">전자가족관계등록시스템 — efamily.scourt.go.kr</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>공동인증서 등으로 로그인 → <b>가족관계증명서</b> 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span>일반/상세 선택 · 본인 확인 → 무료 발급 → PDF</span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">카톡 · 네이버 전자증명서</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>전자증명서에서 <b>가족관계증명서</b> 선택 → 인증서로 본인 확인 → 저장</span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">주민센터 방문</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>창구 1,000원 · 무인발급기 500원</span></li></ol></div><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "step.seal": {"cat": "발급 순서", "title": "인감증명서·본인서명사실확인서 — 어느 메뉴 눌러서 떼나요?", "html": "<div class=\"hsec\"><p class=\"hsec-t\">주민센터 · 구청 방문 — 온라인 발급 불가</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>번호표 뽑고 신청서 작성 (인감증명서를 대리인이 가면 위임장은 별지 제13호)</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span>신분증 확인 (대리인이면 위임자 신분증 <b>원본</b> + 대리인 신분증)</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span>수수료: 인감증명서 <b>600원</b> · 본인서명사실확인서 <b>무료(2028년까지)</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">4</span><span>수령</span></li></ol></div><p class=\"hnote\">※ 본인서명사실확인서는 <b>본인만</b> 방문할 수 있어요.</p><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "step.lease": {"cat": "발급 순서", "title": "사업장 임대차계약서 사본 — 어느 메뉴 눌러서 떼나요?", "html": "<div class=\"hsec\"><p class=\"hsec-t\">집에서 준비</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>임대차계약서 원본을 휴대폰으로 촬영 → 스캔 앱으로 <b>PDF 저장</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span>파일명은 <b>서류명_날짜</b> (예: 임대차계약서_0101.pdf)</span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">자가 건물이라면</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>인터넷등기소(iros.go.kr) → 열람/발급 → <b>건물 등기사항전부증명서</b> → 1,400원</span></li></ol></div><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "step.lic": {"cat": "발급 순서", "title": "영업신고증 재발급 — 어느 메뉴 눌러서 떼나요?", "html": "<div class=\"hsec\"><p class=\"hsec-t\">정부24</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → 검색창에 <b>식품영업 허가증 등 재발급</b> 입력</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span><b>[신청]</b> → 내용 입력 → 수수료 <b>2,000원</b> 결제</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span>PDF 발급</span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">관할 구청 방문</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>방문 신청 · 5,300원</span></li></ol></div><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "step.bank": {"cat": "발급 순서", "title": "통장사본·금융거래확인서·부채증명원 — 어느 메뉴 눌러서 떼나요?", "html": "<div class=\"hsec\"><p class=\"hsec-t\">거래 은행 앱</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>로그인 → <b>[증명서 발급]</b> 메뉴</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span><b>여신증명서(부채증명원)</b> 또는 <b>금융거래확인서</b> 선택</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span>발급 → PDF 저장</span></li></ol></div><div class=\"hsec\"><p class=\"hsec-t\">통장사본</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>통장 앞면 사진 촬영 또는 은행 앱의 <b>통장사본 발급</b> 이용</span></li></ol></div><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "step.corp": {"cat": "발급 순서", "title": "법인등기부등본 — 어느 메뉴 눌러서 떼나요?", "html": "<div class=\"hsec\"><p class=\"hsec-t\">인터넷등기소 — iros.go.kr</p><ol class=\"hsteps\"><li><span class=\"hs-n\" aria-hidden=\"true\">1</span><span>공동인증서 로그인 → <b>[열람/발급]</b></span></li><li><span class=\"hs-n\" aria-hidden=\"true\">2</span><span><b>법인등기부 등본(법인등기사항증명서)</b> → 법인명·등록번호 검색</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">3</span><span><b>[말소사항 포함]</b> 확인</span></li><li><span class=\"hs-n\" aria-hidden=\"true\">4</span><span>열람 1,100원 · 발급 1,400원 결제 → PDF 저장</span></li></ol></div><p class=\"hnote\">※ 화면 메뉴 이름은 기관 사정에 따라 바뀔 수 있어요. (2027-01-01 기준)</p>"}, "tip.0": {"cat": "팁", "title": "연도 · 전국 공통 팁", "html": "<p><b>‘올해’</b>는 2027년 공고 기준이에요. 연도를 바꾸면 지시문의 연도도 같이 바뀌어요.</p><p><b>‘전국 공통’</b>은 전국 어디서나 받을 수 있는 정부·공공기관 사업이에요. 체크를 풀면 지시문에서 ‘전국 공통’을 빼요.</p>"}, "tip.1": {"cat": "팁", "title": "시·도 고르기 팁", "html": "<p>시·도를 고르면 다음 단계에서 그 지역의 <b>시·군·구</b>를 바로 고를 수 있어요.</p>"}, "tip.2": {"cat": "팁", "title": "시·군·구 고르기 팁", "html": "<p>구가 없거나 잘 모르면 <b>비워 둬도 돼요.</b></p>"}, "tip.3": {"cat": "팁", "title": "업종·업력 고르기 팁", "html": "<p>업종·업력은 골라도 되고, <b>비워 두면 지역 기준으로만</b> 찾아 드려요.</p>"}};
+
+  var tocCloseEl = $('tocClose'), tocBackdropEl = $('tocBackdrop');
+  var helpWrapEl = $('helpWrap'), helpBackdropEl = $('helpBackdrop'), helpCloseEl = $('helpClose'),
+      helpOkEl = $('helpOk'), helpCatEl = $('helpCat'), helpTitleEl = $('helpTitle'), helpBodyEl = $('helpBody');
+  var tocOpen = false, tocOpener = null;
+  var helpOpen = false, helpOpener = null;
+
+  function syncBodyLock() {
+    document.body.classList.toggle('sheet-open', !!(sheetOpen || tocOpen || helpOpen));
+  }
+
+  function openTocSheet() {
+    if (!tocWrapEl || tocOpen) return;
+    if (helpOpen) closeHelpSheet(false);
+    if (sheetOpen) { sheetOpen = false; var cw = $('chkWrap'); if (cw) cw.hidden = true; }
+    toggleSavePop(false);
+    tocOpener = document.activeElement;
+    tocOpen = true;
+    syncTocUI();
+    tocWrapEl.hidden = false;
+    syncBodyLock();
+    if (tocBtnEl) tocBtnEl.setAttribute('aria-expanded', 'true');
+    if (tocCloseEl) { try { tocCloseEl.focus(); } catch (e) {} }
+  }
+  function closeTocSheet(refocus) {
+    if (!tocOpen) return;
+    tocOpen = false;
+    if (tocWrapEl) tocWrapEl.hidden = true;
+    syncBodyLock();
+    if (tocBtnEl) tocBtnEl.setAttribute('aria-expanded', 'false');
+    var back = tocOpener || tocBtnEl;
+    tocOpener = null;
+    if (refocus && back && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) { try { back.focus(); } catch (e2) {} } }
+  }
+
+  function openHelpSheet(key, opener) {
+    if (!has(HELP, key) || !helpWrapEl) return;
+    if (tocOpen) closeTocSheet(false);
+    if (sheetOpen) { sheetOpen = false; var cw2 = $('chkWrap'); if (cw2) cw2.hidden = true; }
+    toggleSavePop(false);
+    var d = HELP[key];
+    helpOpener = opener || document.activeElement;
+    if (helpCatEl) helpCatEl.textContent = d.cat;
+    if (helpTitleEl) helpTitleEl.textContent = d.title;
+    if (helpBodyEl) { helpBodyEl.innerHTML = d.html; helpBodyEl.scrollTop = 0; }
+    helpOpen = true;
+    helpWrapEl.hidden = false;
+    syncBodyLock();
+    if (helpCloseEl) { try { helpCloseEl.focus(); } catch (e) {} }
+  }
+  function closeHelpSheet(refocus) {
+    if (!helpOpen) return;
+    helpOpen = false;
+    if (helpWrapEl) helpWrapEl.hidden = true;
+    syncBodyLock();
+    var back = helpOpener;
+    helpOpener = null;
+    if (refocus && back && back.focus) { try { back.focus({ preventScroll: true }); } catch (e) { try { back.focus(); } catch (e2) {} } }
+  }
+
+  if (tocBtnEl) tocBtnEl.addEventListener('click', openTocSheet);
+  if (tocCloseEl) tocCloseEl.addEventListener('click', function () { closeTocSheet(true); });
+  if (tocBackdropEl) tocBackdropEl.addEventListener('click', function () { closeTocSheet(true); });
+  if (helpCloseEl) helpCloseEl.addEventListener('click', function () { closeHelpSheet(true); });
+  if (helpOkEl) helpOkEl.addEventListener('click', function () { closeHelpSheet(true); });
+  if (helpBackdropEl) helpBackdropEl.addEventListener('click', function () { closeHelpSheet(true); });
+  eachNode(tocItems, function (b) {
+    b.addEventListener('click', function () {
+      var i = parseInt(b.getAttribute('data-toc'), 10);
+      closeTocSheet(false);
+      tocGo(i);
+    });
+  });
+  eachNode(tsideItems, function (b) {
+    b.addEventListener('click', function () { tocGo(parseInt(b.getAttribute('data-toc'), 10)); });
+  });
+  ['touchstart', 'pointerdown', 'wheel'].forEach(function (evt) {
+    window.addEventListener(evt, function () {
+      if (tocLock !== null) { tocLock = null; clearTimeout(tocTimer); }
+    }, { passive: true });
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-help]') : null;
+    if (!b) return;
+    openHelpSheet(b.getAttribute('data-help'), b);
+  });
+  syncTocUI();
+
   /* ---------- boot ---------- */
   restore();
   renderAll(true);
