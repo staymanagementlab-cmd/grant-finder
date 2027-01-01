@@ -214,20 +214,11 @@ select.ctl option { background: var(--card); color: var(--text); }
 /* ---------- 가로 스와이프 캐러셀 ---------- */
 .cw { display: grid; gap: 10px; min-width: 0; }
 .carousel {
-  position: relative; display: flex; gap: 10px; min-width: 0;
-  overflow-x: auto; overflow-y: hidden;
-  scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch;
-  scrollbar-width: none; -ms-overflow-style: none;
-  overscroll-behavior-x: contain;
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0;
 }
-.carousel::-webkit-scrollbar { display: none; }
-.carousel::after { content: ""; flex: 0 0 34px; }
-.slide {
-  flex: 0 0 calc(100% - 44px); min-width: 0;
-  scroll-snap-align: start; scroll-snap-stop: always;
-}
-.slide:focus-visible { outline-offset: -3px; }
-.dots { display: flex; justify-content: center; align-items: center; gap: 6px; }
+.carousel::after { content: none; }
+.slide { min-width: 0; }
+.dots { display: none; }
 .dot { width: 8px; height: 8px; border-radius: 999px; background: var(--dot); transition: width 160ms ease-out, background-color 160ms ease-out; }
 .dot.is-on { width: 22px; background: var(--key); }
 
@@ -238,7 +229,7 @@ select.ctl option { background: var(--card); color: var(--text); }
 .wz-count { font-size: 15px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
 .wz-count b { font-size: 21px; font-weight: 800; color: var(--key-ink); }
 .wz-name { font-size: 19px; font-weight: 800; color: var(--text); letter-spacing: -0.015em; line-height: 1.3; }
-.wz-dots { display: flex; align-items: center; margin: -8px 0 -8px auto; }
+.wz-dots { display: flex; align-items: center; justify-content: center; margin: 0; }
 .wz-dot { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 999px; }
 .wz-dot i { display: block; width: 9px; height: 9px; border-radius: 999px; background: var(--dot); transition: width 160ms ease-out, background-color 160ms ease-out, transform 120ms ease-out; }
 .wz-dot.is-past i { background: var(--key-ink); opacity: .5; }
@@ -251,8 +242,8 @@ select.ctl option { background: var(--card); color: var(--text); }
   scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior-x: contain;
 }
 .wz-track::-webkit-scrollbar { display: none; }
-.wz-track::after { content: ""; flex: 0 0 34px; }
-.wz-slide { flex: 0 0 calc(100% - 44px); min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.wz-track::after { content: none; }
+.wz-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
 .wz-shead { display: none; }
 .wz-body { display: grid; gap: 14px; align-content: start; min-width: 0; }
 .wz-tip { font-size: 14px; font-weight: 500; color: var(--quiet); line-height: 1.5; }
@@ -363,7 +354,7 @@ select.ctl option { background: var(--card); color: var(--text); }
   .w-only { display: inline; }
   .n-only { display: none; }
   /* PC: 위저드 4단계를 세로로 모두 펼침 */
-  .wz-top, .wz-nav { display: none; }
+  .wz-top, .wz-nav, .wz-steps, .wz-dots { display: none; }
   .wz-track { display: grid; gap: 0; overflow: visible; scroll-snap-type: none; }
   .wz-track::after { display: none; }
   .wz-slide { flex: none; padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--line); }
@@ -373,13 +364,428 @@ select.ctl option { background: var(--card); color: var(--text); }
   .wz-body { gap: 16px; }
 }
 @media (max-width: 359px) {
-  .wz-slide { flex: 0 0 calc(100% - 28px); }
-  .wz-track::after { flex: 0 0 18px; }
+  .wz-step { font-size: 11.5px; padding: 5px 2px 8px; }
   .seg-btn { padding: 0 9px; font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+/* ================= V2: 상단 2탭 · 서류 도감 ================= */
+:root { --topnav-h: 112px; }
+.topnav {
+  position: sticky; top: 0; z-index: 30;
+  margin: -18px -16px 14px; padding: 10px 16px 8px;
+  background: var(--ground);
+  border-bottom: 1px solid transparent;
+  transition: border-color 140ms ease-out;
+}
+.topnav.is-stuck { border-bottom-color: var(--line); }
+.tabs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px; padding: 4px; background: var(--fill); border-radius: 16px; }
+.tab {
+  min-height: 48px; padding: 4px 8px; border-radius: 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 16.5px; font-weight: 700; color: var(--quiet); line-height: 1.25; letter-spacing: -0.01em;
+  transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+}
+.tab:active { transform: scale(.98); }
+.tab.is-on { background: var(--card); color: var(--key-ink); font-weight: 800; box-shadow: 0 1px 3px rgb(0 0 0 / .08); }
+.jumpbar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; margin-top: 8px; min-width: 0; }
+.jpos { font-size: 13.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.jpos b { font-size: 16px; font-weight: 800; color: var(--key-ink); }
+.jchips {
+  position: relative; display: flex; align-items: center; gap: 6px; min-width: 0;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -ms-overflow-style: none;
+  overscroll-behavior-x: contain; padding: 1px;
+}
+.jchips::-webkit-scrollbar { display: none; }
+.jchip {
+  flex: none; min-height: 44px; padding: 0 13px; border-radius: 999px;
+  background: var(--fill); color: var(--mid);
+  display: inline-flex; align-items: center; white-space: nowrap;
+  font-size: 14.5px; font-weight: 700; line-height: 1.2;
+  transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+}
+.jchip:active { transform: scale(.97); }
+.jchip.is-on { background: var(--key); color: var(--on-key); font-weight: 800; }
+
+.head .h1like { font-size: clamp(26px, 6.6vw, 36px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.16; text-wrap: balance; }
+.dstack { display: grid; gap: 16px; min-width: 0; }
+.dsec { scroll-margin-top: calc(var(--topnav-h, 112px) + 10px); }
+.sech { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; font-size: 21px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.3; color: var(--text); }
+.secpos { font-size: 13.5px; font-weight: 800; color: var(--key-ink); background: var(--key-soft); border-radius: 999px; padding: 3px 9px; letter-spacing: 0; white-space: nowrap; }
+
+.searchwrap { position: relative; min-width: 0; }
+.searchic { position: absolute; left: 14px; top: 50%; margin-top: -10px; width: 20px; height: 20px; color: var(--quiet); pointer-events: none; }
+input.search { padding: 0 46px 0 42px; font-weight: 600; }
+input.search::-webkit-search-cancel-button { display: none; -webkit-appearance: none; }
+.sclear { position: absolute; right: 5px; top: 5px; width: 44px; height: 44px; border-radius: 10px; display: inline-grid; place-items: center; color: var(--quiet); font-size: 17px; font-weight: 700; }
+
+.chip.is-on { background: var(--key); color: var(--on-key); font-weight: 800; }
+.chip.ghost { background: transparent; border: 1.5px solid var(--line); color: var(--quiet); }
+
+.dlist { display: grid; gap: 10px; min-width: 0; }
+.dcard {
+  display: grid; gap: 9px; align-content: start; min-width: 0;
+  padding: 14px 14px 12px; border-radius: 16px;
+  background: var(--fill); border: 1.5px solid transparent;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+.dcard.is-checked { background: var(--card); border-color: var(--key); }
+.dcard.is-checked .deasy, .dcard.is-checked .dno { color: var(--key-ink); }
+.dhead { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.dnames { display: grid; gap: 1px; min-width: 0; }
+.deasy { font-size: 17.5px; font-weight: 800; color: var(--text); line-height: 1.35; letter-spacing: -0.01em; }
+.dno { color: var(--key-ink); font-weight: 800; margin-right: 2px; }
+.doff { font-size: 14px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+.ddesc { font-size: 16px; font-weight: 500; color: var(--mid); line-height: 1.55; }
+.dmeta { display: grid; gap: 4px; }
+.drow { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 8px; align-items: start; }
+.drow dt { font-size: 13.5px; font-weight: 700; color: var(--quiet); line-height: 1.5; padding-top: 1px; }
+.drow dd { font-size: 15px; font-weight: 600; color: var(--mid); line-height: 1.5; }
+.drow dd b { font-weight: 800; color: var(--text); }
+.dperiod { display: grid; gap: 3px; padding: 10px 12px; border-radius: 12px; background: var(--warn-bg); color: var(--warn-ink); font-size: 14.5px; font-weight: 600; line-height: 1.55; }
+.dperiod b { font-weight: 800; }
+.dp-k { font-weight: 800; font-size: 14px; }
+.dbadge { justify-self: start; display: inline-flex; align-items: center; padding: 5px 10px; border-radius: 10px; font-size: 14px; font-weight: 800; line-height: 1.3; }
+.dbadge.ok { background: var(--card); color: var(--key-ink); box-shadow: inset 0 0 0 1.5px var(--key); }
+.dbadge.no { color: var(--quiet); box-shadow: inset 0 0 0 1.5px var(--line); }
+.dlinks { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.dlink {
+  min-height: 44px; padding: 0 12px; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 2px;
+  background: var(--card); color: var(--link); text-decoration: none;
+  font-size: 14.5px; font-weight: 700; line-height: 1.25;
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform 120ms ease-out;
+}
+.dlink:active { transform: scale(.97); }
+.dlink .glyph { width: 16px; height: 16px; stroke-width: 2.4; }
+.empty { padding: 18px 14px; border-radius: 12px; background: var(--fill); color: var(--quiet); font-size: 15.5px; font-weight: 600; text-align: center; line-height: 1.5; }
+.dnote { font-size: 14px; font-weight: 500; color: var(--quiet); line-height: 1.55; }
+
+.sumcard {
+  display: grid; gap: 8px; padding: 14px 14px 12px; border-radius: 16px;
+  background: var(--card); border: 1.5px solid var(--key);
+}
+.sumbar {
+  position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom));
+  transform: translateX(-50%); z-index: 25;
+  max-width: calc(100vw - 20px); min-height: 46px; padding: 8px 14px;
+  display: flex; align-items: center; gap: 4px; white-space: nowrap;
+  border-radius: 999px; background: var(--toast-bg); color: var(--toast-fg);
+  font-size: 13.5px; font-weight: 600; line-height: 1.2;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .22); pointer-events: none;
+}
+.sumbar b { font-size: 15.5px; font-weight: 800; }
+.sumbar .sb-sep { opacity: .45; margin: 0 2px; }
+body.has-sumbar .wrap { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+.sum-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 16px; font-weight: 800; color: var(--text); }
+.sum-n { font-size: 14.5px; font-weight: 700; color: var(--quiet); white-space: nowrap; }
+.sum-n b { font-size: 19px; font-weight: 800; color: var(--key-ink); }
+.sumpills { display: flex; flex-wrap: wrap; gap: 6px; }
+.spill { min-height: 34px; padding: 5px 10px; border-radius: 10px; display: inline-flex; align-items: center; gap: 3px; font-size: 14px; font-weight: 700; line-height: 1.3; }
+.spill b { font-size: 17px; font-weight: 800; }
+.spill.online { background: var(--key-soft); color: var(--key-ink); }
+.spill.tax { background: var(--warn-bg); color: var(--warn-ink); }
+.spill.visit { background: var(--fill); color: var(--mid); }
+.sum-note { font-size: 13px; font-weight: 500; color: var(--quiet); line-height: 1.5; }
+
+.reqpick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; min-width: 0; }
+.rbtn {
+  min-height: 48px; padding: 6px 10px; border-radius: 12px; background: var(--fill); color: var(--mid);
+  font-size: 15.5px; font-weight: 700; line-height: 1.25; text-align: center;
+  transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+}
+.rbtn:active { transform: scale(.98); }
+.rbtn.is-on { background: var(--key); color: var(--on-key); font-weight: 800; }
+.reqbox {
+  background: var(--fill); border-radius: var(--radius-sm); padding: 16px 14px;
+  font-size: 16px; font-weight: 500; line-height: 1.62; color: var(--text);
+  white-space: pre-wrap; overflow-wrap: break-word; word-break: keep-all;
+  user-select: text; -webkit-user-select: text;
+}
+.reqnote { display: grid; gap: 6px; padding: 12px 14px; border-radius: var(--radius-sm); background: var(--fill); }
+.reqnote p { font-size: 14.5px; font-weight: 500; color: var(--mid); line-height: 1.55; }
+.reqnote b { font-weight: 800; color: var(--text); }
+
+.ibox { display: grid; gap: 8px; padding: 14px; border-radius: var(--radius-sm); background: var(--fill); min-width: 0; }
+.ih { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 17px; font-weight: 800; color: var(--text); letter-spacing: -0.01em; line-height: 1.35; }
+.ibox p { font-size: 15.5px; font-weight: 500; color: var(--mid); line-height: 1.6; }
+.ibox p b { font-weight: 800; color: var(--text); }
+.itag { display: inline-flex; align-items: center; padding: 4px 9px; border-radius: 999px; font-size: 13px; font-weight: 800; line-height: 1.2; background: var(--key); color: var(--on-key); white-space: nowrap; }
+.itag.soft { background: var(--card); color: var(--key-ink); box-shadow: inset 0 0 0 1.5px var(--key); }
+.itag.warn { background: var(--warn-bg); color: var(--warn-ink); box-shadow: inset 0 0 0 1.5px var(--warn-ink); }
+.itag.corp { background: var(--card); color: var(--key-ink); box-shadow: inset 0 0 0 1.5px var(--key); }
+.no { color: var(--quiet); font-weight: 600; }
+.ibox.stop { background: var(--warn-bg); }
+.ibox.stop .ih, .ibox.stop p, .ibox.stop p b { color: var(--warn-ink); }
+.ibox.stop .itag.warn { background: var(--card); }
+
+.trio, .blist, .five, .valid { list-style: none; padding: 0; }
+.trio { display: grid; gap: 8px; }
+.trio li { display: flex; gap: 10px; align-items: flex-start; font-size: 15.5px; font-weight: 500; color: var(--mid); line-height: 1.55; }
+.tn { flex: none; width: 26px; height: 26px; border-radius: 999px; background: var(--key); color: var(--on-key); display: inline-grid; place-items: center; font-size: 14px; font-weight: 800; margin-top: 1px; }
+.trio b, .blist b, .five b { font-weight: 800; color: var(--text); }
+.blist { display: grid; gap: 6px; }
+.blist li { position: relative; padding-left: 16px; font-size: 15.5px; font-weight: 500; color: var(--mid); line-height: 1.55; }
+.blist li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 6px; height: 6px; border-radius: 999px; background: var(--key-ink); }
+.tagx { display: inline-flex; padding: 2px 7px; border-radius: 8px; font-size: 12.5px; font-weight: 800; line-height: 1.4; vertical-align: 1px; }
+.tagx.ok { background: var(--key-soft); color: var(--key-ink); }
+.tagx.stop { background: var(--warn-bg); color: var(--warn-ink); }
+.dgrid2 { display: grid; gap: 10px; min-width: 0; }
+.valid { display: grid; gap: 6px; }
+.vrow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--card); }
+.vrow dt { font-size: 15px; font-weight: 600; color: var(--mid); line-height: 1.45; }
+.vrow dd { font-size: 15px; font-weight: 600; color: var(--mid); white-space: nowrap; }
+.vrow dd b { font-size: 17px; font-weight: 800; color: var(--key-ink); }
+.five { display: grid; gap: 8px; }
+.five li { display: flex; gap: 10px; align-items: flex-start; font-size: 15.5px; font-weight: 500; color: var(--mid); line-height: 1.55; }
+.fn { flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--card); color: var(--key-ink); box-shadow: inset 0 0 0 1.5px var(--key); display: inline-grid; place-items: center; font-size: 14px; font-weight: 800; margin-top: 1px; }
+
+.tels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.tel { display: grid; gap: 2px; min-height: 76px; padding: 12px 14px; border-radius: 14px; background: var(--fill); text-decoration: none; color: var(--text); transition: transform 120ms ease-out; }
+.tel:active { transform: scale(.985); }
+.tel-org { font-size: 15px; font-weight: 700; color: var(--mid); line-height: 1.35; }
+.tel-num { display: inline-flex; align-items: center; gap: 6px; font-size: 21px; font-weight: 800; color: var(--key-ink); letter-spacing: -0.01em; line-height: 1.3; }
+.tel-num .glyph { width: 19px; height: 19px; color: var(--link); }
+.tel-sub { font-size: 13.5px; font-weight: 500; color: var(--quiet); line-height: 1.4; }
+
+.maplinks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.maplink { display: grid; gap: 2px; align-content: start; min-height: 78px; padding: 12px; border-radius: 12px; background: var(--card); text-decoration: none; color: var(--text); box-shadow: inset 0 0 0 1px var(--line); transition: transform 120ms ease-out; }
+.maplink:active { transform: scale(.98); }
+.ml-t { font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.3; }
+.ml-s { font-size: 13px; font-weight: 500; color: var(--quiet); line-height: 1.4; overflow-wrap: anywhere; }
+.locprompt { display: grid; gap: 4px; padding: 14px; border-radius: var(--radius-sm); background: var(--key-soft); }
+.lp-label { font-size: 13.5px; font-weight: 800; color: var(--key-ink); }
+.lp-text { font-size: 15.5px; font-weight: 600; color: var(--text); line-height: 1.6; }
+
+/* ---------- 단계 번호 탭 (peek 제거 후 표준) ---------- */
+.wz-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; min-width: 0; }
+.wz-step {
+  position: relative; min-height: 48px; padding: 5px 3px 8px; border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  background: var(--fill); color: var(--quiet);
+  font-size: 12.5px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em;
+  transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+}
+.wz-step:active { transform: scale(.97); }
+.wz-step .ws-n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 999px; background: var(--card); color: var(--quiet); font-size: 12.5px; font-weight: 800; }
+.wz-step .ws-t { white-space: nowrap; }
+.wz-step.is-past { background: var(--key-soft); color: var(--key-ink); }
+.wz-step.is-past .ws-n { background: var(--key-ink); color: var(--on-key); font-size: 0; }
+.wz-step.is-past .ws-n::after { content: "\2713"; font-size: 12.5px; font-weight: 800; }
+.wz-step.is-past::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 4px; height: 3px; border-radius: 2px; background: var(--key-ink); }
+.wz-step.is-on { background: var(--key); color: var(--on-key); font-weight: 800; }
+.wz-step.is-on .ws-n { background: var(--on-key); color: var(--key); }
+@media (min-width: 520px) {
+  .grid-2--stack { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+}
+@media (min-width: 640px) {
+  .topnav { margin: -26px -24px 16px; padding: 12px 24px 10px; }
+  .tab { font-size: 17px; }
+  .dlist { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .dcard { padding: 16px 16px 14px; }
+  .dgrid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .tels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reqpick { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dstack { gap: 18px; }
+  .sech { font-size: 22px; }
+  .carousel { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+@media (min-width: 1000px) {
+  .topnav { margin: -32px -28px 18px; padding: 14px 28px 12px; }
+  .reqbox { font-size: 16.5px; }
+}
+@media (max-width: 380px) {
+  .deasy { font-size: 16.5px; }
+  .tab { font-size: 15.5px; }
+  .jchip { font-size: 13.5px; padding: 0 11px; }
+  .spill { font-size: 13.5px; }
+}
+
+/* ================= V2.1: 상황 선택 · 맞춤 정리 ================= */
+.wrap { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+.sitsec { scroll-margin-top: calc(var(--topnav-h, 112px) + 10px); }
+.sitgroup { display: grid; gap: 6px; min-width: 0; }
+.sitlab { font-size: 14px; font-weight: 800; color: var(--mid); line-height: 1.3; }
+.sitchips { display: flex; flex-wrap: wrap; gap: 6px; }
+.schip {
+  min-height: 46px; padding: 0 14px; border-radius: 999px; background: var(--fill); color: var(--mid);
+  display: inline-flex; align-items: center; font-size: 15px; font-weight: 700; line-height: 1.25;
+  transition: background-color 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+}
+.schip:active { transform: scale(.97); }
+.schip[aria-pressed="true"] { background: var(--key); color: var(--on-key); font-weight: 800; }
+
+.fitcard { display: grid; gap: 10px; padding: 12px; border-radius: 16px; background: var(--key-soft); min-width: 0; }
+.fitblock { display: grid; gap: 6px; padding: 12px; border-radius: 12px; background: var(--card); min-width: 0; }
+.fit-h { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 16px; font-weight: 800; color: var(--text); line-height: 1.35; letter-spacing: -0.01em; }
+.fit-n { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; background: var(--key); color: var(--on-key); font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+.fit-n.warn { background: var(--warn-bg); color: var(--warn-ink); box-shadow: inset 0 0 0 1.5px var(--warn-ink); }
+.fitlist { list-style: none; padding: 0; display: grid; gap: 5px; }
+.fitlist li { position: relative; padding-left: 13px; font-size: 14.5px; line-height: 1.5; color: var(--mid); font-weight: 500; }
+.fitlist li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 5px; height: 5px; border-radius: 999px; background: var(--key-ink); }
+.fitlist b { font-weight: 800; color: var(--text); }
+.fnote { color: var(--quiet); font-weight: 500; font-size: 13.5px; margin-left: 5px; }
+.fithint { font-size: 13.5px; font-weight: 600; color: var(--warn-ink); line-height: 1.5; }
+.fithint.plain { color: var(--quiet); font-weight: 500; }
+
+/* ================= V2.1: 공통 3종 액션 바 ================= */
+.actbar {
+  position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 40; width: calc(100vw - 20px); max-width: 560px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 5px;
+  border-radius: 18px; background: var(--card); border: 1.5px solid var(--line);
+  box-shadow: 0 10px 30px rgb(0 0 0 / .18);
+}
+.act {
+  min-height: 48px; padding: 4px 4px; border-radius: 13px; background: var(--fill); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: nowrap; white-space: nowrap;
+  font-size: 14px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em;
+  transition: transform 120ms ease-out, background-color 140ms;
+}
+.act:active { transform: scale(.97); }
+.act-ic { font-size: 15px; line-height: 1; }
+.act-badge { font-size: 11.5px; font-weight: 800; padding: 2px 6px; border-radius: 999px; background: var(--key-soft); color: var(--key-ink); }
+.act.is-done { background: var(--key); color: var(--on-key); }
+.act.is-done .act-badge { background: var(--on-key); color: var(--key); }
+
+.savepop {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(74px + env(safe-area-inset-bottom)); z-index: 41;
+  width: calc(100vw - 20px); max-width: 420px;
+  display: grid; gap: 6px; padding: 8px; border-radius: 16px;
+  background: var(--card); border: 1.5px solid var(--line); box-shadow: 0 12px 32px rgb(0 0 0 / .24);
+}
+.saveopt { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 12px; border-radius: 12px; background: var(--fill); text-align: left; }
+.saveopt:active { transform: scale(.985); }
+.saveic { font-size: 20px; line-height: 1; flex: none; }
+.savetxt { display: grid; gap: 1px; min-width: 0; }
+.savetxt b { font-size: 15.5px; font-weight: 800; color: var(--text); line-height: 1.35; }
+.savetxt small { font-size: 12.5px; font-weight: 500; color: var(--quiet); line-height: 1.4; }
+
+/* ================= V2.1: 체크리스트 시트 ================= */
+.sheetwrap { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-bg { position: absolute; inset: 0; background: rgb(0 0 0 / .45); }
+.sheet {
+  position: relative; width: 100%; max-width: 560px; max-height: 86vh; display: flex; flex-direction: column;
+  background: var(--ground); border-radius: 22px 22px 0 0;
+  padding: 16px 16px calc(14px + env(safe-area-inset-bottom));
+  box-shadow: 0 -8px 30px rgb(0 0 0 / .25);
+}
+.sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.sheet-t h3 { font-size: 21px; font-weight: 800; color: var(--text); letter-spacing: -0.015em; line-height: 1.3; }
+.chk-prog { font-size: 14.5px; font-weight: 700; color: var(--quiet); line-height: 1.4; }
+.chk-prog b { font-size: 19px; font-weight: 800; color: var(--key-ink); }
+.sheet-close { flex: none; width: 44px; height: 44px; border-radius: 999px; background: var(--fill); color: var(--mid); display: inline-grid; place-items: center; font-size: 17px; font-weight: 700; }
+.chkbar { height: 10px; border-radius: 999px; background: var(--fill); overflow: hidden; margin: 12px 0 10px; flex: none; }
+.chkbar i { display: block; height: 100%; width: 0%; border-radius: 999px; background: var(--key); transition: width 200ms ease-out; }
+.chklist { display: grid; gap: 7px; align-content: start; overflow-y: auto; min-height: 0; padding-bottom: 4px; }
+.chkgroup { font-size: 13px; font-weight: 800; color: var(--quiet); margin-top: 6px; line-height: 1.4; }
+.chkitem { display: flex; align-items: flex-start; gap: 11px; width: 100%; min-height: 52px; padding: 11px 12px; border-radius: 12px; background: var(--card); text-align: left; }
+.chkitem .box { margin-top: 1px; }
+.chkitem.is-done .box { background: var(--key); border-color: var(--key); }
+.chkitem.is-done .box .glyph { opacity: 1; }
+.chkitem.is-done .chktxt b { color: var(--quiet); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.chktxt { display: grid; gap: 2px; min-width: 0; }
+.chktxt b { font-size: 15.5px; font-weight: 700; color: var(--text); line-height: 1.45; }
+.chksub { font-size: 13px; font-weight: 500; color: var(--quiet); line-height: 1.45; }
+.chk-foot { padding-top: 10px; flex: none; }
+body.sheet-open { overflow: hidden; }
+
+@media (min-width: 640px) {
+  .sheetwrap { align-items: center; }
+  .sheet { border-radius: 22px; max-height: 80vh; }
+  .act { font-size: 15px; }
+}
+
+/* ================= V2.1: 인쇄 / PDF 저장 ================= */
+@media print {
+  html, body { background: #fff !important; }
+  .topnav, .actbar, .savepop, .sheetwrap, .toast, .sumbar,
+  .searchwrap, .chips, #docSearchCount, #presetHint, #presetClear,
+  .btn-primary, .btn-soft, .wz-nav, .wz-top, .wz-steps, .wz-dots, .wz-tip { display: none !important; }
+  .wrap { max-width: none !important; padding: 0 !important; }
+  .dstack { gap: 10px !important; }
+  .card { border: 1px solid #999 !important; box-shadow: none !important; padding: 12px !important; }
+  .dcard { break-inside: avoid; background: #fff !important; border: 1px solid #bbb !important; }
+  .dcard.is-checked { background: #fff !important; border: 1.5px solid #1E4D3B !important; }
+  input.cb { display: none !important; }
+  .box { width: auto !important; height: auto !important; border: 0 !important; background: none !important; display: inline !important; }
+  .box .glyph { display: none !important; }
+  .box::before { content: "\25A1"; font-size: 17px; line-height: 1; color: #111; }
+  input.cb:checked + .box::before { content: "\2611"; }
+  .dlink .glyph { display: none !important; }
+  .dlink { border: 0 !important; padding: 0 4px 0 0 !important; min-height: 0 !important; background: none !important; box-shadow: none !important; color: #1B64DA !important; }
+  .dperiod { background: #f3f3f3 !important; color: #111 !important; }
+  .dbadge.ok, .dbadge.no { box-shadow: inset 0 0 0 1px #999 !important; color: #111 !important; background: #fff !important; }
+  .tel { background: #fff !important; border: 1px solid #bbb !important; }
+  .maplink { background: #fff !important; box-shadow: none !important; border: 1px solid #bbb !important; }
+  .reqbox { background: #fff !important; border: 1px solid #bbb !important; }
+  .law p { color: #333 !important; }
+  .wz-track { display: block !important; overflow: visible !important; }
+  .wz-slide { display: block !important; }
+  .wz-shead { display: flex !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* ================= V2.2 폴리시 ================= */
+:root { --dot: #7F8998; }
+@media (prefers-color-scheme: dark) { :root { --dot: #6B7C99; } }
+.card { padding: 20px; }
+.card-head { gap: 6px; }
+.card-head p { font-size: 15px; }
+.dcard { padding: 16px 14px 14px; }
+.dstack, .layout, .col { gap: 16px; }
+.card-head h2, .card-head .sech { letter-spacing: -0.02em; }
+
+/* 보조 버튼은 화이트 아웃라인 (딥그린 솔리드 주 버튼은 카드당 1개) */
+.btn-soft { background: var(--card); color: var(--key-ink); box-shadow: inset 0 0 0 1.5px var(--line); }
+.btn-soft:active { transform: scale(.985); }
+.wz-prev { background: var(--card); color: var(--mid); box-shadow: inset 0 0 0 1.5px var(--line); }
+.act { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
+.saveopt { background: var(--card); box-shadow: inset 0 0 0 1.5px var(--line); }
+.chkitem { box-shadow: inset 0 0 0 1.5px var(--line); }
+
+/* 모든 버튼·링크 터치 쾌감 */
+button, .dlink, .maplink, .tel, .schip, .rbtn, .act, .saveopt, .chkitem, .sheet-close, .sclear, .wz-step {
+  transition: transform 120ms ease-out, background-color 140ms ease-out, color 140ms ease-out, box-shadow 140ms ease-out, opacity 140ms ease-out;
+}
+button:active, a:active { transform: scale(0.985); }
+
+.toast { bottom: calc(88px + env(safe-area-inset-bottom)); }
+@media (min-width: 1000px) {
+  .toast { bottom: 24px; }
+  .fitcard { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* 얇은 고정 바(엄지 존) — 라벨·배지 tabular */
+.actbar { padding: 4px; gap: 4px; }
+.act { min-height: 48px; }
+.act-badge, .chk-prog, .sum-n, .sdate, .tel-num { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 359px) {
+  .card { padding: 16px; }
+  .dcard { padding: 14px 12px 12px; }
+}
+@media (min-width: 640px) {
+  .card { padding: 26px 24px; }
+  .dcard { padding: 16px 16px 14px; }
+  .dstack { gap: 18px; }
+}
+@media (min-width: 1000px) {
+  .wrap { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+  .actbar {
+    position: static; left: auto; bottom: auto; transform: none; z-index: auto;
+    width: auto; max-width: 560px; margin: 22px auto 0; box-shadow: none;
+  }
+  .savepop { bottom: auto; top: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button:active, a:active, .act:active, .chip:active, .tab:active, .jchip:active, .schip:active,
+  .rbtn:active, .wz-step:active, .wz-btn:active, .btn-primary:active, .btn-soft:active { transform: none !important; }
+}
+
 </style>
 </head>
 <body>
@@ -392,9 +798,29 @@ select.ctl option { background: var(--card); color: var(--text); }
   <symbol id="glyph-phone" viewBox="0 0 24 24"><path d="M21.5 16.6v2.6a2 2 0 0 1-2.2 2 19.6 19.6 0 0 1-8.5-3 19.3 19.3 0 0 1-6-6 19.6 19.6 0 0 1-3-8.6 2 2 0 0 1 2-2.2h2.6a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.6a2 2 0 0 1-.5 2.1L7.4 8.9a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.8.3 1.7.5 2.6.6a2 2 0 0 1 1.7 2z"/></symbol>
   <symbol id="glyph-alert-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5M12 16h.01"/></symbol>
   <symbol id="glyph-map-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.7-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.3 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/></symbol>
+  <symbol id="glyph-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></symbol>
 </svg>
 
 <main class="wrap">
+
+  <nav class="topnav" id="topnav" aria-label="화면 전환과 서류 도감 목차">
+    <div class="tabs" role="tablist" aria-label="지원사업 찾기 화면">
+      <button type="button" class="tab is-on" id="tabFind" role="tab" aria-selected="true" aria-controls="panelFind">🔎 공고 찾기</button>
+      <button type="button" class="tab" id="tabDocs" role="tab" aria-selected="false" aria-controls="panelDocs" tabindex="-1">📄 서류 도감</button>
+    </div>
+    <div class="jumpbar" id="jumpbar" hidden>
+      <span class="jpos" aria-live="polite">[<b id="jumpNow">1</b>/5]</span>
+      <div class="jchips" role="group" aria-label="서류 도감 목차">
+        <button type="button" class="jchip is-on" data-sec="0" aria-label="1번 검색·체크로 이동">① 검색·체크</button>
+        <button type="button" class="jchip" data-sec="1" aria-label="2번 세무사 요청문으로 이동">② 세무사 요청문</button>
+        <button type="button" class="jchip" data-sec="2" aria-label="3번 대리인·위임장으로 이동">③ 대리인·위임장</button>
+        <button type="button" class="jchip" data-sec="3" aria-label="4번 가족 예외·유효기간으로 이동">④ 가족 예외·유효기간</button>
+        <button type="button" class="jchip" data-sec="4" aria-label="5번 기관 위치·연락처로 이동">⑤ 기관 위치·연락처</button>
+      </div>
+    </div>
+  </nav>
+
+  <section class="panel" id="panelFind" role="tabpanel" aria-labelledby="tabFind">
   <header class="head">
     <h1>내 동네 지원사업 공고 찾기</h1>
     <p class="lead">동네와 업종을 고르면 <strong>AI 비서에게 붙여넣을 지시문</strong>이 저절로 만들어져요.</p>
@@ -414,18 +840,18 @@ select.ctl option { background: var(--card); color: var(--text); }
       <section class="card" aria-labelledby="h-form">
         <header class="card-head">
           <h2 id="h-form">내 가게 정보</h2>
-          <p><span class="n-only">네 단계만 고르면 지시문이 완성돼요. 옆으로 밀거나 [다음]을 누르세요.</span><span class="w-only">네 단계만 고르면 아래 지시문이 바로 바뀌어요.</span></p>
+          <p><span class="n-only">네 단계만 고르면 지시문이 완성돼요. 옆으로 밀거나 위 번호 탭·[다음]을 누르세요.</span><span class="w-only">네 단계만 고르면 아래 지시문이 바로 바뀌어요.</span></p>
         </header>
 
         <div class="wizard">
           <div class="wz-top">
             <p class="wz-now" aria-live="polite"><span class="wz-count"><b id="wzNow">1</b> / 4</span><span class="wz-name" id="wzName">연도 · 전국</span></p>
-            <div class="wz-dots" id="wzDots" role="group" aria-label="단계 바로 가기">
-              <button type="button" class="wz-dot is-on" data-step="0" aria-label="1단계 연도 · 전국" aria-current="step"><i></i></button>
-              <button type="button" class="wz-dot" data-step="1" aria-label="2단계 시·도"><i></i></button>
-              <button type="button" class="wz-dot" data-step="2" aria-label="3단계 시·군 · 구"><i></i></button>
-              <button type="button" class="wz-dot" data-step="3" aria-label="4단계 업종 · 업력"><i></i></button>
-            </div>
+          </div>
+          <div class="wz-steps" id="wzSteps" role="group" aria-label="단계 번호 탭 — 눌러서 바로 이동">
+            <button type="button" class="wz-step is-on" data-step="0" aria-current="step"><span class="ws-n">1</span><span class="ws-t">연도·전국</span></button>
+            <button type="button" class="wz-step" data-step="1"><span class="ws-n">2</span><span class="ws-t">시·도</span></button>
+            <button type="button" class="wz-step" data-step="2"><span class="ws-n">3</span><span class="ws-t">시·군·구</span></button>
+            <button type="button" class="wz-step" data-step="3"><span class="ws-n">4</span><span class="ws-t">업종·업력</span></button>
           </div>
 
           <div class="wz-track" id="wzTrack" tabindex="0" role="group" aria-roledescription="4단계 입력" aria-label="내 가게 정보 4단계 · 옆으로 밀거나 다음 버튼으로 이동">
@@ -552,6 +978,13 @@ select.ctl option { background: var(--card); color: var(--text); }
             </section>
           </div>
 
+          <div class="wz-dots" id="wzDots" role="group" aria-label="단계 점 표시 — 눌러서 바로 이동">
+            <button type="button" class="wz-dot is-on" data-step="0" aria-label="1단계 연도 · 전국" aria-current="step"><i></i></button>
+            <button type="button" class="wz-dot" data-step="1" aria-label="2단계 시·도"><i></i></button>
+            <button type="button" class="wz-dot" data-step="2" aria-label="3단계 시·군 · 구"><i></i></button>
+            <button type="button" class="wz-dot" data-step="3" aria-label="4단계 업종 · 업력"><i></i></button>
+          </div>
+
           <div class="wz-nav">
             <button type="button" class="wz-btn wz-prev" id="wzPrev" disabled aria-label="이전 단계로">
               <svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-left"></use></svg><span>이전</span>
@@ -590,10 +1023,10 @@ select.ctl option { background: var(--card); color: var(--text); }
       <section class="card" aria-labelledby="h-links">
         <header class="card-head">
           <h2 id="h-links">주관기관 공식 링크</h2>
-          <p><span class="n-only">옆으로 넘겨서 공고 원문 확인·신청 사이트를 열어 보세요.</span><span class="w-only">공고 원문 확인과 실제 신청은 공식 사이트에서 하세요.</span></p>
+          <p><span class="n-only">공고 원문 확인·신청 사이트를 열어 보세요.</span><span class="w-only">공고 원문 확인과 실제 신청은 공식 사이트에서 하세요.</span></p>
         </header>
         <div class="cw">
-          <div class="carousel" id="linksCarousel" aria-label="주관기관 공식 링크 6곳 · 가로로 넘기기" tabindex="0">
+          <div class="carousel" id="linksCarousel" aria-label="주관기관 공식 링크 6곳" tabindex="0">
             <a class="slide link-row" href="https://ols.semas.or.kr" target="_blank" rel="noopener noreferrer">
               <span class="lr-head"><span class="lr-title">소상공인정책자금 접수</span><svg class="glyph lr-ic" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></span>
               <span class="lr-sub"><span class="lr-url">ols.semas.or.kr</span> · 온라인 신청</span>
@@ -619,7 +1052,6 @@ select.ctl option { background: var(--card); color: var(--text); }
               <span class="lr-sub">전화 연결 · 내선 1번</span>
             </a>
           </div>
-          <div class="dots" id="linksDots" aria-hidden="true"><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
         </div>
       </section>
 
@@ -630,7 +1062,7 @@ select.ctl option { background: var(--card); color: var(--text); }
           <p>중소벤처기업부 공고 <span class="nb">제2026-705호</span> · <span class="nb">2026-12-29</span> 기준</p>
         </header>
         <div class="cw">
-          <ol class="carousel sched" id="schedCarousel" aria-label="2027년 1월 정책자금 일정 4건 · 가로로 넘기기" tabindex="0">
+          <ol class="carousel sched" id="schedCarousel" aria-label="2027년 1월 정책자금 일정 4건" tabindex="0">
             <li class="slide scard">
               <span class="sdate">1월 4일<small>월요일</small></span>
               <strong class="stitle">대리대출</strong>
@@ -652,7 +1084,6 @@ select.ctl option { background: var(--card); color: var(--text); }
               <span class="sdesc">일정은 별도 안내</span>
             </li>
           </ol>
-          <div class="dots" id="schedDots" aria-hidden="true"><span class="dot is-on"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
         </div>
         <p class="caution">
           <svg class="glyph" aria-hidden="true"><use href="#glyph-alert-circle"></use></svg>
@@ -706,6 +1137,599 @@ select.ctl option { background: var(--card); color: var(--text); }
     <p>※ 소상공인 정책자금은 본인 신청 원칙이며 제3자(브로커) 대행 시 불이익이 발생할 수 있습니다.</p>
     <p class="mark">※ 본 도구는 피클(Pickle) 기준으로 제작됐습니다. · 나도 AI 비서 있다</p>
   </footer>
+  </section>
+
+  <section class="panel" id="panelDocs" role="tabpanel" aria-labelledby="tabDocs" hidden>
+    <header class="head">
+      <h2 class="h1like">서류 도감</h2>
+      <p class="lead">떼야 할 서류를 <strong>체크</strong>하면 수수료·발급처·세무사 요청문이 한 번에 정리돼요.</p>
+      <p class="steps">
+        <span><span class="sn">①</span> 서류 체크</span>
+        <span class="arr" aria-hidden="true">→</span>
+        <span><span class="sn">②</span> 세무사 요청문 복사</span>
+        <span class="arr" aria-hidden="true">→</span>
+        <span><span class="sn">③</span> 헛걸음 없이 발급</span>
+      </p>
+    </header>
+
+    <div class="dstack">
+
+      <!-- ===== 내 상황 맞춤 (상황 선택) ===== -->
+      <section class="card dsec sitsec" id="secSit" aria-labelledby="secSitH">
+        <header class="card-head">
+          <h3 class="sech" id="secSitH"><span class="secpos">맞춤</span> 내 상황 고르기</h3>
+          <p>사업자·발급 방식·세무사무실을 고르면 아래 <strong>내 맞춤 정리</strong>가 바로 바뀌어요.</p>
+        </header>
+        <div class="sitgroup" role="group" aria-label="사업자 유형">
+          <p class="sitlab">사업자</p>
+          <div class="sitchips">
+            <button type="button" class="schip" data-sit="biz" data-val="simple" aria-pressed="false">개인(간편장부)</button>
+            <button type="button" class="schip" data-sit="biz" data-val="double" aria-pressed="false">개인(복식부기)</button>
+            <button type="button" class="schip" data-sit="biz" data-val="exempt" aria-pressed="false">개인(면세)</button>
+            <button type="button" class="schip" data-sit="biz" data-val="corp" aria-pressed="false">법인</button>
+          </div>
+        </div>
+        <div class="sitgroup" role="group" aria-label="발급 방식">
+          <p class="sitlab">발급 방식</p>
+          <div class="sitchips">
+            <button type="button" class="schip" data-sit="way" data-val="direct" aria-pressed="false">직접 가요</button>
+            <button type="button" class="schip" data-sit="way" data-val="family" aria-pressed="false">가족이 대신</button>
+            <button type="button" class="schip" data-sit="way" data-val="proxy" aria-pressed="false">직원·지인이 대신</button>
+          </div>
+        </div>
+        <div class="sitgroup" role="group" aria-label="세무사무실 수임 여부">
+          <p class="sitlab">세무사무실</p>
+          <div class="sitchips">
+            <button type="button" class="schip" data-sit="tax" data-val="yes" aria-pressed="false">수임 있음(국세 맡기기)</button>
+            <button type="button" class="schip" data-sit="tax" data-val="no" aria-pressed="false">없음(직접)</button>
+          </div>
+        </div>
+        <div class="fitcard" id="fitCard" aria-live="polite"></div>
+      </section>
+
+      <!-- ===== ① 검색·체크 ===== -->
+      <section class="card dsec" id="sec1" aria-labelledby="sec1h">
+        <header class="card-head">
+          <h3 class="sech" id="sec1h"><span class="secpos">[1/5]</span> 서류 검색 · 체크</h3>
+          <p>서류 이름을 검색하거나 상품을 고르면 필요한 서류가 자동으로 체크돼요. 서류 14종(기본 7 + 단골 7).</p>
+        </header>
+        <div class="searchwrap">
+          <svg class="glyph searchic" aria-hidden="true"><use href="#glyph-search"></use></svg>
+          <input class="ctl search" id="docSearch" type="search" placeholder="서류 검색 · 예: 등본, 부가세, 법인, 매출" aria-label="서류 검색" autocomplete="off" enterkeyhint="search">
+          <button type="button" class="sclear" id="docSearchClear" hidden aria-label="검색어 지우기">✕</button>
+        </div>
+        <div class="chips" id="docPresets" role="group" aria-label="상품별 빠른 선택">
+          <span class="cap">상품별 빠른 선택 — 누르면 그 상품에 자주 쓰는 서류가 한 번에 체크돼요</span>
+          <button type="button" class="chip preset" data-preset="hwan" aria-pressed="false">대환대출</button>
+          <button type="button" class="chip preset" data-preset="aero" aria-pressed="false">일시적경영애로</button>
+          <button type="button" class="chip preset" data-preset="facility" aria-pressed="false">창업·시설개선</button>
+          <button type="button" class="chip preset" data-preset="all" aria-pressed="false">직접 전체 선택</button>
+          <button type="button" class="chip ghost" id="presetClear">선택 해제</button>
+        </div>
+        <p class="hint" id="presetHint" hidden></p>
+        <p class="hint" id="docSearchCount" hidden></p>
+
+        <p class="flabel"><span>기본 7종 — 정책자금 필수</span></p>
+        <div class="dlist" id="docListBasic">
+<article class="dcard" data-doc="biz" data-keys="사업자등록증명 사업자 등록 증명 사업자등록증">
+  <label class="dhead" for="doc-biz">
+    <input type="checkbox" class="cb dcb" id="doc-biz" data-doc="biz">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">①</span> 사업자등록증명</span>
+      <span class="doff">공문서명 · 사업자등록증명</span>
+    </span>
+  </label>
+  <p class="ddesc">내 가게가 사업자로 등록돼 있다는 증명서예요. 정책자금 신청의 기본 서류예요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>정부24 · 홈택스 · 카톡 · 네이버 전자증명서 · 세무서 · 무인발급기</dd></div>
+    <div class="drow"><dt>수수료</dt><dd><b>온라인 0원</b> · 세무서 0원</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd><b>1개월 이내</b></dd></div>
+  </dl>
+  <div class="dbadge ok">✅ 세무사 가능 (국세)</div>
+  <div class="dlinks"><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer">홈택스<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://digitaldocs.kakao.com/home/apply" target="_blank" rel="noopener noreferrer">카톡 전자증명서<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+</article>
+<article class="dcard" data-doc="idcard" data-keys="신분증 주민등록증 운전면허증 모바일신분증 대표자">
+  <label class="dhead" for="doc-idcard">
+    <input type="checkbox" class="cb dcb" id="doc-idcard" data-doc="idcard">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">②</span> 대표자 신분증</span>
+      <span class="doff">주민등록증 · 운전면허증 · 모바일신분증 앱</span>
+    </span>
+  </label>
+  <p class="ddesc">대표자 본인 확인용이에요. 주민등록증·운전면허증·모바일신분증 앱 모두 돼요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>이미 가진 신분증 (주민센터 · 운전면허시험장 · 모바일신분증 앱)</dd></div>
+    <div class="drow"><dt>수수료</dt><dd><b>무료</b> (재발급 비용은 별도)</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd>유효기간 내</dd></div>
+  </dl>
+  <div class="dbadge no">❌ 직접·별도 위임</div>
+  <div class="dlinks"><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+</article>
+<article class="dcard" data-doc="ntax" data-keys="국세 납세 증명서 세금 체납 납세증명">
+  <label class="dhead" for="doc-ntax">
+    <input type="checkbox" class="cb dcb" id="doc-ntax" data-doc="ntax">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">③</span> 국세 납세증명서</span>
+      <span class="doff">공문서명 · 국세 납세증명서</span>
+    </span>
+  </label>
+  <p class="ddesc">국세를 다 냈다는 증명서예요. 세무사무실에서 대신 떼 줄 수 있는 서류예요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>홈택스·손택스 · 정부24 · 세무서 · 주민센터 · 무인발급기</dd></div>
+    <div class="drow"><dt>수수료</dt><dd><b>온라인 0원</b> · 창구 0원</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd><b>30일</b></dd></div>
+  </dl>
+  <div class="dperiod"><span class="dp-k">📅 조회기간·선택 팁</span><span class="dp-v">조회기간 선택 없음 = <b>발급일 현재 기준</b> · 유효 <b>30일</b> (고지된 세금이 있으면 그 납부기한까지 짧아져요)</span></div>
+  <div class="dbadge ok">✅ 세무사 가능 (국세)</div>
+  <div class="dlinks"><a class="dlink" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer">홈택스<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+</article>
+<article class="dcard" data-doc="ltax" data-keys="지방세 납세 증명서 재산세 자동차세 위택스 체납">
+  <label class="dhead" for="doc-ltax">
+    <input type="checkbox" class="cb dcb" id="doc-ltax" data-doc="ltax">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">④</span> 지방세 납세증명서</span>
+      <span class="doff">공문서명 · 지방세 납세증명서</span>
+    </span>
+  </label>
+  <p class="ddesc">구청에 내는 지방세를 다 냈다는 증명서예요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>위택스 · 정부24 · 구청 · 주민센터 · 무인발급기</dd></div>
+    <div class="drow"><dt>수수료</dt><dd><b>온라인 0원</b> · 창구 0원</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd><b>30일</b></dd></div>
+  </dl>
+  <div class="dperiod"><span class="dp-k">📅 조회기간·선택 팁</span><span class="dp-v">조회기간 선택 없음 = <b>발급일 현재 기준</b> · 유효 <b>30일</b> · 다른 시·군·구의 자동차세·재산세 체납도 함께 나와요</span></div>
+  <div class="dbadge no">❌ 직접·별도 위임</div>
+  <div class="dlinks"><a class="dlink" href="https://www.wetax.go.kr" target="_blank" rel="noopener noreferrer">위택스<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+</article>
+<article class="dcard" data-doc="res" data-keys="주민등록등본 등본 초본 주민등록 세대원 주소">
+  <label class="dhead" for="doc-res">
+    <input type="checkbox" class="cb dcb" id="doc-res" data-doc="res">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">⑤</span> 주민등록등본</span>
+      <span class="doff">공문서명 · 주민등록표 등본(초본)</span>
+    </span>
+  </label>
+  <p class="ddesc">내 주소와 세대원을 확인하는 서류예요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>카톡 · 네이버 전자증명서 · 정부24 · 주민센터 · 무인발급기</dd></div>
+    <div class="drow"><dt>수수료</dt><dd><b>온라인 0원</b> · 무인기 200원 · 창구 400원</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd>제출처 기준</dd></div>
+  </dl>
+  <div class="dbadge no">❌ 직접·별도 위임</div>
+  <div class="dlinks"><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://digitaldocs.kakao.com/home/apply" target="_blank" rel="noopener noreferrer">카톡 전자증명서<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://certificate.nid.naver.com/info/landing" target="_blank" rel="noopener noreferrer">네이버 전자증명서<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+</article>
+<article class="dcard" data-doc="vat" data-keys="부가세 부가가치세 매출 과세표준 매출증명 매출 증명서 면세 수입금액">
+  <label class="dhead" for="doc-vat">
+    <input type="checkbox" class="cb dcb" id="doc-vat" data-doc="vat">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">⑥</span> 부가세 신고 매출 증명서</span>
+      <span class="doff">공문서명 · 부가가치세과세표준증명</span>
+    </span>
+  </label>
+  <p class="ddesc">부가세 신고한 매출액을 증명하는 서류예요. 최근 3년치를 한 번에 받아요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>홈택스·손택스 · 정부24 · 세무서 · 무인발급기 (면세사업자는 면세사업자 수입금액증명)</dd></div>
+    <div class="drow"><dt>수수료</dt><dd><b>온라인 0원</b> · 세무서 0원</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd>법정 없음 · 제출처 기준</dd></div>
+  </dl>
+  <div class="dperiod"><span class="dp-k">📅 조회기간·선택 팁</span><span class="dp-v"><b>최근 3개년 과세기간</b> · 2027년 1월 기준 신고 완료분: 2023~2025년 또는 2024년 1기~2026년 1기 · 아직 신고 전인 2026년 2기는 <b>1/25 신고 전엔 안 나와요</b> · 업력 1년 미만은 가능한 최대 기간 · 면세 개인사업자는 면세사업자 수입금액증명</span></div>
+  <div class="dbadge ok">✅ 세무사 가능 (국세)</div>
+  <div class="dlinks"><a class="dlink" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer">홈택스<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+</article>
+<article class="dcard" data-doc="staff" data-keys="상시근로자 직원 건강보험 자격득실 4대보험 소상공인확인서 근로자">
+  <label class="dhead" for="doc-staff">
+    <input type="checkbox" class="cb dcb" id="doc-staff" data-doc="staff">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">⑦</span> 상시근로자 확인서류</span>
+      <span class="doff">공문서명 · 건강보험 자격득실확인서 · 소상공인확인서</span>
+    </span>
+  </label>
+  <p class="ddesc">직원(상시근로자)이 몇 명인지 보여주는 서류예요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>국민건강보험(자격득실확인서) · 4대사회보험 정보연계센터 · 소상공인확인서(sminfo.mss.go.kr)</dd></div>
+    <div class="drow"><dt>수수료</dt><dd><b>온라인 0원</b></dd></div>
+    <div class="drow"><dt>유효기간</dt><dd><b>1개월 이내</b></dd></div>
+  </dl>
+  <div class="dbadge no">❌ 직접·별도 위임</div>
+  <div class="dlinks"><a class="dlink" href="https://www.nhis.or.kr" target="_blank" rel="noopener noreferrer">국민건강보험<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://www.4insure.or.kr" target="_blank" rel="noopener noreferrer">4대사회보험<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://sminfo.mss.go.kr" target="_blank" rel="noopener noreferrer">중소기업현황정보<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+</article>
+        </div>
+        <p class="flabel"><span>단골 7종 — 창구에서 자주 되돌아오는 서류</span><span class="tag">해당되는 것만</span></p>
+        <div class="dlist" id="docListExtra">
+<article class="dcard" data-doc="fs" data-keys="표준재무제표증명 재무제표 손익 매출원가 영업이익 종소세 법인세 간편장부">
+  <label class="dhead" for="doc-fs">
+    <input type="checkbox" class="cb dcb" id="doc-fs" data-doc="fs">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">⑧</span> 표준재무제표증명</span>
+      <span class="doff">공문서명 · 표준재무제표증명 (개인·법인 메뉴 따로)</span>
+    </span>
+  </label>
+  <p class="ddesc">가게(회사)의 1년 매출·비용·이익을 숫자로 보여주는 재무제표예요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>홈택스·손택스 · 세무서</dd></div>
+    <div class="drow"><dt>수수료</dt><dd><b>온라인 0원</b> · 세무서 0원</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd>제출처 기준</dd></div>
+  </dl>
+  <div class="dperiod"><span class="dp-k">📅 조회기간·선택 팁</span><span class="dp-v">개인·법인 <b>메뉴가 따로 있어요</b> · <b>최근 2~3개 사업연도</b>(2023~2025년 중 신고 완료 연도만 · 2026년분은 종소세·법인세 신고 전이라 안 나와요) · <b>간편장부 개인사업자는 발급 대상이 아니라 부가세 신고 매출 증명서로 대체!</b></span></div>
+  <div class="dbadge ok">✅ 세무사 가능 (국세)</div>
+  <div class="dlinks"><a class="dlink" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer">홈택스<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+</article>
+<article class="dcard" data-doc="fam" data-keys="가족관계증명서 가족관계 가족 배우자 부모 자녀">
+  <label class="dhead" for="doc-fam">
+    <input type="checkbox" class="cb dcb" id="doc-fam" data-doc="fam">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">⑨</span> 가족관계증명서</span>
+      <span class="doff">공문서명 · 가족관계증명서</span>
+    </span>
+  </label>
+  <p class="ddesc">배우자·부모·자녀 관계를 확인하는 서류예요. 가족이 대신 뗄 때 예외로 인정돼요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>전자가족관계등록시스템 · 카톡 · 네이버 전자증명서 · 주민센터 · 무인발급기</dd></div>
+    <div class="drow"><dt>수수료</dt><dd><b>온라인 0원</b> · 무인기 500원 · 창구 1,000원</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd>제출처 기준</dd></div>
+  </dl>
+  <div class="dbadge no">❌ 직접·별도 위임</div>
+  <div class="dlinks"><a class="dlink" href="https://efamily.scourt.go.kr" target="_blank" rel="noopener noreferrer">전자가족관계등록<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://digitaldocs.kakao.com/home/apply" target="_blank" rel="noopener noreferrer">카톡 전자증명서<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a><a class="dlink" href="https://certificate.nid.naver.com/info/landing" target="_blank" rel="noopener noreferrer">네이버 전자증명서<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+</article>
+<article class="dcard" data-doc="seal" data-keys="인감증명서 인감 본인서명사실확인서 본인서명 도장 대리">
+  <label class="dhead" for="doc-seal">
+    <input type="checkbox" class="cb dcb" id="doc-seal" data-doc="seal">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">⑩</span> 인감증명서 · 본인서명사실확인서</span>
+      <span class="doff">공문서명 · 인감증명서 / 본인서명사실확인서</span>
+    </span>
+  </label>
+  <p class="ddesc">도장(인감)이나 본인 서명이 진짜임을 증명해요. 인감은 대리인도 뗄 수 있지만, 본인서명은 본인만 돼요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>주민센터 · 구청 (인감=대리인 가능 / 본인서명=본인만)</dd></div>
+    <div class="drow"><dt>수수료</dt><dd>인감 <b>600원</b> · 본인서명 <b>0원</b>(2028년까지) · 온라인 불가</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd>제출처 기준</dd></div>
+  </dl>
+  <div class="dbadge no">❌ 직접·별도 위임</div>
+  <div class="dlinks"><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+</article>
+<article class="dcard" data-doc="lease" data-keys="임대차계약서 임대차 계약서 사본 점포 사무실 자가 건물 등기">
+  <label class="dhead" for="doc-lease">
+    <input type="checkbox" class="cb dcb" id="doc-lease" data-doc="lease">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">⑪</span> 사업장 임대차계약서 사본</span>
+      <span class="doff">공문서명 · 임대차계약서 사본 (직접 스캔)</span>
+    </span>
+  </label>
+  <p class="ddesc">가게를 빌렸다는 계약서 사본이에요. 내가 가진 원본을 PDF로 스캔해요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>직접 보관 · 스캔 (자가 건물이면 건물 등기사항전부증명서 iros.go.kr 1,400원)</dd></div>
+    <div class="drow"><dt>수수료</dt><dd>0원(직접 준비) · 자가면 등기 1,400원</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd>계약 기간 내</dd></div>
+  </dl>
+  <div class="dbadge no">❌ 직접·별도 위임</div>
+  <div class="dlinks"><a class="dlink" href="https://www.iros.go.kr" target="_blank" rel="noopener noreferrer">인터넷등기소<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+</article>
+<article class="dcard" data-doc="lic" data-keys="영업신고증 영업신고 허가증 구청 음식점 재발급">
+  <label class="dhead" for="doc-lic">
+    <input type="checkbox" class="cb dcb" id="doc-lic" data-doc="lic">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">⑫</span> 영업신고증 재발급</span>
+      <span class="doff">공문서명 · 식품영업 허가증 등 재발급</span>
+    </span>
+  </label>
+  <p class="ddesc">음식점 영업신고증을 잃어버렸거나 새로 받을 때 내는 서류예요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>정부24(식품영업 허가증 등 재발급) · 관할 구청 · 우편</dd></div>
+    <div class="drow"><dt>수수료</dt><dd>정부24 <b>2,000원</b> · 방문 5,300원</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd>재발급 시</dd></div>
+  </dl>
+  <div class="dbadge no">❌ 직접·별도 위임</div>
+  <div class="dlinks"><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+</article>
+<article class="dcard" data-doc="bank" data-keys="통장사본 통장 금융거래확인서 부채증명원 여신증명서 대출 은행 부채">
+  <label class="dhead" for="doc-bank">
+    <input type="checkbox" class="cb dcb" id="doc-bank" data-doc="bank">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">⑬</span> 통장사본 · 금융거래확인서 · 부채증명원</span>
+      <span class="doff">공문서명 · 통장사본 / 금융거래확인서 / 여신증명서(부채증명원)</span>
+    </span>
+  </label>
+  <p class="ddesc">대출금이 들어올 통장과 지금 빌린 돈(부채)을 확인하는 은행 서류예요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>거래 은행 앱 > 증명서 발급(여신증명서) · 영업점</dd></div>
+    <div class="drow"><dt>수수료</dt><dd>무료~2,000원</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd>기준일 현재</dd></div>
+  </dl>
+  <div class="dbadge no">❌ 직접·별도 위임</div>
+  <div class="dlinks"><p class="hint">거래 은행 앱에서 발급받아요.</p></div>
+</article>
+<article class="dcard" data-doc="corp" data-keys="법인등기부등본 법인등기 법인 등기부 등기 말소사항 주주명부 법인인감">
+  <label class="dhead" for="doc-corp">
+    <input type="checkbox" class="cb dcb" id="doc-corp" data-doc="corp">
+    <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    <span class="dnames">
+      <span class="deasy"><span class="dno" aria-hidden="true">⑭</span> 법인등기부등본</span>
+      <span class="doff">공문서명 · 법인등기사항증명서 (말소사항 포함)</span>
+    </span>
+  </label>
+  <p class="ddesc">옛날에 바뀐 이력까지 다 보이는 법인 등기 증명서예요. 법인만 해당돼요.</p>
+  <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>인터넷등기소(iros.go.kr) · 등기소 창구 · 주주명부는 회사가 작성·본점 보관</dd></div>
+    <div class="drow"><dt>수수료</dt><dd>열람 <b>1,100원</b> · 발급 <b>1,400원</b> · 창구 1,600원 <span class="no">(2026-11-23 개정)</span></dd></div>
+    <div class="drow"><dt>유효기간</dt><dd>제출처 기준</dd></div>
+  </dl>
+  <div class="dbadge no">❌ 직접·별도 위임</div>
+  <div class="dlinks"><a class="dlink" href="https://www.iros.go.kr" target="_blank" rel="noopener noreferrer">인터넷등기소<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+</article>
+        </div>
+        <p class="empty" id="docEmpty" hidden>검색 결과가 없어요. 다른 말로 찾아보세요 — 예: 등본, 부가세, 법인, 매출</p>
+        <p class="dnote">※ 제출일 기준 <b>최근 1개월~30일 이내</b> 발급분인지 꼭 확인하세요. 공공 마이데이터에 동의하면 자동으로 확인되더라도, 빈칸이거나 서류와 다르면 직접 추가로 제출해야 해요.</p>
+
+        <div class="sumcard" id="sumCard" aria-live="polite">
+          <p class="sum-title">체크한 서류 요약 <span class="sum-n">모두 <b id="sumTotal">0</b>건</span></p>
+          <div class="sumpills">
+            <span class="spill online">온라인 무료 <b id="sumOnline">0</b>건</span>
+            <span class="spill tax">세무사 요청 가능 <b id="sumTax">0</b>건</span>
+            <span class="spill visit">방문 필요 <b id="sumVisit">0</b>건</span>
+          </div>
+          <p class="sum-note">온라인 무료 = 인터넷으로 0원 발급 · 세무사 요청 가능 = 국세 서류(세무사무실 위임 가능) · 방문 필요 = 인감·임대차계약서처럼 직접 챙기는 서류</p>
+        </div>
+      </section>
+
+      <!-- ===== ② 세무사 요청문 ===== -->
+      <section class="card dsec" id="sec2" aria-labelledby="sec2h">
+        <header class="card-head">
+          <h3 class="sech" id="sec2h"><span class="secpos">[2/5]</span> 세무사무실 카톡 요청문</h3>
+          <p>세무사무실에서 대신 뗄 수 있는 <strong>국세 서류</strong>만 골라, 카톡에 그대로 붙여넣을 요청문을 만들어 드려요.</p>
+        </header>
+        <div class="reqpick" id="reqPick" role="group" aria-label="요청문에 넣을 상품 선택">
+          <button type="button" class="rbtn is-on" data-req="hwan" aria-pressed="true">대환대출</button>
+          <button type="button" class="rbtn" data-req="aero" aria-pressed="false">일시적경영애로</button>
+          <button type="button" class="rbtn" data-req="fac" aria-pressed="false">시설개선</button>
+          <button type="button" class="rbtn" data-req="mine" aria-pressed="false">내가 체크한 서류만</button>
+        </div>
+        <div class="reqbox" id="reqBox" role="region" aria-label="세무사무실 카톡 요청문" tabindex="0"></div>
+        <p class="hint" id="reqWarn" hidden>① 검색·체크에서 <b>✅ 세무사 가능 (국세)</b> 표시가 붙은 서류를 체크하면 요청문에 자동으로 들어가요.</p>
+        <button type="button" class="btn-primary" id="reqCopyBtn">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg>
+          <span id="reqCopyLabel">요청문 복사하기</span>
+        </button>
+        <p class="hint">복사한 뒤 카톡에 붙여넣고 <b>[가게 이름]</b>만 바꾸세요. 자동 복사가 안 되면 요청문을 길게 눌러 직접 복사해도 돼요.</p>
+        <div class="reqnote">
+          <p><b>✅ 세무사무실에서 되는 것 (국세만)</b> — 사업자등록증명 · 국세 납세증명서 · 부가세 신고 매출 증명서 · 표준재무제표증명 <span class="no">(사무실마다 발급 범위가 달라서 미리 전화로 확인!)</span></p>
+          <p><b>❌ 안 되는 것 (직접)</b> — 주민등록등본 · 가족관계증명서 · 인감증명서 · 본인서명사실확인서 · 법인등기 · 영업신고증 · 통장사본·부채증명원·금융거래확인서</p>
+        </div>
+      </section>
+
+      <!-- ===== ③ 대리인·위임장 ===== -->
+      <section class="card dsec" id="sec3" aria-labelledby="sec3h">
+        <header class="card-head">
+          <h3 class="sech" id="sec3h"><span class="secpos">[3/5]</span> 대리인 · 위임장 · 도장/서명</h3>
+          <p>다른 사람이 대신 뗄 때 필요한 것만 모았어요. <strong>개인</strong>과 <strong>법인</strong>이 달라요.</p>
+        </header>
+
+        <div class="ibox">
+          <h4 class="ih"><span class="itag">개인</span> 공통 준비물 3종</h4>
+          <ol class="trio">
+            <li><span class="tn">1</span><span><b>위임장</b> — 아래 5줄 체크대로 직접 써도 돼요.</span></li>
+            <li><span class="tn">2</span><span><b>맡기는 사람(위임자) 신분증</b> — 등본·국세·지방세·가족관계는 <b>사본 가능</b>, <b>인감증명서만 원본 제시!</b></span></li>
+            <li><span class="tn">3</span><span><b>가는 사람(대리인) 신분증 원본</b></span></li>
+          </ol>
+        </div>
+
+        <div class="dgrid2">
+          <div class="ibox">
+            <h4 class="ih"><span class="itag soft">등본·초본</span> 별지 제9호</h4>
+            <p>위임장에 <b>한글 자필 성명</b> 또는 도장 <span class="no">(영어 사인·지문은 안 돼요)</span></p>
+          </div>
+          <div class="ibox">
+            <h4 class="ih"><span class="itag warn">인감증명서</span> 별지 제13호</h4>
+            <p><b>위임자 자필 작성 필수</b>(출력본 X) · 인감도장이 아니어도 OK · 사인 OK · 유효 <b>6개월</b> · 대리인 <b>17세 이상</b></p>
+          </div>
+        </div>
+
+        <div class="ibox stop">
+          <h4 class="ih"><span class="itag warn">대리 불가</span> 본인서명사실확인서</h4>
+          <p>본인서명사실확인서는 <b>대리인 신청이 아예 안 돼요.</b> 꼭 본인이 가야 해요.</p>
+        </div>
+
+        <div class="ibox">
+          <h4 class="ih"><span class="itag corp">법인</span> 국세 · 세무서 대리 발급</h4>
+          <ul class="blist">
+            <li>위임장에 <b>법인인감 또는 사용인감 날인</b></li>
+            <li>아래 중 <b>1개</b>: 법인인감증명서 · 사용인감계 · 대표자 신분증</li>
+            <li>준비 팁: <b>주주명부</b>(회사가 작성·본점 보관) · <b>법인 인감카드</b></li>
+          </ul>
+        </div>
+
+        <div class="ibox">
+          <h4 class="ih">위임장 양식 · 자필 가능 여부</h4>
+          <ul class="blist">
+            <li>일반 민원은 <b>별지 제3호 공통 위임장</b>을 자필로 써도 돼요.</li>
+            <li>등본(<b>별지 제9호</b>)·인감(<b>별지 제13호</b>)은 전용 서식을 먼저 써요.</li>
+          </ul>
+          <div class="dlinks">
+            <a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24 — 민원안내 → 신청서 칸<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a>
+            <a class="dlink" href="https://www.law.go.kr" target="_blank" rel="noopener noreferrer">국가법령정보센터 — 별지 검색<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a>
+          </div>
+          <p class="hint">국가법령정보센터에서 <b>별지 제3호 공통 위임장</b> · <b>별지 제9호 등본·초본</b> · <b>별지 제13호 인감증명서</b>로 검색하면 서식을 볼 수 있어요.</p>
+        </div>
+
+        <div class="ibox">
+          <h4 class="ih">위임장 쓰는 법 5줄 체크</h4>
+          <ol class="five">
+            <li><span class="fn">1</span><span><b>위임자</b> — 맡기는 사람 이름·주민등록번호·주소</span></li>
+            <li><span class="fn">2</span><span><b>대리인</b> — 가는 사람 이름·주민등록번호·주소·관계</span></li>
+            <li><span class="fn">3</span><span><b>민원명과 통수</b> — 예: 주민등록등본 1통</span></li>
+            <li><span class="fn">4</span><span><b>용도</b> — 구체적으로. 예: 소상공인 정책자금 신청용</span></li>
+            <li><span class="fn">5</span><span><b>위임 날짜 · 위임자 자필 서명</b>(또는 도장)</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ===== ④ 가족 예외·유효기간·5MB ===== -->
+      <section class="card dsec" id="sec4" aria-labelledby="sec4h">
+        <header class="card-head">
+          <h3 class="sech" id="sec4h"><span class="secpos">[4/5]</span> 가족 예외 · 유효기간 · 5MB PDF</h3>
+          <p>가족이 대신 갈 때 위임장 없이 되는 경우, 그리고 미리 떼면 안 되는 서류를 알려 드려요.</p>
+        </header>
+
+        <div class="ibox">
+          <h4 class="ih">가족이 대신 갈 때 — 위임장 예외</h4>
+          <ul class="blist">
+            <li><span class="tagx ok">위임장 X</span> <b>같은 세대원</b>(같은 등본에 있는 사람) → <b>주민등록등본</b></li>
+            <li><span class="tagx ok">위임장 X</span> <b>배우자 · 부모 · 자녀</b> → <b>가족관계증명서</b></li>
+            <li><span class="tagx stop">예외 없음</span> <b>인감증명서</b>는 가족이어도 <b>자필 위임장 필수!</b></li>
+          </ul>
+        </div>
+
+        <div class="ibox">
+          <h4 class="ih">미리 떼면 안 돼요 — 유효기간</h4>
+          <dl class="valid">
+            <div class="vrow"><dt>국세·지방세 납세증명서</dt><dd><b>30일</b></dd></div>
+            <div class="vrow"><dt>사업자등록증명 · 상시근로자 서류</dt><dd><b>1개월</b> 이내</dd></div>
+            <div class="vrow"><dt>인감 위임장</dt><dd><b>6개월</b></dd></div>
+          </dl>
+        </div>
+
+        <div class="ibox">
+          <h4 class="ih">스캔본 5MB 이하 · PDF 하나로 합치기</h4>
+          <ul class="blist">
+            <li><b>원본 PDF 저장</b>이 먼저 — 화면 캡처는 반려될 수 있어요.</li>
+            <li>인쇄 창에서 <b>[PDF로 저장]</b> → 파일당 <b>5MB 이하</b> (PDF·JPG·PNG·ZIP)</li>
+            <li>스캔본은 <b>PDF 하나로 묶기</b> · 파일명은 <b>서류명_날짜</b> (예: 납세증명_0101.pdf)</li>
+            <li>신청 화면은 <b>60분 제한</b> — 파일을 미리 다 만들어 두세요.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ===== ⑤ 기관 위치·연락처 ===== -->
+      <section class="card dsec" id="sec5" aria-labelledby="sec5h">
+        <header class="card-head">
+          <h3 class="sech" id="sec5h"><span class="secpos">[5/5]</span> 기관 위치 · 공식 연락처</h3>
+          <p>궁금하면 전화 한 통이 제일 빨라요. 번호를 누르면 바로 연결돼요.</p>
+        </header>
+
+        <div class="tels">
+          <a class="tel" href="tel:15330100">
+            <span class="tel-org">소상공인시장진흥공단 정책자금</span>
+            <strong class="tel-num"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>1533-0100</strong>
+            <span class="tel-sub">정책자금 접수·자격 문의 · 내선 1번</span>
+          </a>
+          <a class="tel" href="tel:1357">
+            <span class="tel-org">중소기업 통합콜센터</span>
+            <strong class="tel-num"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>1357</strong>
+            <span class="tel-sub">인증 오류 · 소상공인확인서 문의</span>
+          </a>
+          <a class="tel" href="tel:126">
+            <span class="tel-org">국세청</span>
+            <strong class="tel-num"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>126</strong>
+            <span class="tel-sub">국세 신고·납부·증명서 문의</span>
+          </a>
+          <a class="tel" href="tel:15882188">
+            <span class="tel-org">정부24</span>
+            <strong class="tel-num"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>1588-2188</strong>
+            <span class="tel-sub">정부24 발급·로그인 문의</span>
+          </a>
+          <a class="tel" href="tel:15887365">
+            <span class="tel-org">지역신용보증재단</span>
+            <strong class="tel-num"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>1588-7365</strong>
+            <span class="tel-sub">지역신보 보증 문의</span>
+          </a>
+          <a class="tel" href="tel:15886565">
+            <span class="tel-org">신용보증기금</span>
+            <strong class="tel-num"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>1588-6565</strong>
+            <span class="tel-sub">신보 보증 문의</span>
+          </a>
+          <a class="tel" href="tel:15441120">
+            <span class="tel-org">기술보증기금</span>
+            <strong class="tel-num"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>1544-1120</strong>
+            <span class="tel-sub">기보 보증 문의</span>
+          </a>
+          <a class="tel" href="tel:15771000">
+            <span class="tel-org">국민건강보험공단</span>
+            <strong class="tel-num"><svg class="glyph" aria-hidden="true"><use href="#glyph-phone"></use></svg>1577-1000</strong>
+            <span class="tel-sub">자격득실확인서 문의</span>
+          </a>
+        </div>
+
+        <div class="ibox">
+          <h4 class="ih">내 동네 기관 위치 찾기</h4>
+          <p class="picked">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-map-pin"></use></svg>
+            <span>공고 찾기에서 고른 내 동네</span>
+            <strong id="locRegion">아직 고르지 않았어요</strong>
+          </p>
+          <div class="maplinks" id="mapLinks">
+            <a class="maplink" data-kw="세무서" href="https://map.naver.com/p/search/%EC%84%B8%EB%AC%B4%EC%84%9C" target="_blank" rel="noopener noreferrer">
+              <span class="ml-t">세무서 찾기</span>
+              <span class="ml-s">네이버 지도에서 검색</span>
+            </a>
+            <a class="maplink" data-kw="주민센터" href="https://map.naver.com/p/search/%EC%A3%BC%EB%AF%BC%EC%84%BC%ED%84%B0" target="_blank" rel="noopener noreferrer">
+              <span class="ml-t">주민센터 찾기</span>
+              <span class="ml-s">네이버 지도에서 검색</span>
+            </a>
+            <a class="maplink" data-kw="구청" href="https://map.naver.com/p/search/%EA%B5%AC%EC%B2%AD" target="_blank" rel="noopener noreferrer">
+              <span class="ml-t">구청 · 시·군청 찾기</span>
+              <span class="ml-s">네이버 지도에서 검색</span>
+            </a>
+            <a class="maplink" data-kw="은행" href="https://map.naver.com/p/search/%EC%9D%80%ED%96%89" target="_blank" rel="noopener noreferrer">
+              <span class="ml-t">가까운 은행 찾기</span>
+              <span class="ml-s">네이버 지도에서 검색</span>
+            </a>
+          </div>
+          <p class="hint">[공고 찾기] 탭에서 시·도·시·군·구를 고르면 여기 지도 링크가 저절로 바뀌어요.</p>
+          <div class="locprompt">
+            <p class="lp-label">복붙용 AI 비서 지시문 1줄</p>
+            <p class="lp-text" id="locPrompt">우리 동네(주소: [동네 이름])에서 서류를 뗄 수 있는 곳을 찾아 줘. 주민센터·행정복지센터(무인민원발급기 포함), 구청, 세무서, 가까운 은행을 [이름·주소·영업시간·가까운 순서] 표로 보여 줘.</p>
+          </div>
+          <button type="button" class="btn-soft" id="locCopyBtn"><span id="locCopyLabel">위치 찾기 지시문 복사하기</span></button>
+          <p class="hint">피클 같은 AI 비서 대화창에 붙여넣으면 기관 이름·주소·영업시간을 표로 정리해 줘요.</p>
+        </div>
+      </section>
+
+      <footer class="law">
+        <p>※ 2027-01-01 기준 참고용이며, 수수료·발급 메뉴·유효기간·기관 기준은 기관 사정에 따라 바뀔 수 있으니 방문·발급 전 각 공식 사이트에서 꼭 확인하세요.</p>
+        <p>※ 소상공인 정책자금은 본인 신청 원칙이며, 개인정보가 담긴 신분증·등본·인증서는 절대 제3자(브로커)에게 맡기지 마세요. (제3자·브로커 = 수수료 받고 대신 신청해 주는 업체)</p>
+        <p class="mark">※ 본 콘텐츠는 피클(Pickle) 기준으로 작성됐습니다. · 나도 AI 비서 있다</p>
+      </footer>
+    </div>
+  </section>
+<div class="actbar" id="actBar" role="group" aria-label="결과 저장·공유">
+  <button type="button" class="act" id="actKakao"><span class="act-ic" aria-hidden="true">📋</span><span class="act-l" id="actKakaoLabel">카톡 복붙</span></button>
+  <button type="button" class="act" id="actSave" aria-expanded="false" aria-controls="savePop"><span class="act-ic" aria-hidden="true">📄</span><span class="act-l">문서 저장</span></button>
+  <button type="button" class="act" id="actChk" aria-controls="chkWrap" aria-label="체크리스트 열기"><span class="act-ic" aria-hidden="true">☑️</span><span class="act-l">체크</span><span class="act-badge" id="actChkBadge">0/0</span></button>
+</div>
+<div class="savepop" id="savePop" hidden role="group" aria-label="문서 저장 방법">
+  <button type="button" class="saveopt" id="savePrint"><span class="saveic" aria-hidden="true">🖨</span><span class="savetxt"><b>인쇄 / PDF 저장</b><small>체크박스 □ 포함 체크리스트로 인쇄</small></span></button>
+  <button type="button" class="saveopt" id="saveTxt"><span class="saveic" aria-hidden="true">💾</span><span class="savetxt"><b>파일 저장 (.txt)</b><small>휴대폰·PC에 체크리스트 텍스트로 저장</small></span></button>
+</div>
+<div class="sheetwrap" id="chkWrap" hidden>
+  <div class="sheet-bg" id="chkBackdrop"></div>
+  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="chkTitle">
+    <header class="sheet-head">
+      <div class="sheet-t">
+        <h3 id="chkTitle">체크리스트</h3>
+        <p class="chk-prog" aria-live="polite"><b id="chkDone">0</b> / <span id="chkTotal">0</span> 완료 · <span id="chkPct">0%</span></p>
+      </div>
+      <button type="button" class="sheet-close" id="chkClose" aria-label="체크리스트 닫기">✕</button>
+    </header>
+    <div class="chkbar" id="chkBar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="chkFill"></i></div>
+    <div class="chklist" id="chkList"></div>
+    <div class="chk-foot">
+      <button type="button" class="btn-soft chk-reset" id="chkReset">전체 초기화</button>
+    </div>
+  </section>
+</div>
 </main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -804,7 +1828,7 @@ select.ctl option { background: var(--card); color: var(--text); }
     sggList: $('sigunguList'), guList: $('guList'), yearSeg: $('yearSeg'),
     wzTrack: $('wzTrack'), wzDots: $('wzDots'), wzPrev: $('wzPrev'), wzNext: $('wzNext'),
     wzNextLabel: $('wzNextLabel'), wzNextIcon: $('wzNextIcon'), wzNow: $('wzNow'), wzName: $('wzName'),
-    promptCard: $('promptCard')
+    promptCard: $('promptCard'), wzSteps: $('wzSteps')
   };
 
   var yearOffset = 0;
@@ -894,6 +1918,7 @@ select.ctl option { background: var(--card); color: var(--text); }
       el.chips.hidden = true;
     }
     updatePicked();
+    if (typeof updateLoc === 'function') updateLoc();
   }
 
   function buildPrompt() {
@@ -1083,6 +2108,14 @@ select.ctl option { background: var(--card); color: var(--text); }
       if (on) dots[k].setAttribute('aria-current', 'step');
       else dots[k].removeAttribute('aria-current');
     }
+    var steps = el.wzSteps ? el.wzSteps.querySelectorAll('.wz-step') : [];
+    for (var s = 0; s < steps.length; s++) {
+      var son = s === i;
+      steps[s].classList.toggle('is-on', son);
+      steps[s].classList.toggle('is-past', s < i);
+      if (son) steps[s].setAttribute('aria-current', 'step');
+      else steps[s].removeAttribute('aria-current');
+    }
     el.wzPrev.disabled = (i === 0);
     var last = (i === WZ_NAMES.length - 1);
     el.wzNextLabel.textContent = last ? '지시문 보기' : '다음';
@@ -1140,6 +2173,13 @@ select.ctl option { background: var(--card); color: var(--text); }
       if (!dot) return;
       wzGo(parseInt(dot.getAttribute('data-step'), 10));
     });
+    if (el.wzSteps) {
+      el.wzSteps.addEventListener('click', function (e) {
+        var st = e.target.closest ? e.target.closest('.wz-step') : null;
+        if (!st) return;
+        wzGo(parseInt(st.getAttribute('data-step'), 10));
+      });
+    }
     el.wzPrev.addEventListener('click', function () { if (wzStep > 0) wzGo(wzStep - 1); });
     el.wzNext.addEventListener('click', function () {
       if (wzStep >= WZ_NAMES.length - 1) {
@@ -1255,7 +2295,7 @@ select.ctl option { background: var(--card); color: var(--text); }
     el.toast.textContent = msg;
     el.toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2600);
+    toastTimer = setTimeout(function () { el.toast.classList.remove('show'); }, 2000);
   }
 
   function legacyCopy(text) {
@@ -1313,11 +2353,973 @@ select.ctl option { background: var(--card); color: var(--text); }
     }
   });
 
+  /* ===================== V2: 상단 2탭 · 서류 도감 ===================== */
+  var V2P = 'grantfinder.v2.';
+  function v2set(k, v) { try { localStorage.setItem(V2P + k, String(v)); } catch (e) {} }
+  function v2get(k) { try { return localStorage.getItem(V2P + k); } catch (e) { return null; } }
+  function v2sset(k, v) { try { sessionStorage.setItem(V2P + k, String(v)); } catch (e) {} }
+  function v2sget(k) { try { return sessionStorage.getItem(V2P + k); } catch (e) { return null; } }
+  function eachNode(list, fn) { for (var i = 0; i < list.length; i++) fn(list[i], i); }
+
+  var DOC_INFO = {
+    biz:    { label: '사업자등록증명', onlineFree: true,  tax: true,  visit: false, req: '사업자등록증명' },
+    idcard: { label: '대표자 신분증', onlineFree: false, tax: false, visit: false },
+    ntax:   { label: '국세 납세증명서', onlineFree: true, tax: true,  visit: false, req: '국세 납세증명서 (최근 30일 이내 발급분)' },
+    ltax:   { label: '지방세 납세증명서', onlineFree: true, tax: false, visit: false },
+    res:    { label: '주민등록등본', onlineFree: true, tax: false, visit: false },
+    vat:    { label: '부가세 신고 매출 증명서', onlineFree: true, tax: true, visit: false, req: '부가가치세과세표준증명 (부가세 신고 매출 증명서 · 최근 3개년)' },
+    staff:  { label: '상시근로자 확인서류', onlineFree: true, tax: false, visit: false },
+    fs:     { label: '표준재무제표증명', onlineFree: true, tax: true, visit: false, req: '표준재무제표증명 (최근 2~3개 사업연도 중 신고 완료분)' },
+    fam:    { label: '가족관계증명서', onlineFree: true, tax: false, visit: false },
+    seal:   { label: '인감증명서·본인서명사실확인서', onlineFree: false, tax: false, visit: true },
+    lease:  { label: '사업장 임대차계약서 사본', onlineFree: false, tax: false, visit: true },
+    lic:    { label: '영업신고증 재발급', onlineFree: false, tax: false, visit: false },
+    bank:   { label: '통장사본·금융거래확인서·부채증명원', onlineFree: false, tax: false, visit: false },
+    corp:   { label: '법인등기부등본', onlineFree: false, tax: false, visit: false }
+  };
+  var DOC_ORDER = ['biz', 'idcard', 'ntax', 'ltax', 'res', 'vat', 'staff', 'fs', 'fam', 'seal', 'lease', 'lic', 'bank', 'corp'];
+
+  var PRESETS = {
+    hwan: { docs: ['biz', 'idcard', 'ntax', 'ltax', 'res', 'vat', 'staff'], req: 'hwan',
+            hint: '대환대출에 자주 쓰는 서류 7종을 체크했어요. 실제 요구 서류는 공고문에서 꼭 확인하세요.' },
+    aero: { docs: ['biz', 'idcard', 'ntax', 'ltax', 'res', 'vat', 'fs', 'staff'], req: 'aero',
+            hint: '일시적경영애로 기본 7종 + 표준재무제표증명을 체크했어요. 매출감소 확인서류(카드·현금영수증·세금계산서 합계표)는 직접 준비해요.' },
+    facility: { docs: ['biz', 'idcard', 'ntax', 'ltax', 'res', 'vat', 'fs', 'lease', 'corp'], req: 'fac',
+            hint: '창업·시설개선에 자주 쓰는 9종을 체크했어요. 공고문에서 실제 요구 서류를 꼭 확인하세요.' },
+    all: { docs: DOC_ORDER.slice(), req: 'mine',
+            hint: '서류 14종을 모두 체크했어요. 필요 없는 서류는 다시 눌러 빼세요.' }
+  };
+
+  var REQ = {
+    hwan: { label: '대환대출', docs: ['biz', 'ntax', 'vat', 'fs'], extra: '※ 대환대출 관련 기존 대출(은행·잔액) 서류는 제가 따로 챙기겠습니다.' },
+    aero: { label: '일시적경영애로', docs: ['biz', 'ntax', 'vat', 'fs'], extra: '※ 매출 감소 확인서류(카드·현금영수증·세금계산서 합계표)는 제가 따로 준비하겠습니다.' },
+    fac:  { label: '시설개선', docs: ['biz', 'ntax', 'vat', 'fs'], extra: '※ 견적서·공사 계약서 등 시설 관련 서류는 제가 따로 준비하겠습니다.' },
+    mine: { label: '내가 체크한 서류만', docs: null, extra: '' }
+  };
+  var REQ_ORDER = ['hwan', 'aero', 'fac', 'mine'];
+
+  var topnavEl = $('topnav'), tabFindEl = $('tabFind'), tabDocsEl = $('tabDocs'),
+      panelFindEl = $('panelFind'), panelDocsEl = $('panelDocs'), jumpbarEl = $('jumpbar'),
+      jumpNowEl = $('jumpNow');
+  var docInputs = Array.prototype.slice.call(document.querySelectorAll('.dcb'));
+  var docCards = Array.prototype.slice.call(document.querySelectorAll('.dcard'));
+  var docCardHay = [];
+  eachNode(docCards, function (c) {
+    var t = c.getAttribute('data-keys') || '';
+    var e = c.querySelector('.deasy'), o = c.querySelector('.doff');
+    if (e) t += ' ' + e.textContent;
+    if (o) t += ' ' + o.textContent;
+    docCardHay.push(t.toLowerCase());
+  });
+  var presetBtns = Array.prototype.slice.call(document.querySelectorAll('.chip[data-preset]'));
+  var reqBtns = Array.prototype.slice.call(document.querySelectorAll('.rbtn[data-req]'));
+  var jchips = Array.prototype.slice.call(document.querySelectorAll('.jchip'));
+  var secEls = ['sec1', 'sec2', 'sec3', 'sec4', 'sec5'].map(function (id) { return $(id); });
+  var searchInp = $('docSearch'), searchClear = $('docSearchClear'), docEmptyEl = $('docEmpty'), searchCountEl = $('docSearchCount');
+  var presetHintEl = $('presetHint');
+  var reqBoxEl = $('reqBox'), reqCopyBtn = $('reqCopyBtn'), reqCopyLabel = $('reqCopyLabel'), reqWarnEl = $('reqWarn');
+  var locRegionEl = $('locRegion'), locPromptEl = $('locPrompt'), locCopyBtn = $('locCopyBtn'), locCopyLabel = $('locCopyLabel');
+  var mapLinks = Array.prototype.slice.call(document.querySelectorAll('.maplink'));
+
+  var checked = {};
+  var reqProduct = 'hwan';
+  var currentTab = 'find';
+  var jumpIdx = 0, jumpLock = null, jumpTimer = null, spyRaf = null;
+  var localCopyTimer = null;
+  var reqText = '';
+
+  function measureTopnav() {
+    if (!topnavEl) return;
+    var h = Math.ceil(topnavEl.getBoundingClientRect().height);
+    if (h > 0) document.documentElement.style.setProperty('--topnav-h', h + 'px');
+  }
+
+  /* ---------- 서류 체크 ---------- */
+  function setDocState(id, on, persist) {
+    checked[id] = !!on;
+    if (persist) v2set('doc.' + id, on ? '1' : '0');
+    var inp = document.getElementById('doc-' + id);
+    if (inp) inp.checked = !!on;
+    var card = inp && inp.closest ? inp.closest('.dcard') : null;
+    if (card) card.classList.toggle('is-checked', !!on);
+  }
+
+  function countChecked() {
+    var out = { total: 0, online: 0, tax: 0, visit: 0 };
+    for (var i = 0; i < DOC_ORDER.length; i++) {
+      var id = DOC_ORDER[i];
+      if (!checked[id]) continue;
+      var info = DOC_INFO[id];
+      out.total++;
+      if (info.onlineFree) out.online++;
+      if (info.tax) out.tax++;
+      if (info.visit) out.visit++;
+    }
+    return out;
+  }
+
+  function checkedIds() {
+    var arr = [];
+    for (var i = 0; i < DOC_ORDER.length; i++) if (checked[DOC_ORDER[i]]) arr.push(DOC_ORDER[i]);
+    return arr;
+  }
+
+  function sameSet(a, b) {
+    if (a.length !== b.length) return false;
+    var m = {};
+    for (var i = 0; i < a.length; i++) m[a[i]] = true;
+    for (var j = 0; j < b.length; j++) if (!m[b[j]]) return false;
+    return true;
+  }
+
+  function updateSumBar(c) {
+    var bar = $('sumBar');
+    if (!bar) return;
+    var show = (currentTab === 'docs' && c.total > 0);
+    bar.hidden = !show;
+    if (show) {
+      bar.innerHTML = '체크 <b>' + c.total + '</b>건<span class="sb-sep">·</span>온라인 무료 <b>' + c.online + '</b>건'
+        + '<span class="sb-sep">·</span>세무사 <b>' + c.tax + '</b>건<span class="sb-sep">·</span>방문 <b>' + c.visit + '</b>건';
+    }
+    document.body.classList.toggle('has-sumbar', show);
+  }
+
+  function updateSummary() {
+    var c = countChecked();
+    $('sumTotal').textContent = String(c.total);
+    $('sumOnline').textContent = String(c.online);
+    $('sumTax').textContent = String(c.tax);
+    $('sumVisit').textContent = String(c.visit);
+    updateSumBar(c);
+  }
+
+  function updatePresetState() {
+    var cur = checkedIds();
+    eachNode(presetBtns, function (b) {
+      var p = PRESETS[b.getAttribute('data-preset')];
+      var on = !!p && sameSet(cur, p.docs);
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function showPresetHint(text) {
+    if (!presetHintEl) return;
+    if (text) { presetHintEl.textContent = text; presetHintEl.hidden = false; }
+    else { presetHintEl.textContent = ''; presetHintEl.hidden = true; }
+  }
+
+  function applyPreset(key) {
+    var p = PRESETS[key];
+    if (!p) return;
+    var set = {};
+    for (var i = 0; i < p.docs.length; i++) set[p.docs[i]] = true;
+    for (var j = 0; j < DOC_ORDER.length; j++) setDocState(DOC_ORDER[j], !!set[DOC_ORDER[j]], true);
+    showPresetHint(p.hint);
+    setReq(p.req || 'mine', true);
+    refreshDocs();
+  }
+
+  function onDocToggle(inp) {
+    var id = inp.getAttribute('data-doc');
+    var on = !!inp.checked;
+    checked[id] = on;
+    v2set('doc.' + id, on ? '1' : '0');
+    var card = inp.closest ? inp.closest('.dcard') : null;
+    if (card) card.classList.toggle('is-checked', on);
+    showPresetHint('');
+    refreshDocs();
+  }
+
+  /* ---------- 검색 ---------- */
+  function applySearch() {
+    if (!searchInp) return;
+    var raw = searchInp.value.trim();
+    var q = raw.toLowerCase();
+    if (searchClear) searchClear.hidden = !raw;
+    var shown = 0;
+    for (var i = 0; i < docCards.length; i++) {
+      var ok = !q || docCardHay[i].indexOf(q) !== -1;
+      docCards[i].hidden = !ok;
+      if (ok) shown++;
+    }
+    if (docEmptyEl) docEmptyEl.hidden = !(q && shown === 0);
+    if (searchCountEl) {
+      if (q) { searchCountEl.textContent = '“' + raw + '” 검색 결과 ' + shown + '건'; searchCountEl.hidden = false; }
+      else { searchCountEl.textContent = ''; searchCountEl.hidden = true; }
+    }
+    v2sset('q', searchInp.value);
+  }
+
+  /* ---------- 세무사 요청문 ---------- */
+  function setReq(key, persist) {
+    if (!has(REQ, key)) key = 'hwan';
+    reqProduct = key;
+    if (persist) v2set('req', key);
+    eachNode(reqBtns, function (b) {
+      var on = b.getAttribute('data-req') === key;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderReq();
+  }
+
+  function reqDocIds() {
+    if (reqProduct !== 'mine') return REQ[reqProduct].docs.slice();
+    var arr = [];
+    for (var i = 0; i < DOC_ORDER.length; i++) {
+      var id = DOC_ORDER[i];
+      if (checked[id] && DOC_INFO[id].tax) arr.push(id);
+    }
+    return arr;
+  }
+
+  function buildReqText() {
+    var r = REQ[reqProduct];
+    var ids = reqDocIds();
+    var lines = [];
+    lines.push('안녕하세요, 사장님. [가게 이름] 대표입니다.');
+    lines.push('소상공인 정책자금' + (reqProduct === 'mine' ? '' : ' ' + r.label) + ' 신청 준비로, 국세 서류 발급을 부탁드리려고 연락드립니다.');
+    lines.push('');
+    lines.push('[부탁드릴 서류]');
+    if (ids.length) {
+      for (var i = 0; i < ids.length; i++) lines.push((i + 1) + '. ' + DOC_INFO[ids[i]].req);
+    } else {
+      lines.push('· 아직 체크한 세무사 가능 서류가 없어요. [서류 도감 > ① 검색·체크]에서 "세무사 가능" 표시가 붙은 서류를 체크해 주세요.');
+    }
+    lines.push('');
+    lines.push('국세청 수임 권한으로 발급 가능한 서류만 부탁드리고, 등본·인감·은행 서류처럼 직접 떼야 하는 건 제가 따로 챙기겠습니다!');
+    lines.push('제출일 기준 최근 1개월 이내(국세 납세증명서는 30일) 발급분으로 부탁드리고, 가능하면 PDF 파일로 받을 수 있을까요?');
+    if (r.extra) lines.push(r.extra);
+    lines.push('혹시 사무실에서 발급 가능한 범위가 다르면 편하게 말씀해 주세요. 감사합니다.');
+    return lines.join('\n');
+  }
+
+  function renderReq() {
+    reqText = buildReqText();
+    if (reqBoxEl) reqBoxEl.textContent = reqText;
+    if (reqWarnEl) reqWarnEl.hidden = !(reqProduct === 'mine' && reqDocIds().length === 0);
+  }
+
+  function refreshDocs() {
+    updateSummary();
+    updatePresetState();
+    renderReq();
+  }
+
+  /* ---------- 탭 · 목차 점프 ---------- */
+  function setTab(name, silent) {
+    var docs = (name === 'docs');
+    currentTab = docs ? 'docs' : 'find';
+    if (tabFindEl) {
+      tabFindEl.classList.toggle('is-on', !docs);
+      tabFindEl.setAttribute('aria-selected', docs ? 'false' : 'true');
+      tabFindEl.tabIndex = docs ? -1 : 0;
+    }
+    if (tabDocsEl) {
+      tabDocsEl.classList.toggle('is-on', docs);
+      tabDocsEl.setAttribute('aria-selected', docs ? 'true' : 'false');
+      tabDocsEl.tabIndex = docs ? 0 : -1;
+    }
+    if (panelFindEl) panelFindEl.hidden = docs;
+    if (panelDocsEl) panelDocsEl.hidden = !docs;
+    if (jumpbarEl) jumpbarEl.hidden = !docs;
+    v2sset('tab', currentTab);
+    measureTopnav();
+    updateSumBar(countChecked());
+    if (!silent) window.scrollTo(0, 0);
+    if (docs) { spyUpdate(); centerChip(jchips[jumpIdx]); }
+  }
+
+  function centerChip(chip) {
+    if (!chip) return;
+    var c = chip.parentElement;
+    if (!c) return;
+    var target = chip.offsetLeft - (c.clientWidth - chip.offsetWidth) / 2;
+    if (target < 0) target = 0;
+    if (Math.abs(c.scrollLeft - target) > 8) {
+      try { c.scrollTo({ left: target, behavior: wzReduce() ? 'auto' : 'smooth' }); }
+      catch (e) { c.scrollLeft = target; }
+    }
+  }
+
+  function setJump(i) {
+    if (i < 0) i = 0;
+    if (i > jchips.length - 1) i = jchips.length - 1;
+    if (i === jumpIdx && jchips[i] && jchips[i].classList.contains('is-on')) return;
+    jumpIdx = i;
+    if (jumpNowEl) jumpNowEl.textContent = String(i + 1);
+    for (var k = 0; k < jchips.length; k++) {
+      var on = (k === i);
+      jchips[k].classList.toggle('is-on', on);
+      if (on) jchips[k].setAttribute('aria-current', 'true');
+      else jchips[k].removeAttribute('aria-current');
+    }
+    centerChip(jchips[i]);
+  }
+
+  function jumpTo(i) {
+    if (!secEls[i]) return;
+    jumpLock = i;
+    clearTimeout(jumpTimer);
+    jumpTimer = setTimeout(function () { jumpLock = null; spyUpdate(); }, 950);
+    setJump(i);
+    secEls[i].scrollIntoView({ behavior: wzReduce() ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function spyUpdate() {
+    if (currentTab !== 'docs') return;
+    if (jumpLock !== null) return;
+    var th = (topnavEl ? topnavEl.getBoundingClientRect().height : 0) + 24;
+    var best = 0;
+    for (var i = 0; i < secEls.length; i++) {
+      if (!secEls[i]) continue;
+      if (secEls[i].getBoundingClientRect().top - th <= 0) best = i;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) best = secEls.length - 1;
+    setJump(best);
+  }
+
+  function onWindowScroll() {
+    if (topnavEl) topnavEl.classList.toggle('is-stuck', window.scrollY > 2);
+    if (spyRaf !== null) return;
+    spyRaf = window.requestAnimationFrame(function () { spyRaf = null; spyUpdate(); });
+  }
+
+  /* ---------- 내 동네 기관 링크 ---------- */
+  function regionText() {
+    var bits = [el.sido.value, el.sigungu.value.trim(), el.gu.value.trim()];
+    var out = [];
+    for (var i = 0; i < bits.length; i++) if (bits[i]) out.push(bits[i]);
+    return out.join(' ');
+  }
+
+  function updateLoc() {
+    if (!locRegionEl) return;
+    var region = regionText();
+    locRegionEl.textContent = region || '아직 고르지 않았어요';
+    for (var i = 0; i < mapLinks.length; i++) {
+      var kw = mapLinks[i].getAttribute('data-kw');
+      var q = region ? (region + ' ' + kw) : kw;
+      mapLinks[i].setAttribute('href', 'https://map.naver.com/p/search/' + encodeURIComponent(q).replace(/%20/g, '+'));
+      var sub = mapLinks[i].querySelector('.ml-s');
+      if (sub) sub.textContent = region ? ('네이버 지도 · ' + region + ' ' + kw) : '네이버 지도에서 검색';
+    }
+    if (locPromptEl) {
+      locPromptEl.textContent = '우리 동네(주소: ' + (region || '[동네 이름]') + ')에서 서류를 뗄 수 있는 곳을 찾아 줘. 주민센터·행정복지센터(무인민원발급기 포함), 구청, 세무서, 가까운 은행을 [이름·주소·영업시간·가까운 순서] 표로 보여 줘.';
+    }
+  }
+
+  /* ---------- 복사 3중 fallback ---------- */
+  function selectNode(node) {
+    try {
+      var range = document.createRange();
+      range.selectNodeContents(node);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) {}
+  }
+
+  function doCopy(text, boxNode, labelEl, idleLabel, okMsg, failMsg) {
+    function finish(ok) {
+      if (labelEl) labelEl.textContent = ok ? '복사됐어요' : '직접 복사해 주세요';
+      if (ok) showToast(okMsg);
+      else { if (boxNode) selectNode(boxNode); showToast(failMsg); }
+      clearTimeout(localCopyTimer);
+      localCopyTimer = setTimeout(function () { if (labelEl) labelEl.textContent = idleLabel; }, 2200);
+    }
+    if (legacyCopy(text)) { finish(true); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        function () { finish(true); },
+        function () { finish(false); }
+      );
+    } else { finish(false); }
+  }
+
+  /* ---------- V2 이벤트 ---------- */
+  eachNode(docInputs, function (inp) {
+    inp.addEventListener('change', function () { onDocToggle(inp); });
+  });
+  eachNode(presetBtns, function (b) {
+    b.addEventListener('click', function () { applyPreset(b.getAttribute('data-preset')); });
+  });
+  if ($('presetClear')) $('presetClear').addEventListener('click', function () {
+    for (var i = 0; i < DOC_ORDER.length; i++) setDocState(DOC_ORDER[i], false, true);
+    showPresetHint('체크를 모두 풀었어요.');
+    refreshDocs();
+  });
+  if (searchInp) {
+    searchInp.addEventListener('input', applySearch);
+    searchInp.addEventListener('search', applySearch);
+  }
+  if (searchClear) searchClear.addEventListener('click', function () {
+    searchInp.value = ''; applySearch(); searchInp.focus();
+  });
+  eachNode(reqBtns, function (b) {
+    b.addEventListener('click', function () { setReq(b.getAttribute('data-req'), true); });
+  });
+  if (reqCopyBtn) reqCopyBtn.addEventListener('click', function () {
+    doCopy(reqText, reqBoxEl, reqCopyLabel, '요청문 복사하기',
+      '✓ 요청문을 복사했어요. 세무사무실 카톡에 붙여넣고 [가게 이름]만 바꾸세요.',
+      '자동 복사가 안 돼서 요청문을 선택했어요. 길게 눌러 복사해 주세요.');
+  });
+  if (locCopyBtn) locCopyBtn.addEventListener('click', function () {
+    doCopy(locPromptEl ? locPromptEl.textContent : '', locPromptEl, locCopyLabel, '위치 찾기 지시문 복사하기',
+      '✓ 지시문을 복사했어요. AI 비서 대화창에 붙여넣어 보세요.',
+      '자동 복사가 안 돼서 지시문을 선택했어요. 길게 눌러 복사해 주세요.');
+  });
+  eachNode(jchips, function (c) {
+    c.addEventListener('click', function () { jumpTo(parseInt(c.getAttribute('data-sec'), 10)); });
+  });
+  if (tabFindEl) tabFindEl.addEventListener('click', function () { if (currentTab !== 'find') setTab('find'); });
+  if (tabDocsEl) tabDocsEl.addEventListener('click', function () { if (currentTab !== 'docs') setTab('docs'); });
+  function onTabKey(e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    var next = currentTab === 'find' ? 'docs' : 'find';
+    setTab(next);
+    var target = next === 'docs' ? tabDocsEl : tabFindEl;
+    if (target) target.focus();
+  }
+  if (tabFindEl) tabFindEl.addEventListener('keydown', onTabKey);
+  if (tabDocsEl) tabDocsEl.addEventListener('keydown', onTabKey);
+  window.addEventListener('scroll', onWindowScroll, { passive: true });
+  window.addEventListener('resize', function () {
+    measureTopnav();
+    if (currentTab === 'docs' && jumpLock === null) spyUpdate();
+  });
+
+  /* V2 저장값 복원 */
+  (function restoreDocs() {
+    for (var i = 0; i < DOC_ORDER.length; i++) {
+      var id = DOC_ORDER[i];
+      var on = (v2get('doc.' + id) === '1');
+      checked[id] = on;
+      var inp = document.getElementById('doc-' + id);
+      if (inp) inp.checked = on;
+      var card = inp && inp.closest ? inp.closest('.dcard') : null;
+      if (card) card.classList.toggle('is-checked', on);
+    }
+    var rp = v2get('req');
+    reqProduct = (rp && has(REQ, rp)) ? rp : 'hwan';
+    var sq = v2sget('q');
+    if (sq && searchInp) searchInp.value = sq;
+  })();
+
+  setReq(reqProduct, false);
+  applySearch();
+  refreshDocs();
+  updateLoc();
+  setTab(v2sget('tab') === 'docs' ? 'docs' : 'find', true);
+  if (topnavEl) topnavEl.classList.toggle('is-stuck', window.scrollY > 2);
+  if (currentTab === 'docs') spyUpdate();
+
+
+  /* ===================== V2.1: 상황 선택 · 공통 3종 액션바 · 체크리스트 ===================== */
+  var FIT_DOC = {
+    biz:    { name: '사업자등록증명', note: '무료 · 1개월 이내' },
+    ntax:   { name: '국세 납세증명서', note: '발급일 현재 기준 · 유효 30일' },
+    vat:    { name: '부가세 신고 매출 증명서(부가가치세과세표준증명)', note: '최근 3개년 신고 완료분' },
+    fs:     { name: '표준재무제표증명', note: '최근 2~3개 사업연도(신고 완료 연도만)' },
+    idcard: { name: '대표자 신분증', note: '원본 또는 사본' },
+    ltax:   { name: '지방세 납세증명서', note: '발급일 현재 기준 · 유효 30일' },
+    res:    { name: '주민등록등본', note: '온라인 0원 · 같은 세대원은 위임장 X' },
+    staff:  { name: '상시근로자 확인서류', note: '건강보험 자격득실확인서 · 1개월 이내' },
+    fam:    { name: '가족관계증명서', note: '온라인 0원 · 배우자·부모·자녀는 위임장 X' },
+    seal:   { name: '인감증명서 · 본인서명사실확인서', note: '인감 600원(대리 가능) / 본인서명 무료(본인만)' },
+    lease:  { name: '사업장 임대차계약서 사본', note: '직접 스캔 · 자가면 건물은 등기 1,400원' },
+    corp:   { name: '법인등기부등본', note: '말소사항 포함 · 인터넷 1,400원' }
+  };
+  var PERIOD_TIPS = [
+    '국세 납세증명서 — 조회기간 선택 없음 = 발급일 현재 기준 · 유효 30일 (고지 세금이 있으면 그 납부기한까지 단축)',
+    '지방세 납세증명서 — 조회기간 선택 없음 = 발급일 현재 기준 · 유효 30일 (다른 시·군·구의 자동차세·재산세 체납 포함)',
+    '부가세 신고 매출 증명서(부가가치세과세표준증명) — 최근 3개년 과세기간 (2027년 1월 기준 신고 완료분만 · 1/25 전 2026년 2기는 안 나옴 · 업력 1년 미만은 최대 기간 · 면세 개인사업자는 면세사업자 수입금액증명)',
+    '표준재무제표증명 — 개인/법인 메뉴 분리 · 최근 2~3개 사업연도(신고 완료 연도만 · 2026년분은 종소세·법인세 신고 전) · 간편장부 개인사업자는 발급 대상 아님 → 부가세 신고 매출 증명서로 대체!'
+  ];
+  var PHONES = [
+    ['소상공인시장진흥공단 정책자금', '1533-0100'], ['중소기업 통합콜센터', '1357'], ['국세청', '126'],
+    ['정부24', '1588-2188'], ['지역신용보증재단', '1588-7365'], ['신용보증기금', '1588-6565'],
+    ['기술보증기금', '1544-1120'], ['국민건강보험공단', '1577-1000']
+  ];
+  var OFFICIAL_LINKS = [
+    ['정부24', 'https://www.gov.kr'], ['홈택스', 'https://www.hometax.go.kr'], ['위택스', 'https://www.wetax.go.kr'],
+    ['카톡 전자증명서', 'https://digitaldocs.kakao.com/home/apply'],
+    ['네이버 전자증명서', 'https://certificate.nid.naver.com/info/landing'],
+    ['국민건강보험', 'https://www.nhis.or.kr'], ['4대사회보험', 'https://www.4insure.or.kr'],
+    ['전자가족관계등록', 'https://efamily.scourt.go.kr'], ['인터넷등기소', 'https://www.iros.go.kr'],
+    ['중소기업현황정보', 'https://sminfo.mss.go.kr'], ['국가법령정보센터', 'https://www.law.go.kr']
+  ];
+  var FIND_LINKS = [
+    ['소상공인정책자금 접수', 'https://ols.semas.or.kr'], ['소상공인24', 'https://www.sbiz24.kr'],
+    ['기업마당', 'https://www.bizinfo.go.kr'], ['중소벤처기업부', 'https://www.mss.go.kr'],
+    ['정부24', 'https://www.gov.kr'], ['소상공인통합콜센터', '1533-0100']
+  ];
+  var FIND_ITEMS = [
+    ['find.open', '공고 원문(주관기관 공식 링크)에서 접수 기간·마감 확인'],
+    ['find.fit', '지원 금액·조건·제외 대상 확인'],
+    ['find.files', '준비 서류 파일로 저장 (파일당 5MB 이하)'],
+    ['find.self', '본인 신청 원칙 확인 — 수수료 받고 대신 신청하는 업체(브로커) 주의'],
+    ['find.tel', '문의처 전화 확인 (소상공인 정책자금 1533-0100)']
+  ];
+  var sheetOpen = false;
+  var actFlashTimer = null;
+
+  function todayStr() {
+    var d = new Date();
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  }
+  function getSit() {
+    var b = v2get('sit.biz'); if (b !== 'simple' && b !== 'double' && b !== 'exempt' && b !== 'corp') b = 'double';
+    var w = v2get('sit.way'); if (w !== 'direct' && w !== 'family' && w !== 'proxy') w = 'direct';
+    var t = v2get('sit.tax'); if (t !== 'yes' && t !== 'no') t = 'no';
+    return { biz: b, way: w, tax: t };
+  }
+  function sitWayText(way) {
+    return way === 'direct' ? '직접 가요' : way === 'family' ? '가족이 대신 가요' : '직원·지인이 대신 가요';
+  }
+  function sitText(s) {
+    var b = { simple: '개인(간편장부)', double: '개인(복식부기)', exempt: '개인(면세)', corp: '법인' }[s.biz];
+    return b + ' · ' + sitWayText(s.way) + ' · ' + (s.tax === 'yes' ? '세무사무실 수임 있음' : '세무사무실 수임 없음(직접)');
+  }
+  function fitDocName(id, s) {
+    if (id === 'vat' && s && s.biz === 'exempt') return '면세사업자 수입금액증명';
+    if (FIT_DOC[id]) return FIT_DOC[id].name;
+    return DOC_INFO[id] ? DOC_INFO[id].label : id;
+  }
+  function fitDocNote(id, s) {
+    if (id === 'vat' && s && s.biz === 'exempt') return '면세 개인사업자용 · 조회기간은 홈택스 안내 확인';
+    return FIT_DOC[id] ? FIT_DOC[id].note : '';
+  }
+  function prepItems(s) {
+    var it = [];
+    if (s.way === 'direct') {
+      it.push(['prep.direct.id', '대표자 신분증 원본 챙기기']);
+      it.push(['prep.direct.visit', '방문 시 사업자등록증·도장 챙기기']);
+      it.push(['prep.direct.online', '온라인은 본인 인증(간편인증·공동인증서)으로 발급']);
+    } else if (s.way === 'family') {
+      it.push(['prep.family.rule', '같은 세대원=등본 위임장 X / 배우자·부모·자녀=가족관계증명서 위임장 X']);
+      it.push(['prep.family.seal', '인감증명서는 가족이어도 자필 위임장(별지 제13호) 필수 · 17세 이상 · 유효 6개월']);
+      it.push(['prep.proxy.idcopy', '맡기는 사람 신분증 사본 (인감증명서만 원본 제시!)']);
+      it.push(['prep.proxy.idorig', '가는 사람(대리인) 신분증 원본']);
+      it.push(['prep.proxy.ban', '본인서명사실확인서는 대리 불가 — 본인이 가기']);
+    } else {
+      it.push(['prep.proxy.poa9', '등본·초본 위임장 = 별지 제9호 (한글 자필 성명 또는 도장 · 영어 사인·지문 X)']);
+      it.push(['prep.proxy.poa13', '인감증명서 위임장 = 별지 제13호 (위임자 자필 · 17세 이상 · 유효 6개월 · 사인 OK)']);
+      it.push(['prep.proxy.poa3', '그 외 민원 = 별지 제3호 공통 위임장 (자필 OK)']);
+      it.push(['prep.proxy.idcopy', '맡기는 사람 신분증 사본 (인감증명서만 원본 제시!)']);
+      it.push(['prep.proxy.idorig', '가는 사람(대리인) 신분증 원본']);
+      it.push(['prep.proxy.ban', '본인서명사실확인서는 대리 불가 — 본인이 가기']);
+    }
+    if (s.biz === 'corp' && s.way !== 'direct') {
+      it.push(['prep.corp.seal', '법인: 위임장에 법인인감 또는 사용인감 날인']);
+      it.push(['prep.corp.proof', '법인: 법인인감증명서·사용인감계·대표자 신분증 중 1개 (+ 주주명부·법인 인감카드)']);
+    }
+    if (s.biz === 'corp' && s.way === 'direct') it.push(['prep.corp.reg', '법인등기부등본(말소사항 포함) 챙기기']);
+    if (s.tax === 'yes') it.push(['prep.tax.send', '② 세무사 요청문 복사 → 카톡으로 보내기']);
+    else it.push(['prep.tax.self', '국세 서류 직접 발급 (홈택스·정부24 0원)']);
+    if (s.biz === 'simple') it.push(['prep.simple.alt', '간편장부: 표준재무제표증명 대신 부가세 신고 매출 증명서로 대체']);
+    if (s.biz === 'exempt') it.push(['prep.exempt.alt', '면세: 면세사업자 수입금액증명으로 발급']);
+    var out = [];
+    for (var i = 0; i < it.length; i++) out.push({ id: it[i][0], label: it[i][1] });
+    return out;
+  }
+  function fitSummary(s) {
+    s = s || getSit();
+    var taxIds, myIds, taxNote;
+    if (s.biz === 'simple') {
+      taxIds = ['biz', 'ntax', 'vat'];
+      taxNote = '간편장부 개인사업자는 표준재무제표증명 발급 대상이 아니에요 → 부가세 신고 매출 증명서로 대체!';
+    } else if (s.biz === 'exempt') {
+      taxIds = ['biz', 'ntax', 'vat'];
+      taxNote = '면세 개인사업자는 부가세 신고 매출 증명서 대신 면세사업자 수입금액증명을 발급해요. 표준재무제표증명은 홈택스에서 발급 가능 여부를 확인하세요.';
+    } else if (s.biz === 'corp') {
+      taxIds = ['biz', 'ntax', 'vat', 'fs'];
+      taxNote = '법인은 표준재무제표증명을 법인 메뉴에서 발급하고, 법인등기부등본(말소사항 포함)이 추가돼요.';
+    } else {
+      taxIds = ['biz', 'ntax', 'vat', 'fs'];
+      taxNote = '개인(복식부기)은 표준재무제표증명을 개인 메뉴에서 발급해요.';
+    }
+    myIds = ['idcard', 'ltax', 'res', 'staff', 'fam', 'seal', 'lease'];
+    if (s.biz === 'corp') myIds = myIds.concat(['corp']);
+    var taxHint = (s.tax === 'yes')
+      ? '② 세무사 요청문을 복사해 카톡으로 보내세요. 사무실마다 발급 범위가 달라서 미리 확인!'
+      : '수임이 없으면 직접 발급해요 — 홈택스·정부24에서 0원(세무서 방문도 무료). 국세 수임이 있는 세무사무실이면 대신 떼 줄 수 있어요.';
+    var taxDocs = [], myDocs = [], i;
+    for (i = 0; i < taxIds.length; i++) taxDocs.push({ id: taxIds[i], name: fitDocName(taxIds[i], s), note: fitDocNote(taxIds[i], s) });
+    for (i = 0; i < myIds.length; i++) myDocs.push({ id: myIds[i], name: fitDocName(myIds[i], s), note: fitDocNote(myIds[i], s) });
+    return {
+      sit: s, taxTitle: '세무사무실에 맡길 국세 서류', taxHint: taxHint, taxNote: taxNote,
+      taxDocs: taxDocs, taxIds: taxIds, myDocs: myDocs, myIds: myIds,
+      myNote: '해당되는 경우만 추가: 영업신고증 재발급 · 통장사본·부채증명원·금융거래확인서', prepItems: prepItems(s)
+    };
+  }
+  function renderSitChips() {
+    var s = getSit();
+    var chips = document.querySelectorAll('.schip');
+    for (var i = 0; i < chips.length; i++) {
+      var g = chips[i].getAttribute('data-sit');
+      var on = (s[g] === chips[i].getAttribute('data-val'));
+      chips[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      chips[i].classList.toggle('is-on', on);
+    }
+  }
+  function renderFit() {
+    var box = $('fitCard');
+    if (!box) return;
+    var s = getSit(), fit = fitSummary(s), i;
+    var h = [];
+    h.push('<div class="fitblock">');
+    h.push('<h4 class="fit-h"><span class="fit-n">국세 ' + fit.taxDocs.length + '종</span> ' + esc(fit.taxTitle) + '</h4>');
+    h.push('<ul class="fitlist">');
+    for (i = 0; i < fit.taxDocs.length; i++) h.push('<li><b>' + esc(fit.taxDocs[i].name) + '</b><span class="fnote">' + esc(fit.taxDocs[i].note) + '</span></li>');
+    h.push('</ul>');
+    h.push('<p class="fithint">' + esc(fit.taxNote) + '</p>');
+    h.push('<p class="fithint plain">' + esc(fit.taxHint) + '</p>');
+    h.push('</div>');
+    h.push('<div class="fitblock">');
+    h.push('<h4 class="fit-h"><span class="fit-n warn">직접 ' + fit.myDocs.length + '종</span> 내가 직접 뗄 서류</h4>');
+    h.push('<ul class="fitlist">');
+    for (i = 0; i < fit.myDocs.length; i++) h.push('<li><b>' + esc(fit.myDocs[i].name) + '</b><span class="fnote">' + esc(fit.myDocs[i].note) + '</span></li>');
+    h.push('</ul>');
+    h.push('<p class="fithint plain">' + esc(fit.myNote) + '</p>');
+    h.push('</div>');
+    h.push('<div class="fitblock">');
+    h.push('<h4 class="fit-h"><span class="fit-n">준비물 ' + fit.prepItems.length + '</span> 대리인 준비물 — ' + esc(sitWayText(s.way)) + '</h4>');
+    h.push('<ul class="fitlist">');
+    for (i = 0; i < fit.prepItems.length; i++) h.push('<li>' + esc(fit.prepItems[i].label) + '</li>');
+    h.push('</ul>');
+    h.push('</div>');
+    h.push('<div class="fitblock">');
+    h.push('<h4 class="fit-h"><span class="fit-n warn">📅 조회기간</span> 발급 전 꼭 확인</h4>');
+    h.push('<ul class="fitlist">');
+    for (i = 0; i < PERIOD_TIPS.length; i++) h.push('<li>' + esc(PERIOD_TIPS[i]) + '</li>');
+    h.push('</ul>');
+    h.push('</div>');
+    box.innerHTML = h.join('');
+  }
+
+  /* ---------- 체크리스트 ---------- */
+  function isChk(id) { return v2get('chk.' + id) === '1'; }
+  function setChk(id, on) { v2set('chk.' + id, on ? '1' : '0'); }
+  function chkMark(id) { return isChk(id) ? '☑' : '□'; }
+  function docsForChecklist(s) {
+    var c = checkedIds();
+    if (c.length) return c;
+    var fit = fitSummary(s);
+    return fit.taxIds.concat(fit.myIds);
+  }
+  function checklistFor(tab) {
+    var items = [], i;
+    if (tab === 'find') {
+      for (i = 0; i < FIND_ITEMS.length; i++) items.push({ id: FIND_ITEMS[i][0], label: FIND_ITEMS[i][1], sub: '', group: '공고 확인' });
+      var c = checkedIds();
+      for (i = 0; i < c.length; i++) items.push({ id: 'doc.' + c[i], label: fitDocName(c[i], getSit()), sub: fitDocNote(c[i], getSit()), group: '체크한 서류' });
+      return items;
+    }
+    var s = getSit();
+    var ids = docsForChecklist(s);
+    var groupName = checkedIds().length ? '체크한 서류' : '상황 맞춤 서류';
+    for (i = 0; i < ids.length; i++) items.push({ id: 'doc.' + ids[i], label: fitDocName(ids[i], s), sub: fitDocNote(ids[i], s), group: groupName });
+    var prep = prepItems(s);
+    for (i = 0; i < prep.length; i++) items.push({ id: prep[i].id, label: prep[i].label, sub: '', group: '준비물' });
+    return items;
+  }
+  function chkCounts(items) {
+    var done = 0;
+    for (var i = 0; i < items.length; i++) if (isChk(items[i].id)) done++;
+    return { done: done, total: items.length };
+  }
+  function updateChkBadge() {
+    var badge = $('actChkBadge');
+    if (!badge) return;
+    var c = chkCounts(checklistFor(currentTab));
+    badge.textContent = c.done + '/' + c.total;
+  }
+  function renderChecklist() {
+    var list = $('chkList');
+    if (!list) return;
+    var items = checklistFor(currentTab), i, html = [], lastGroup = '';
+    for (i = 0; i < items.length; i++) {
+      var it = items[i];
+      if (it.group !== lastGroup) {
+        html.push('<p class="chkgroup">' + esc(it.group) + '</p>');
+        lastGroup = it.group;
+      }
+      var on = isChk(it.id);
+      html.push('<button type="button" class="chkitem' + (on ? ' is-done' : '') + '" data-chk="' + esc(it.id) + '" role="checkbox" aria-checked="' + (on ? 'true' : 'false') + '">' +
+        '<span class="box" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>' +
+        '<span class="chktxt"><b>' + esc(it.label) + '</b>' + (it.sub ? '<span class="chksub">' + esc(it.sub) + '</span>' : '') + '</span></button>');
+    }
+    list.innerHTML = html.join('');
+    updateChkProgress(items);
+  }
+  function updateChkProgress(items) {
+    var c = chkCounts(items);
+    var pct = c.total ? Math.round(c.done / c.total * 100) : 0;
+    if ($('chkDone')) $('chkDone').textContent = String(c.done);
+    if ($('chkTotal')) $('chkTotal').textContent = String(c.total);
+    if ($('chkPct')) $('chkPct').textContent = pct + '%';
+    if ($('chkFill')) $('chkFill').style.width = pct + '%';
+    if ($('chkBar')) $('chkBar').setAttribute('aria-valuenow', String(pct));
+  }
+  function onChkClick(e) {
+    var b = e.target.closest ? e.target.closest('.chkitem') : null;
+    if (!b) return;
+    var id = b.getAttribute('data-chk');
+    var on = !isChk(id);
+    setChk(id, on);
+    b.classList.toggle('is-done', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+    var items = checklistFor(currentTab);
+    updateChkProgress(items);
+    updateChkBadge();
+    var cc = chkCounts(items);
+    if (cc.total && cc.done === cc.total) showToast('🎉 체크리스트 완료! ' + cc.done + '/' + cc.total);
+    else if (on) showToast('✓ 체크했어요 (' + cc.done + '/' + cc.total + ' 완료)');
+    else showToast('체크를 풀었어요 (' + cc.done + '/' + cc.total + ' 완료)');
+  }
+  function openSheet() {
+    var w = $('chkWrap');
+    if (!w) return;
+    toggleSavePop(false);
+    sheetOpen = true;
+    renderChecklist();
+    w.hidden = false;
+    document.body.classList.add('sheet-open');
+    var c = $('chkClose');
+    if (c) { try { c.focus(); } catch (err) {} }
+  }
+  function closeSheet() {
+    var w = $('chkWrap');
+    sheetOpen = false;
+    if (w) w.hidden = true;
+    document.body.classList.remove('sheet-open');
+    var b = $('actChk');
+    if (b) { try { b.focus(); } catch (err) {} }
+  }
+  function resetChecklist() {
+    var items = checklistFor(currentTab);
+    for (var i = 0; i < items.length; i++) setChk(items[i].id, false);
+    renderChecklist();
+    updateChkBadge();
+    showToast('✓ 체크리스트를 모두 초기화했어요.');
+  }
+
+  /* ---------- 공통 3종 액션 ---------- */
+  function summaryTag(info) {
+    var t = [];
+    if (info.onlineFree) t.push('온라인 무료');
+    if (info.tax) t.push('세무사 가능(국세)');
+    if (info.visit) t.push('방문 필요');
+    if (!t.length) t.push('직접 준비');
+    return t.join(' · ');
+  }
+  function buildDocsShareText() {
+    var s = getSit(), fit = fitSummary(s), L = [], i;
+    L.push('[지원사업 서류 준비 체크리스트]');
+    L.push('기준일 ' + todayStr() + ' · 피클(Pickle) 기준');
+    L.push('');
+    L.push('■ 내 상황: ' + sitText(s));
+    L.push('');
+    L.push('■ ' + fit.taxTitle + ' (' + fit.taxDocs.length + '종)');
+    for (i = 0; i < fit.taxDocs.length; i++) L.push(chkMark('doc.' + fit.taxDocs[i].id) + ' ' + fit.taxDocs[i].name + ' — ' + fit.taxDocs[i].note);
+    L.push('· ' + fit.taxNote);
+    L.push('· ' + fit.taxHint);
+    L.push('');
+    L.push('■ 내가 직접 뗄 서류 (' + fit.myDocs.length + '종)');
+    for (i = 0; i < fit.myDocs.length; i++) L.push(chkMark('doc.' + fit.myDocs[i].id) + ' ' + fit.myDocs[i].name + ' — ' + fit.myDocs[i].note);
+    L.push('· ' + fit.myNote);
+    L.push('');
+    L.push('■ 대리인 준비물 · ' + sitWayText(s.way) + ' (' + fit.prepItems.length + ')');
+    for (i = 0; i < fit.prepItems.length; i++) L.push(chkMark(fit.prepItems[i].id) + ' ' + fit.prepItems[i].label);
+    L.push('');
+    L.push('■ 조회기간·선택 팁');
+    for (i = 0; i < PERIOD_TIPS.length; i++) L.push('· ' + PERIOD_TIPS[i]);
+    L.push('');
+    var cd = checkedIds();
+    L.push('■ 서류 도감에서 체크한 서류 (' + cd.length + '건)');
+    if (cd.length) {
+      for (i = 0; i < cd.length; i++) L.push(chkMark('doc.' + cd[i]) + ' ' + DOC_INFO[cd[i]].label + ' — ' + summaryTag(DOC_INFO[cd[i]]));
+    } else {
+      L.push('· 아직 체크한 서류가 없어요. [서류 도감 > ① 검색·체크]에서 체크해 보세요.');
+    }
+    L.push('');
+    L.push('■ 세무사무실 카톡 요청문');
+    L.push(reqText);
+    L.push('');
+    L.push('■ 기관 연락처');
+    for (i = 0; i < PHONES.length; i++) L.push('· ' + PHONES[i][0] + ' ' + PHONES[i][1]);
+    L.push('');
+    L.push('■ 공식 링크');
+    for (i = 0; i < OFFICIAL_LINKS.length; i++) L.push('· ' + OFFICIAL_LINKS[i][0] + ' ' + OFFICIAL_LINKS[i][1]);
+    L.push('');
+    L.push('※ 2027-01-01 기준 참고용 · 수수료·발급 메뉴·기관 기준은 바뀔 수 있음 · 본 내용은 피클(Pickle) 기준 · 개인정보가 담긴 신분증·등본·인증서는 제3자(브로커)에게 맡기지 마세요.');
+    return L.join('\n');
+  }
+  function buildFindShareText() {
+    var L = [], i;
+    L.push('[지원사업 공고 찾기]');
+    L.push('기준일 ' + todayStr() + ' · 피클(Pickle) 기준');
+    L.push('');
+    var region = regionText() || '전국';
+    var indName = el.industry.value === '기타' ? (el.industryText.value.trim() || '기타 업종') : el.industry.value;
+    var me = '■ 내 가게: 지역 [' + region + ']';
+    if (indName) me += ' / 업종 [' + indName + ']';
+    if (el.tenure.value) me += ' / 업력 [' + el.tenure.value + ']';
+    L.push(me);
+    L.push('');
+    L.push('■ AI 비서에게 붙여넣을 지시문');
+    L.push(promptText);
+    L.push('');
+    L.push('■ 신청 전 체크리스트');
+    var items = checklistFor('find');
+    for (i = 0; i < items.length; i++) L.push(chkMark(items[i].id) + ' ' + items[i].label);
+    L.push('');
+    L.push('■ 공식 링크');
+    for (i = 0; i < FIND_LINKS.length; i++) L.push('· ' + FIND_LINKS[i][0] + ' ' + FIND_LINKS[i][1]);
+    L.push('');
+    L.push('※ 2027-01-01 기준 참고용 · 공고·조건은 수시로 바뀔 수 있음 · 본 내용은 피클(Pickle) 기준 · 소상공인 정책자금은 본인 신청 원칙, 제3자(브로커) 대행 주의.');
+    return L.join('\n');
+  }
+  function buildShareText() {
+    return currentTab === 'docs' ? buildDocsShareText() : buildFindShareText();
+  }
+  function flashAct(btn, lab, doneText, idleText) {
+    if (!btn || !lab) return;
+    btn.classList.add('is-done');
+    lab.textContent = doneText;
+    clearTimeout(actFlashTimer);
+    actFlashTimer = setTimeout(function () { btn.classList.remove('is-done'); lab.textContent = idleText; }, 2200);
+  }
+  function kakaoCopy() {
+    toggleSavePop(false);
+    var text = buildShareText();
+    var btn = $('actKakao'), lab = $('actKakaoLabel');
+    function ok() {
+      showToast('✓ 복사했어요! 카톡에 붙여넣기 하세요 (' + text.length + '자)');
+      flashAct(btn, lab, '복사됐어요', '카톡 복붙');
+    }
+    function fail() {
+      showToast('자동 복사가 안 돼요. [문서 저장]에서 파일로 저장해 보세요.');
+    }
+    if (legacyCopy(text)) { ok(); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fail);
+    else fail();
+  }
+  function toggleSavePop(force) {
+    var pop = $('savePop');
+    if (!pop) return;
+    var show = (force === undefined) ? pop.hidden : !!force;
+    pop.hidden = !show;
+    if ($('actSave')) $('actSave').setAttribute('aria-expanded', show ? 'true' : 'false');
+  }
+  function doPrint() {
+    toggleSavePop(false);
+    try {
+      if (typeof window.print === 'function') window.print();
+      else showToast('이 화면에서는 인쇄를 안 돼요. [파일 저장 (.txt)]을 이용해 주세요.');
+    } catch (e) {
+      showToast('인쇄 창을 열지 못했어요. [파일 저장 (.txt)]을 이용해 주세요.');
+    }
+  }
+  function saveFileName() {
+    var d = new Date();
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    var ymd = d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+    if (currentTab === 'find') return '지원사업_공고찾기_' + ymd + '.txt';
+    var cur = checkedIds(), label = '';
+    if (sameSet(cur, PRESETS.hwan.docs)) label = '대환대출';
+    else if (sameSet(cur, PRESETS.aero.docs)) label = '일시적경영애로';
+    else if (sameSet(cur, PRESETS.facility.docs)) label = '창업시설개선';
+    else if (cur.length) label = '체크' + cur.length + '종';
+    return '지원사업_서류도감' + (label ? '_' + label : '') + '_' + ymd + '.txt';
+  }
+  function downloadTxt() {
+    toggleSavePop(false);
+    try {
+      var text = buildShareText();
+      var name = saveFileName();
+      var blob = new Blob(['\ufeff' + text], { type: 'text/plain;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch (e) {} }, 1200);
+      showToast('✓ 파일로 저장했어요 · ' + name);
+    } catch (e) {
+      showToast('파일 저장이 안 됐어요. [인쇄 / PDF 저장]을 이용해 주세요.');
+    }
+  }
+
+  /* ---------- V2.1 이벤트 ---------- */
+  eachNode(document.querySelectorAll('.sitchips'), function (box) {
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.schip') : null;
+      if (!b) return;
+      v2set('sit.' + b.getAttribute('data-sit'), b.getAttribute('data-val'));
+      renderSitChips();
+      renderFit();
+      updateChkBadge();
+      if (sheetOpen) renderChecklist();
+    });
+  });
+  if ($('chkList')) $('chkList').addEventListener('click', onChkClick);
+  if ($('chkClose')) $('chkClose').addEventListener('click', closeSheet);
+  if ($('chkBackdrop')) $('chkBackdrop').addEventListener('click', closeSheet);
+  if ($('chkReset')) $('chkReset').addEventListener('click', resetChecklist);
+  if ($('actChk')) $('actChk').addEventListener('click', openSheet);
+  if ($('actSave')) $('actSave').addEventListener('click', function (e) { if (e.stopPropagation) e.stopPropagation(); toggleSavePop(); });
+  if ($('savePrint')) $('savePrint').addEventListener('click', doPrint);
+  if ($('saveTxt')) $('saveTxt').addEventListener('click', downloadTxt);
+  if ($('actKakao')) $('actKakao').addEventListener('click', kakaoCopy);
+  document.addEventListener('click', function (e) {
+    var pop = $('savePop');
+    if (!pop || pop.hidden) return;
+    var t = e.target;
+    if (t && t.closest && (t.closest('#savePop') || t.closest('#actSave'))) return;
+    toggleSavePop(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (sheetOpen) closeSheet();
+    else toggleSavePop(false);
+  });
+
+  var _refreshDocsV21 = refreshDocs;
+  refreshDocs = function () { _refreshDocsV21(); renderFit(); updateChkBadge(); if (sheetOpen) renderChecklist(); };
+  var _setTabV21 = setTab;
+  setTab = function (name, silent) { _setTabV21(name, silent); renderFit(); updateChkBadge(); if (sheetOpen) renderChecklist(); updateActBarVisibility(); };
+
+  function updateActBarVisibility() {
+    var bar = $('actBar');
+    if (!bar) return;
+    var mobile = (window.innerWidth < 1000);
+    var show = true;
+    if (mobile && currentTab === 'find') {
+      var pc = $('promptCard');
+      var r = pc ? pc.getBoundingClientRect() : null;
+      show = !!(r && r.top < window.innerHeight - 40 && r.bottom > 0);
+    }
+    bar.hidden = !show;
+    if (!show) toggleSavePop(false);
+  }
+  window.addEventListener('scroll', updateActBarVisibility, { passive: true });
+  window.addEventListener('resize', updateActBarVisibility);
+
+  renderSitChips();
+  renderFit();
+  updateChkBadge();
+  toggleSavePop(false);
+  updateActBarVisibility();
   /* ---------- boot ---------- */
   restore();
   renderAll(true);
-  setupCarousel($('linksCarousel'), $('linksDots'));
-  setupCarousel($('schedCarousel'), $('schedDots'));
   setupWizard();
 })();
 </script>
