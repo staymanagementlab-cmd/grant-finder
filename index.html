@@ -255,7 +255,7 @@ h1, h2, h3, h4, p, ol, ul, dl, dd, dt { margin: 0; }
 }
 .tipbtn .hq { width: 20px; height: 20px; font-size: 12px; }
 
-.progwrap { position: relative; margin: 8px 24px 0; }
+.progwrap { position: relative; margin: 30px 24px 0; }
 .prog { height: 4px; border-radius: 99px; background: var(--fill); overflow: hidden; }
 .prog i { display: block; height: 100%; width: 25%; border-radius: 99px; background: var(--accent); transition: width 220ms ease-out; }
 .prog-hits { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: flex; z-index: 2; }
@@ -272,7 +272,7 @@ h1, h2, h3, h4, p, ol, ul, dl, dd, dt { margin: 0; }
 .wz-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
 
 .q-title {
-  padding: 18px 24px 0; font-size: clamp(21px, 6.4vw, 24px); font-weight: 700;
+  padding: 12px 24px 0; font-size: clamp(21px, 6.4vw, 24px); font-weight: 700;
   line-height: 1.32; letter-spacing: -0.03em; color: var(--text);
 }
 .q-sub { padding: 8px 24px 18px; font-size: 14px; font-weight: 500; color: var(--quiet); line-height: 1.5; }
@@ -408,6 +408,11 @@ select.ctl option { background: var(--bg); color: var(--text); }
 .caution { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; font-weight: 600; color: var(--danger); line-height: 1.5; }
 .caution .glyph { width: 18px; height: 18px; margin-top: 1px; }
 .caution strong { font-weight: 800; }
+.auth-note { display: flex; align-items: flex-start; gap: 8px; margin: 0 24px 10px; padding: 12px 14px; border-radius: 14px; background: #FFF4E5; color: #8A4B08; font-size: 13.5px; font-weight: 600; line-height: 1.5; }
+.auth-note .glyph { width: 18px; height: 18px; margin-top: 1px; flex: none; }
+.auth-note strong { font-weight: 800; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .auth-note { background: rgba(180, 83, 9, .24); color: #F5B44A; } }
+:root[data-theme="dark"] .auth-note { background: rgba(180, 83, 9, .24); color: #F5B44A; }
 .fine { display: grid; gap: 3px; }
 .fine p { font-size: 12.5px; font-weight: 500; color: var(--quiet); line-height: 1.55; }
 .sec > .px > .caution { margin-top: 10px; }
@@ -433,6 +438,9 @@ select.ctl option { background: var(--bg); color: var(--text); }
 .law { display: grid; gap: 4px; padding: 16px 24px 0; }
 .law p { font-size: 12.5px; font-weight: 500; color: var(--quiet); line-height: 1.6; }
 .law p.mark { font-weight: 600; color: var(--mid); }
+.law p.xfoot { margin-top: 2px; }
+.xlink { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-size: 13.5px; font-weight: 700; text-decoration: none; }
+.xlink:active { opacity: .6; }
 .src {
   margin: 12px 24px 0; padding: 12px 0 4px; border-top: 1px solid var(--line-strong);
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -956,7 +964,7 @@ body.sheet-open { overflow: hidden; }
               <span class="csub">전국 어디서나 받을 수 있는 정부·공공기관 사업</span>
             </span>
           </label>
-          <button type="button" class="btn-soft example-btn" id="exampleBtn">예시로 채우기 · 경남 창원시 진해구</button>
+          <button type="button" class="btn-soft example-btn" id="exampleBtn">예시로 채우기 · 서울특별시 마포구</button>
         </div>
       </section>
 
@@ -1000,12 +1008,12 @@ body.sheet-open { overflow: hidden; }
           <div class="grid-2">
                   <div class="field">
                     <label class="flabel" for="sigungu">③ 시·군</label>
-                    <input class="ctl" id="sigungu" type="text" placeholder="예: 창원시" autocomplete="off" list="sigunguList" enterkeyhint="next">
+                    <input class="ctl" id="sigungu" type="text" placeholder="예: 수원시" autocomplete="off" list="sigunguList" enterkeyhint="next">
                     <datalist id="sigunguList"></datalist>
                   </div>
                   <div class="field">
                     <label class="flabel" for="gu">④ 구 <span class="tag">선택</span></label>
-                    <input class="ctl" id="gu" type="text" placeholder="예: 진해구" autocomplete="off" list="guList" enterkeyhint="done">
+                    <input class="ctl" id="gu" type="text" placeholder="예: 마포구" autocomplete="off" list="guList" enterkeyhint="done">
                     <datalist id="guList"></datalist>
                   </div>
                 </div>
@@ -1023,7 +1031,7 @@ body.sheet-open { overflow: hidden; }
                     <div class="sel-wrap">
                       <select class="ctl is-empty" id="industry">
                         <option value="">고르세요</option>
-                        <option value="음식점·카페·치킨배달">음식점·카페·치킨배달</option>
+                        <option value="음식점·카페·배달">음식점·카페·배달</option>
                         <option value="소매·도매">소매·도매</option>
                         <option value="미용·서비스">미용·서비스</option>
                         <option value="제조·공방">제조·공방</option>
@@ -1087,9 +1095,13 @@ body.sheet-open { overflow: hidden; }
         <h2 id="h-links">주관기관 공식 링크</h2>
         <p>공고 원문 확인·신청 사이트를 열어 보세요.</p>
       </header>
+      <p class="auth-note" role="note">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-alert-circle"></use></svg>
+        <span><strong>로그인 전에 꼭!</strong> 2026-12-24 09:00부터 <b>[인증센터] → [공동인증서 등록]</b> 기존 회원도 최초 1회 재등록 · 간편인증 OK</span>
+      </p>
       <div class="list links" id="linksList">
         <a class="row" href="https://ols.semas.or.kr" target="_blank" rel="noopener noreferrer">
-          <span class="rb"><span class="rt">소상공인정책자금 접수</span><span class="rs"><span class="lr-url">ols.semas.or.kr</span> · 온라인 신청</span></span>
+          <span class="rb"><span class="rt">소상공인정책자금 접수</span><span class="rs"><span class="lr-url">ols.semas.or.kr</span> · 온라인 신청 · 1/4(월) 10:00 대리대출 오픈</span></span>
           <svg class="glyph rchev" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
         </a>
         <a class="row" href="https://www.sbiz24.kr" target="_blank" rel="noopener noreferrer">
@@ -1176,6 +1188,7 @@ body.sheet-open { overflow: hidden; }
     <footer class="law">
     <p>※ 연도·공고·조건은 수시로 바뀔 수 있으니 신청 전 반드시 주관기관 공식 링크 원문 또는 1533-0100에서 확인하세요.</p>
     <p>※ 소상공인 정책자금은 본인 신청 원칙이며 제3자(브로커) 대행 시 불이익이 발생할 수 있습니다.</p>
+    <p class="xfoot"><a class="xlink mine-cross-link" href="pickle://mini-app?id=98aba0f7-5612-4bcc-87ae-2665a975c999">내 지원금 진단 →</a><span class="mine-cross-note" hidden>내 지원금 진단은 피클(Pickle) 앱의 ‘내 지원금’ 탭에서 볼 수 있어요.</span></p>
     <p class="mark">※ 본 도구는 피클(Pickle) 기준으로 제작됐습니다. · 나도 AI 비서 있다</p>
   </footer>
 
@@ -1241,7 +1254,7 @@ body.sheet-open { overflow: hidden; }
 <section class="card dsec" id="sec1" aria-labelledby="sec1h">
         <header class="card-head">
           <h3 class="sech" id="sec1h"><span class="secpos">[1/5]</span> 서류 검색 · 체크</h3>
-          <p>서류 이름을 검색하거나 상품을 고르면 필요한 서류가 자동으로 체크돼요. 서류 14종(기본 7 + 단골 7).</p>
+          <p>서류 이름을 검색하거나 상품을 고르면 필요한 서류가 자동으로 체크돼요. 서류 14종 (영상 13종 + 세무사가 떼는 표준재무제표증명 1종).</p>
         </header>
         <div class="searchwrap">
           <svg class="glyph searchic" aria-hidden="true"><use href="#glyph-search"></use></svg>
@@ -1462,38 +1475,6 @@ body.sheet-open { overflow: hidden; }
         </div>
         <p class="flabel"><span>단골 7종 — 창구에서 자주 되돌아오는 서류</span><span class="tag">해당되는 것만</span></p>
         <div class="dlist" id="docListExtra">
-<article class="dcard" data-doc="fs" data-keys="표준재무제표증명 재무제표 손익 매출원가 영업이익 종소세 법인세 간편장부">
-  <div class="dhead">
-    <label class="dbox" for="doc-fs">
-      <input type="checkbox" class="cb dcb" id="doc-fs" data-doc="fs">
-      <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
-    </label>
-    <div class="dnames">
-      <div class="dtitleline">
-        <label class="deasy" for="doc-fs"><span class="dno" aria-hidden="true">⑧</span> 표준재무제표증명</label>
-        <button type="button" class="hstep qchip" data-help="step.fs" aria-label="표준재무제표증명 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
-      </div>
-      <span class="doff">공문서명 · 표준재무제표증명 (개인·법인 메뉴 따로)</span>
-    </div>
-    <span class="dr"><span class="dagency" aria-label="주 발급처 홈택스">홈택스</span></span>
-  </div>
-  <div class="dbody">
-    <p class="ddesc">가게(회사)의 1년 매출·비용·이익을 숫자로 보여주는 재무제표예요.</p>
-    <dl class="dmeta">
-    <div class="drow"><dt>발급처</dt><dd>홈택스·손택스 · 세무서</dd></div>
-    <div class="drow"><dt>수수료</dt><dd><b>온라인 0원</b> · 세무서 0원</dd></div>
-    <div class="drow"><dt>유효기간</dt><dd>제출처 기준</dd></div>
-  </dl>
-    <div class="dperiod"><span class="dp-k">📅 조회기간·선택 팁</span><span class="dp-v">개인·법인 <b>메뉴가 따로 있어요</b> · <b>최근 2~3개 사업연도</b>(2023~2025년 중 신고 완료 연도만 · 2026년분은 종소세·법인세 신고 전이라 안 나와요) · <b>간편장부 개인사업자는 발급 대상이 아니라 부가세 신고 매출 증명서로 대체!</b></span></div>
-    <div class="dbadge ok">✅ 세무사 가능 (국세)</div>
-    <div class="dlinks"><a class="dlink" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer">홈택스<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
-    <div class="dhelp">
-      <div class="hchips">
-      <button type="button" class="hchip" data-help="term.simple" aria-label="간편장부 뜻 보기"><span class="hq" aria-hidden="true">?</span> 간편장부</button>
-    </div>
-    </div>
-  </div>
-</article>
 <article class="dcard" data-doc="fam" data-keys="가족관계증명서 가족관계 가족 배우자 부모 자녀">
   <div class="dhead">
     <label class="dbox" for="doc-fam">
@@ -1502,7 +1483,7 @@ body.sheet-open { overflow: hidden; }
     </label>
     <div class="dnames">
       <div class="dtitleline">
-        <label class="deasy" for="doc-fam"><span class="dno" aria-hidden="true">⑨</span> 가족관계증명서</label>
+        <label class="deasy" for="doc-fam"><span class="dno" aria-hidden="true">⑧</span> 가족관계증명서</label>
         <button type="button" class="hstep qchip" data-help="step.fam" aria-label="가족관계증명서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
       </div>
       <span class="doff">공문서명 · 가족관계증명서</span>
@@ -1528,20 +1509,20 @@ body.sheet-open { overflow: hidden; }
     </label>
     <div class="dnames">
       <div class="dtitleline">
-        <label class="deasy" for="doc-seal"><span class="dno" aria-hidden="true">⑩</span> 인감증명서 · 본인서명사실확인서</label>
+        <label class="deasy" for="doc-seal"><span class="dno" aria-hidden="true">⑨</span> 인감증명서 · 본인서명사실확인서</label>
         <button type="button" class="hstep qchip" data-help="step.seal" aria-label="인감증명서·본인서명사실확인서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
       </div>
       <span class="doff">공문서명 · 인감증명서 / 본인서명사실확인서</span>
     </div>
     <span class="dr"><span class="dagency" aria-label="주 발급처 주민센터">주민센터</span>
-      <span class="dtag">유효 3개월</span></span>
+      <span class="dtag quiet">제출처 기준</span></span>
   </div>
   <div class="dbody">
     <p class="ddesc">도장(인감)이나 본인 서명이 진짜임을 증명해요. 인감은 대리인도 뗄 수 있지만, 본인서명은 본인만 돼요.</p>
     <dl class="dmeta">
     <div class="drow"><dt>발급처</dt><dd>주민센터 · 구청 (인감=대리인 가능 / 본인서명=본인만)</dd></div>
     <div class="drow"><dt>수수료</dt><dd>인감 <b>600원</b> · 본인서명 <b>0원</b>(2028년까지) · 온라인 불가</dd></div>
-    <div class="drow"><dt>유효기간</dt><dd>제출처 기준</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd>제출처 기준 <span class="no">(인감증명서 자체는 법정 유효기간 없음 · 대리인 인감 위임장은 6개월)</span></dd></div>
   </dl>
     <div class="dbadge no">❌ 직접·별도 위임</div>
     <div class="dlinks"><a class="dlink" href="https://www.gov.kr" target="_blank" rel="noopener noreferrer">정부24<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
@@ -1555,7 +1536,7 @@ body.sheet-open { overflow: hidden; }
     </label>
     <div class="dnames">
       <div class="dtitleline">
-        <label class="deasy" for="doc-lease"><span class="dno" aria-hidden="true">⑪</span> 사업장 임대차계약서 사본</label>
+        <label class="deasy" for="doc-lease"><span class="dno" aria-hidden="true">⑩</span> 사업장 임대차계약서 사본</label>
         <button type="button" class="hstep qchip" data-help="step.lease" aria-label="사업장 임대차계약서 사본 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
       </div>
       <span class="doff">공문서명 · 임대차계약서 사본 (직접 스캔)</span>
@@ -1581,7 +1562,7 @@ body.sheet-open { overflow: hidden; }
     </label>
     <div class="dnames">
       <div class="dtitleline">
-        <label class="deasy" for="doc-lic"><span class="dno" aria-hidden="true">⑫</span> 영업신고증 재발급</label>
+        <label class="deasy" for="doc-lic"><span class="dno" aria-hidden="true">⑪</span> 영업신고증 재발급</label>
         <button type="button" class="hstep qchip" data-help="step.lic" aria-label="영업신고증 재발급 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
       </div>
       <span class="doff">공문서명 · 식품영업 허가증 등 재발급</span>
@@ -1607,7 +1588,7 @@ body.sheet-open { overflow: hidden; }
     </label>
     <div class="dnames">
       <div class="dtitleline">
-        <label class="deasy" for="doc-bank"><span class="dno" aria-hidden="true">⑬</span> 통장사본 · 금융거래확인서 · 부채증명원</label>
+        <label class="deasy" for="doc-bank"><span class="dno" aria-hidden="true">⑫</span> 통장사본 · 금융거래확인서 · 부채증명원</label>
         <button type="button" class="hstep qchip" data-help="step.bank" aria-label="통장사본·금융거래확인서·부채증명원 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
       </div>
       <span class="doff">공문서명 · 통장사본 / 금융거래확인서 / 여신증명서(부채증명원)</span>
@@ -1633,7 +1614,7 @@ body.sheet-open { overflow: hidden; }
     </label>
     <div class="dnames">
       <div class="dtitleline">
-        <label class="deasy" for="doc-corp"><span class="dno" aria-hidden="true">⑭</span> 법인등기부등본</label>
+        <label class="deasy" for="doc-corp"><span class="dno" aria-hidden="true">⑬</span> 법인등기부등본</label>
         <button type="button" class="hstep qchip" data-help="step.corp" aria-label="법인등기부등본 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
       </div>
       <span class="doff">공문서명 · 법인등기사항증명서 (말소사항 포함)</span>
@@ -1653,6 +1634,38 @@ body.sheet-open { overflow: hidden; }
     <div class="dhelp">
       <div class="hchips">
       <button type="button" class="hchip" data-help="term.malso" aria-label="말소사항 포함 뜻 보기"><span class="hq" aria-hidden="true">?</span> 말소사항 포함</button>
+    </div>
+    </div>
+  </div>
+</article>
+<article class="dcard" data-doc="fs" data-keys="표준재무제표증명 재무제표 손익 매출원가 영업이익 종소세 법인세 간편장부">
+  <div class="dhead">
+    <label class="dbox" for="doc-fs">
+      <input type="checkbox" class="cb dcb" id="doc-fs" data-doc="fs">
+      <span class="box"><svg class="glyph" aria-hidden="true"><use href="#glyph-check"></use></svg></span>
+    </label>
+    <div class="dnames">
+      <div class="dtitleline">
+        <label class="deasy" for="doc-fs"><span class="dno" aria-hidden="true">⑭</span> 표준재무제표증명</label>
+        <button type="button" class="hstep qchip" data-help="step.fs" aria-label="표준재무제표증명 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+      </div>
+      <span class="doff">공문서명 · 표준재무제표증명 (개인·법인 메뉴 따로)</span>
+    </div>
+    <span class="dr"><span class="dagency" aria-label="주 발급처 홈택스">홈택스</span></span>
+  </div>
+  <div class="dbody">
+    <p class="ddesc">가게(회사)의 1년 매출·비용·이익을 숫자로 보여주는 재무제표예요.</p>
+    <dl class="dmeta">
+    <div class="drow"><dt>발급처</dt><dd>홈택스·손택스 · 세무서</dd></div>
+    <div class="drow"><dt>수수료</dt><dd><b>온라인 0원</b> · 세무서 0원</dd></div>
+    <div class="drow"><dt>유효기간</dt><dd>제출처 기준</dd></div>
+  </dl>
+    <div class="dperiod"><span class="dp-k">📅 조회기간·선택 팁</span><span class="dp-v">개인·법인 <b>메뉴가 따로 있어요</b> · <b>최근 2~3개 사업연도</b>(2023~2025년 중 신고 완료 연도만 · 2026년분은 종소세·법인세 신고 전이라 안 나와요) · <b>간편장부 개인사업자는 발급 대상이 아니라 부가세 신고 매출 증명서로 대체!</b></span></div>
+    <div class="dbadge ok">✅ 세무사 가능 (국세)</div>
+    <div class="dlinks"><a class="dlink" href="https://www.hometax.go.kr" target="_blank" rel="noopener noreferrer">홈택스<svg class="glyph" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg></a></div>
+    <div class="dhelp">
+      <div class="hchips">
+      <button type="button" class="hchip" data-help="term.simple" aria-label="간편장부 뜻 보기"><span class="hq" aria-hidden="true">?</span> 간편장부</button>
     </div>
     </div>
   </div>
@@ -1888,6 +1901,7 @@ body.sheet-open { overflow: hidden; }
 <footer class="law">
         <p>※ 2027-01-01 기준 참고용이며, 수수료·발급 메뉴·유효기간·기관 기준은 기관 사정에 따라 바뀔 수 있으니 방문·발급 전 각 공식 사이트에서 꼭 확인하세요.</p>
         <p>※ 소상공인 정책자금은 본인 신청 원칙이며, 개인정보가 담긴 신분증·등본·인증서는 절대 제3자(브로커)에게 맡기지 마세요. (제3자·브로커 = 수수료 받고 대신 신청해 주는 업체)</p>
+        <p class="xfoot"><a class="xlink mine-cross-link" href="pickle://mini-app?id=98aba0f7-5612-4bcc-87ae-2665a975c999">내 지원금 진단 →</a><span class="mine-cross-note" hidden>내 지원금 진단은 피클(Pickle) 앱의 ‘내 지원금’ 탭에서 볼 수 있어요.</span></p>
         <p class="mark">※ 본 콘텐츠는 피클(Pickle) 기준으로 작성됐습니다. · 나도 AI 비서 있다</p>
       </footer>
     <footer class="src">
@@ -2045,12 +2059,12 @@ body.sheet-open { overflow: hidden; }
     '포항시': ['남구','북구']
   };
 
-  var INDUSTRY_VALUES = ['', '음식점·카페·치킨배달', '소매·도매', '미용·서비스', '제조·공방', '숙박·여행', '교육·학원', '수리·건설', '기타'];
+  var INDUSTRY_VALUES = ['', '음식점·카페·배달', '소매·도매', '미용·서비스', '제조·공방', '숙박·여행', '교육·학원', '수리·건설', '기타'];
   var TENURE_VALUES = ['', '6개월 미만', '6개월~1년', '1~3년', '3~7년', '7년 이상'];
 
   var EXAMPLE = {
-    sido: '경상남도', sigungu: '창원시', gu: '진해구',
-    industry: '음식점·카페·치킨배달', industryText: '', tenure: '3~7년'
+    sido: '서울특별시', sigungu: '', gu: '마포구',
+    industry: '소매·도매', industryText: '', tenure: '1~3년'
   };
 
   function $(id) { return document.getElementById(id); }
@@ -2135,7 +2149,7 @@ body.sheet-open { overflow: hidden; }
     var sgg = sggListFor(sido);
     setOptions(el.sggList, sgg);
     var isMetro = info ? !!info.metro : false;
-    el.sigungu.placeholder = isMetro ? '비워 두세요' : '예: 창원시';
+    el.sigungu.placeholder = isMetro ? '비워 두세요' : '예: 수원시';
     setOptions(el.guList, guListFor(sido, el.sigungu.value.trim()));
 
     el.sido.classList.toggle('is-empty', !sido);
@@ -2643,7 +2657,7 @@ body.sheet-open { overflow: hidden; }
     bank:   { label: '통장사본·금융거래확인서·부채증명원', onlineFree: false, tax: false, visit: false },
     corp:   { label: '법인등기부등본', onlineFree: false, tax: false, visit: false }
   };
-  var DOC_ORDER = ['biz', 'idcard', 'ntax', 'ltax', 'res', 'vat', 'staff', 'fs', 'fam', 'seal', 'lease', 'lic', 'bank', 'corp'];
+  var DOC_ORDER = ['biz', 'idcard', 'ntax', 'ltax', 'res', 'vat', 'staff', 'fam', 'seal', 'lease', 'lic', 'bank', 'corp', 'fs'];
 
   var PRESETS = {
     hwan: { docs: ['biz', 'idcard', 'ntax', 'ltax', 'res', 'vat', 'staff'], req: 'hwan',
@@ -3148,7 +3162,7 @@ body.sheet-open { overflow: hidden; }
   /* ===================== #34164: 공식 일정 동적 D-day (오늘 날짜 기준 · KST 자정 안전) ===================== */
   var SCHED = [
     { title: '고용보험료 지원', sub: '1인 자영업자 50~80% · 최대 5년 · 소상공인24 신청', open: '2027-01-01', ongoing: true, dateNote: '2027.1.1 접수 시작', icon: 'glyph-shield' },
-    { title: '대리대출', sub: '대환대출 · 일시적경영애로자금 · 재해자금', open: '2027-01-04', dateNote: '1월 4일(월) 오픈' },
+    { title: '대리대출', sub: '대환대출 · 일시적경영애로자금 · 재해자금', open: '2027-01-04', dateNote: '1월 4일(월) 10:00 오픈' },
     { title: '직접대출', sub: '신용취약소상공인자금 · 재도전특별자금 등', open: '2027-01-11', dateNote: '1월 11일(월) 오픈' },
     { title: '성장촉진자금', sub: '직접대출', open: '2027-01-26', dateNote: '1월 26일(화) 오픈' },
     { title: '이차보전', sub: '일정은 별도 안내', approxLabel: '3월 예정', dateNote: '3월 중' }
@@ -3820,6 +3834,14 @@ body.sheet-open { overflow: hidden; }
     else if (mqDark.addListener) mqDark.addListener(syncThemeBtn);
   }
   syncThemeBtn();
+
+  /* ---------- 내 지원금 상호 링크: github.io 웹에서는 안내 문구만 ---------- */
+  (function () {
+    var isWeb = /(^|\.)github\.io$/i.test(location.hostname);
+    if (!isWeb) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.mine-cross-link'), function (a) { a.hidden = true; });
+    Array.prototype.forEach.call(document.querySelectorAll('.mine-cross-note'), function (n) { n.hidden = false; });
+  })();
 
   /* ---------- boot ---------- */
   restore();
