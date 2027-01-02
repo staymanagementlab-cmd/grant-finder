@@ -25,6 +25,7 @@
   --fill: #F2F4F6;
   --line: #F2F4F6;
   --line-strong: #E5E8EB;
+  --div: #E2E6EA;
   --text: #191F28;
   --mid: #4E5968;
   --quiet: #6B7684;
@@ -67,6 +68,7 @@
     --fill: #1B1B1F;
     --line: #242429;
     --line-strong: #242429;
+    --div: #34343C;
     --text: #FFFFFF;
     --mid: #B0B8C1;
     --quiet: #8B95A1;
@@ -109,6 +111,7 @@
   --fill: #1B1B1F;
   --line: #242429;
   --line-strong: #242429;
+  --div: #34343C;
   --text: #FFFFFF;
   --mid: #B0B8C1;
   --quiet: #8B95A1;
@@ -148,7 +151,7 @@ html, body { margin: 0; padding: 0; }
 body {
   background: var(--outside);
   color: var(--text);
-  font-family: Pretendard, -apple-system, BlinkMacSystemFont, system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: Pretendard, 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Noto Sans CJK KR', Roboto, 'Helvetica Neue', Arial, sans-serif;
   font-size: calc(18px * var(--fs, 1));
   line-height: 1.5;
   letter-spacing: -0.02em;
@@ -158,7 +161,8 @@ body {
   -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
 }
-button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
+code, kbd, samp, tt, pre { font-family: inherit; }
 button { cursor: pointer; -webkit-appearance: none; appearance: none; background: none; border: 0; padding: 0; }
 a { color: inherit; }
 h1, h2, h3, h4, p, ol, ul, dl, dd, dt { margin: 0; }
@@ -728,8 +732,8 @@ input.search::-webkit-search-cancel-button { display: none; -webkit-appearance: 
 .sheet-t h3 { font-size: calc(21.5px * var(--fs, 1)); font-weight: 700; color: var(--text); letter-spacing: -0.02em; line-height: 1.3; }
 .sheet-close { flex: none; width: 44px; height: 44px; margin: -8px -12px 0 0; border-radius: 50%; color: var(--quiet); display: inline-grid; place-items: center; font-size: calc(20.5px * var(--fs, 1)); font-weight: 700; line-height: 1; }
 .sheet-sub { margin-top: 2px; font-size: calc(15px * var(--fs, 1)); font-weight: 500; color: var(--quiet); line-height: 1.45; }
-.chk-prog { font-size: calc(15px * var(--fs, 1)); font-weight: 600; color: var(--quiet); line-height: 1.4; margin-top: 2px; }
-.chk-prog b { font-size: calc(19.5px * var(--fs, 1)); font-weight: 700; color: var(--accent); }
+.chk-progtxt { font-size: calc(15px * var(--fs, 1)); font-weight: 600; color: var(--quiet); line-height: 1.4; margin-top: 2px; }
+.chk-progtxt b { font-size: calc(19.5px * var(--fs, 1)); font-weight: 700; color: var(--accent); }
 .chkbar { height: 4px; border-radius: 99px; background: var(--fill); overflow: hidden; margin: 12px 24px 8px; flex: none; }
 .chkbar i { display: block; height: 100%; width: 0%; border-radius: 99px; background: var(--accent); transition: width 200ms ease-out; }
 .chklist { display: flex; flex-direction: column; overflow-y: auto; min-height: 0; padding: 0 24px 4px; }
@@ -1551,6 +1555,44 @@ span.cmp-way { padding: 6px 10px; }
   .cmp-chip:hover { background: var(--accent-soft); color: var(--accent); }
   .cmp-chip[aria-pressed="true"]:hover { background: var(--accent); color: var(--on-accent); }
 }
+/* ============================================================
+   2027-01-03 긴급 교정: 스크롤 본문 ↔ 하단 고정(경고·버튼·바) 겹침 0
+   규격 — 스크롤 본문: 바닥 여백 20px + 더 내려볼 내용이 있을 때만 자연 페이드(.is-more)
+          고정 푸터: 불투명 1px 구분선(var(--div)) + 12px 상단 여백 → 본문이 절대 안 붙음
+   ============================================================ */
+.hbody, .pre-body, .cmp-body, .dcs-body, .chklist, .toclist, .termbody {
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+}
+.hbody.is-more, .pre-body.is-more, .cmp-body.is-more, .dcs-body.is-more, .chklist.is-more, .toclist.is-more, .termbody.is-more {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 24px), rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 24px), rgba(0, 0, 0, 0) 100%);
+}
+.sheet--help .hbody { flex: 1 1 auto; min-height: 0; padding-bottom: 20px; }
+.sheet--help .help-foot { flex: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--div); background: var(--sheet-bg); }
+.sheet--help .help-foot > .pop-warn { margin-top: 0; }
+.pre-body { padding-bottom: 20px; }
+.pre-nav { margin-top: 12px; border-top: 1px solid var(--div); padding-top: 12px; }
+.pre-foot { border-top: 1px solid var(--div); padding-top: 12px; }
+.pre-nav[hidden] + .pre-foot { margin-top: 12px; }
+.cmp-nav { margin-top: 12px; border-top: 1px solid var(--div); padding-top: 12px; }
+.cmp-nav[hidden] + .cmp-law { margin-top: 12px; }
+.cmp-law { border-top-color: var(--div); padding-top: 10px; }
+.dcs-body { padding-bottom: 20px; }
+.dcs-law { margin-top: 12px; border-top-color: var(--div); padding-top: 12px; }
+.chklist { padding-bottom: 20px; }
+.chk-foot { margin-top: 12px; border-top: 1px solid var(--div); padding-top: 12px; }
+.toclist { padding-bottom: 20px; }
+.termbody { padding-bottom: 20px; }
+/* 가+ 더 크게(xl): [보기] 팝업 고정 푸터가 시트 밖으로 밀리지 않게 시트를 화면에 더 붙이고 여백을 살짝 줄임 */
+html[data-fs="xl"] .sheet--help { max-height: 96vh; max-height: 96dvh; }
+html[data-fs="xl"] .sheet--help .sheet-head { padding-top: 4px; }
+html[data-fs="xl"] .sheet--help .pop-lead { margin-top: 4px; padding-bottom: 8px; }
+html[data-fs="xl"] .sheet--help .hbody { padding-top: 10px; padding-bottom: 18px; }
+html[data-fs="xl"] .sheet--help .help-foot { padding-top: 10px; }
+html[data-fs="xl"] .sheet--help .pop-vwrap { padding-top: 6px; }
+html[data-fs="xl"] .sheet--help .hv-tools { padding-top: 8px; }
+html[data-fs="xl"] .sheet--help .hv-nav { padding-top: 8px; }
+html[data-fs="xl"] .sheet--help .hfoot { padding-top: 8px; }
 </style>
 </head>
 <body>
@@ -2946,7 +2988,7 @@ span.cmp-way { padding: 6px 10px; }
     <header class="sheet-head">
       <div class="sheet-t">
         <h3 id="chkTitle">체크리스트</h3>
-        <p class="chk-prog" aria-live="polite"><b id="chkDone">0</b> / <span id="chkTotal">0</span> 완료 · <span id="chkPct">0%</span></p>
+        <p class="chk-progtxt" aria-live="polite"><b id="chkDone">0</b> / <span id="chkTotal">0</span> 완료 · <span id="chkPct">0%</span></p>
       </div>
       <button type="button" class="sheet-close" id="chkClose" aria-label="체크리스트 닫기">✕</button>
     </header>
@@ -3182,23 +3224,25 @@ span.cmp-way { padding: 6px 10px; }
     </header>
     <p class="pop-lead" id="helpLead" hidden></p>
     <div class="hbody" id="helpBody" tabindex="0"></div>
-    <div class="pop-warn" id="helpWarn" hidden><span class="pw-ic" aria-hidden="true">⚠️</span><span class="pw-tx" id="helpWarnTx"></span></div>
-    <div class="pop-vwrap" id="helpVideoWrap">
-      <a class="pop-vbtn" id="helpVideo" href="https://www.youtube.com/@4050AI비서입문" target="_blank" rel="noopener noreferrer">
-        <span class="pv-play" aria-hidden="true">▶</span><span class="pv-tx" id="helpVideoTx">유튜브 채널에서 영상 보기</span><span class="pv-go" aria-hidden="true">↗</span>
-      </a>
-    </div>
-    <div class="hv-tools" id="helpTools" hidden>
-      <button type="button" class="tts-btn hv-tts" data-tts="help" aria-label="이 설명 읽어주기" aria-pressed="false"><span class="tts-ic" aria-hidden="true">🔊</span><span class="tts-id">읽어주기</span><span class="tts-tx">⏸ 멈춤</span></button>
-      <a class="hv-link" id="helpLink" href="#" target="_blank" rel="noopener noreferrer" hidden>공식 사이트 열기 ↗</a>
-    </div>
-    <div class="hv-nav" id="helpNav" hidden>
-      <button type="button" class="hv-navb" id="helpPrev">← 이전</button>
-      <span class="hv-pos" id="helpPos">1 / 1</span>
-      <button type="button" class="hv-navb" id="helpNext">다음 →</button>
-    </div>
-    <div class="hfoot">
-      <button type="button" class="btn-soft" id="helpOk">확인했어요</button>
+    <div class="help-foot" id="helpFoot">
+      <div class="pop-warn" id="helpWarn" hidden><span class="pw-ic" aria-hidden="true">⚠️</span><span class="pw-tx" id="helpWarnTx"></span></div>
+      <div class="pop-vwrap" id="helpVideoWrap">
+        <a class="pop-vbtn" id="helpVideo" href="https://www.youtube.com/@4050AI비서입문" target="_blank" rel="noopener noreferrer">
+          <span class="pv-play" aria-hidden="true">▶</span><span class="pv-tx" id="helpVideoTx">유튜브 채널에서 영상 보기</span><span class="pv-go" aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="hv-tools" id="helpTools" hidden>
+        <button type="button" class="tts-btn hv-tts" data-tts="help" aria-label="이 설명 읽어주기" aria-pressed="false"><span class="tts-ic" aria-hidden="true">🔊</span><span class="tts-id">읽어주기</span><span class="tts-tx">⏸ 멈춤</span></button>
+        <a class="hv-link" id="helpLink" href="#" target="_blank" rel="noopener noreferrer" hidden>공식 사이트 열기 ↗</a>
+      </div>
+      <div class="hv-nav" id="helpNav" hidden>
+        <button type="button" class="hv-navb" id="helpPrev">← 이전</button>
+        <span class="hv-pos" id="helpPos">1 / 1</span>
+        <button type="button" class="hv-navb" id="helpNext">다음 →</button>
+      </div>
+      <div class="hfoot">
+        <button type="button" class="btn-soft" id="helpOk">확인했어요</button>
+      </div>
     </div>
   </section>
 </div>
@@ -4952,6 +4996,7 @@ span.cmp-way { padding: 6px 10px; }
     renderChecklist();
     w.hidden = false;
     syncBodyLock();
+    fadeSync($('chkList'));
     var c = $('chkClose');
     if (c) { try { c.focus(); } catch (err) {} }
   }
@@ -5205,6 +5250,26 @@ span.cmp-way { padding: 6px 10px; }
     document.body.classList.toggle('sheet-open', !!(sheetOpen || tocOpen || helpOpen || termOpen || preOpenState));
   }
 
+  /* ===================== 2027-01-03: 스크롤 본문 바닥 페이드(.is-more) ===================== */
+  function fadeSync(el) {
+    if (!el) return;
+    var more = (el.scrollHeight - el.scrollTop - el.clientHeight) > 6;
+    el.classList.toggle('is-more', more);
+  }
+  function fadeSetup(ids) {
+    for (var i = 0; i < ids.length; i++) {
+      var el = $(ids[i]); if (!el || el.__fadeBound) continue; el.__fadeBound = true;
+      el.addEventListener('scroll', function () { fadeSync(this); }, { passive: true });
+      el.addEventListener('toggle', function (e) { fadeSync(e.currentTarget); }, true);
+    }
+  }
+  function fadeAll() {
+    var ids = ['helpBody', 'chkList', 'preBody', 'cmpBody', 'docShortcutBody', 'tocList', 'termBody'];
+    for (var i = 0; i < ids.length; i++) fadeSync($(ids[i]));
+  }
+  fadeSetup(['helpBody', 'chkList', 'preBody', 'cmpBody', 'docShortcutBody', 'tocList', 'termBody']);
+  window.addEventListener('resize', fadeAll);
+
   function openTocSheet() {
     if (!tocWrapEl || tocOpen) return;
     if (preOpenState) closePreSheet(false);
@@ -5216,6 +5281,7 @@ span.cmp-way { padding: 6px 10px; }
     syncTocUI();
     tocWrapEl.hidden = false;
     syncBodyLock();
+    fadeSync($('tocList'));
     if (tocBtnEl) tocBtnEl.setAttribute('aria-expanded', 'true');
     if (tocCloseEl) { try { tocCloseEl.focus(); } catch (e) {} }
   }
@@ -5244,6 +5310,7 @@ span.cmp-way { padding: 6px 10px; }
     helpOpen = true;
     helpWrapEl.hidden = false;
     syncBodyLock();
+    fadeSync(helpBodyEl);
     if (helpCloseEl) { try { helpCloseEl.focus(); } catch (e) {} }
   }
   function closeHelpSheet(refocus) {
@@ -5652,6 +5719,7 @@ span.cmp-way { padding: 6px 10px; }
     if (q) termBodyEl.innerHTML = gResultsHTML(q, true, 30).html;
     else termBodyEl.innerHTML = gCatBarHTML(termCat) + gSheetListHTML(termCat);
     termBodyEl.scrollTop = 0;
+    fadeSync(termBodyEl);
   }
   function openTermSheet(q) {
     if (!termWrapEl) return;
@@ -5667,6 +5735,7 @@ span.cmp-way { padding: 6px 10px; }
     renderTermSheet();
     termWrapEl.hidden = false;
     syncBodyLock();
+    fadeSync(termBodyEl);
     if (termSearchEl) { try { termSearchEl.focus({ preventScroll: true }); } catch (e) {} }
   }
   function closeTermSheet(refocus) {
@@ -6208,6 +6277,7 @@ span.cmp-way { padding: 6px 10px; }
         cur.classList.add(preDir < 0 ? 'hy-anim-l' : 'hy-anim-r');
       }
     }
+    if (body) fadeSync(body);
   }
 
   function preGo(i, dir) {
@@ -6702,7 +6772,7 @@ span.cmp-way { padding: 6px 10px; }
   function cmpFade() {
     var b = $('cmpBody'); if (!b) return;
     var more = (b.scrollHeight - b.scrollTop - b.clientHeight) > 6;
-    b.classList.toggle('is-more', more && cmpView === 'step');
+    b.classList.toggle('is-more', more);
   }
   function cmpWayHTML(it, tag) {
     if (!it || !it.way) return '';
@@ -7306,6 +7376,7 @@ span.cmp-way { padding: 6px 10px; }
     hyRenderShortcut();
     dcsWrapEl.hidden = false;
     syncBodyLock();
+    fadeSync($('docShortcutBody'));
     if (dcsCloseEl) { try { dcsCloseEl.focus({ preventScroll: true }); } catch (e) {} }
   }
   function closeDocShortcut(refocus) {
@@ -7603,6 +7674,7 @@ span.cmp-way { padding: 6px 10px; }
     helpOpen = true;
     helpWrapEl.hidden = false;
     syncBodyLock();
+    fadeSync(helpBodyEl);
     if (helpCloseEl) { try { helpCloseEl.focus({ preventScroll: true }); } catch (e) {} }
   };
   var _closeHelpBase = closeHelpSheet;
