@@ -1025,7 +1025,7 @@ body.sheet-open { overflow: hidden; }
 /* 내부 원터치 연결 (Q&A · 서류 카드 · 자가진단 결과 · 되돌아가기) */
 .qlinks { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 4px 0 0; }
 .ql { min-height: 40px; padding: 0 2px; background: transparent; color: var(--accent); font-size: calc(14px * var(--fs, 1)); font-weight: 800; display: inline-flex; align-items: center; white-space: nowrap; }
-.dlinks2 { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; }
+.dlinks2 { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; padding: 0 24px 0 62px; }
 .chk-jumps { margin-top: 10px; display: grid; gap: 2px; }
 .jumpback { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom)); z-index: 60; min-height: 44px; padding: 0 16px; border-radius: 99px; background: var(--toast-bg, #191F28); color: var(--toast-fg, #fff); font-size: calc(15px * var(--fs, 1)); font-weight: 800; white-space: nowrap; box-shadow: 0 8px 24px rgba(0, 0, 0, .22); }
 .jump-hi { animation: jumpHi 1.7s ease-out; border-radius: 14px; }
@@ -1181,6 +1181,303 @@ html[data-fs="xl"] .pre-foot-warn { font-size: 16px; }
 html[data-fs="xl"] .pre-foot-law { font-size: 14.5px; }
 html[data-fs="xl"] .pre-priv { font-size: 15.5px; }
 html[data-fs="xl"] .pre-foot { padding-top: 6px; }
+
+/* ============================================================
+   2027-01-03: 좌우(단계 넘김) + 위아래(전체 보기) 하이브리드 UX
+   ============================================================ */
+.hy-pill {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  min-height: 40px; padding: 0 12px; border-radius: 99px;
+  background: var(--fill); color: var(--mid);
+  font-size: calc(14.5px * var(--fs, 1)); font-weight: 800; line-height: 1.2; white-space: nowrap;
+  transition: background-color 140ms ease-out, transform 120ms ease-out;
+}
+.hy-pill:active { transform: scale(.96); }
+.hy-pill[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.hy-pill:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+@media (hover: hover) {
+  .hy-pill:hover { background: var(--accent-soft); color: var(--accent); }
+  .hy-pill[aria-pressed="true"]:hover { background: var(--accent); color: var(--on-accent); }
+}
+@keyframes hyZoom { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
+.hy-zoom { animation: hyZoom 200ms ease-out both; }
+@keyframes hyInR { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+@keyframes hyInL { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+.hy-anim-r { animation: hyInR 220ms cubic-bezier(.2, .7, .3, 1) both; }
+.hy-anim-l { animation: hyInL 220ms cubic-bezier(.2, .7, .3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .hy-anim-r, .hy-anim-l { animation: none !important; } }
+
+/* ---------- 1) 공고 찾기 — 단계별 ↔ 전체 보기 ---------- */
+.wz-tools { display: flex; align-items: center; gap: 6px; flex: none; }
+.wz-top { flex-wrap: wrap; row-gap: 2px; }
+.st-all { display: none; }
+#panelFind.find-all .st-step { display: none; }
+#panelFind.find-all .st-all { display: inline; }
+#panelFind.find-all .progwrap { display: none; }
+.wz-track.is-all { display: block; overflow: visible; height: auto !important; scroll-snap-type: none; transition: none; }
+.wz-track.is-all .wz-slide { display: block; width: 100%; scroll-snap-align: none; }
+.wz-track.is-all .wz-slide + .wz-slide { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 2px; }
+.wz-track.is-all .wz-slide::before {
+  content: attr(data-alllabel); display: block; padding: 14px 24px 0;
+  font-size: calc(14.5px * var(--fs, 1)); font-weight: 800; color: var(--accent); letter-spacing: -0.01em;
+}
+.wz-track.is-all .wz-slide .q-title { padding-top: 4px; }
+
+/* ---------- 2) 나도 될까? — 단계별 자가진단 ---------- */
+.ck-top {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 12px 24px 2px; scroll-margin-top: calc(var(--topnav-h, 100px) + 8px);
+}
+.ck-topl { flex: 1 1 auto; min-width: 0; display: grid; gap: 6px; }
+.chk-count { font-size: calc(15.5px * var(--fs, 1)); font-weight: 700; color: var(--accent); line-height: 1.3; letter-spacing: -0.01em; }
+.chk-count b { font-size: calc(19px * var(--fs, 1)); font-weight: 800; }
+.chk-prog { height: 5px; border-radius: 99px; background: var(--fill); overflow: hidden; }
+.chk-prog i { display: block; height: 100%; width: 0%; border-radius: 99px; background: var(--accent); transition: width 220ms ease-out; }
+.chk-stage { min-width: 0; }
+.chk-grp--one { padding: 12px 24px 0; }
+.chk-q--one { padding: 6px 24px 6px; }
+.chk-q--one .chk-qt { font-size: calc(22px * var(--fs, 1)); font-weight: 800; line-height: 1.38; letter-spacing: -0.02em; }
+.chk-q--one .chk-qs { margin-top: 6px; font-size: calc(15.5px * var(--fs, 1)); line-height: 1.5; }
+.chk-q--one .chk-btns { margin-top: 18px; gap: 10px; }
+.chk-q--one .chk-btn { min-height: 62px; padding: 6px 4px; border-radius: 16px; font-size: calc(19px * var(--fs, 1)); font-weight: 800; }
+.chk-qt .tts-btn { flex: none; align-self: flex-start; }
+.chk-q--one .chk-qt .hqbtn { margin-right: 0; }
+.chk-q--one .chk-qt .tts-btn { margin-left: 4px; }
+#panelFind, #panelCheck { overflow-x: clip; }
+.chk-allhead { padding: 12px 24px 0; font-size: calc(14.5px * var(--fs, 1)); font-weight: 700; color: var(--quiet); line-height: 1.45; }
+.chk-reslabel { padding: 8px 24px 0; font-size: calc(14.5px * var(--fs, 1)); font-weight: 700; color: var(--quiet); }
+.chk-reslabel b { color: var(--accent); font-weight: 800; }
+.cr-fix {
+  display: inline-flex; align-items: center; min-height: 40px; margin-left: 4px; padding: 0 4px;
+  background: transparent; color: var(--accent); font-size: calc(14.5px * var(--fs, 1)); font-weight: 800; white-space: nowrap;
+}
+#ckCta {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 40; width: 100%; max-width: 1000px;
+  padding: 16px 20px calc(18px + env(safe-area-inset-bottom)); background: var(--fade); pointer-events: none;
+}
+#ckCta[hidden] { display: none !important; }
+#checkSec.has-chkbar { padding-bottom: 92px; }
+
+/* ---------- 3) 사전 점검 — 4단계 스텝 ---------- */
+.pre-privrow { flex: none; display: flex; align-items: center; gap: 8px; margin: 10px 24px 0; }
+.pre-privrow .pre-priv { flex: 1 1 auto; min-width: 0; margin: 0; }
+.pre-privrow .hy-pill { flex: none; }
+.pre-top { flex: none; padding: 10px 24px 0; }
+.pre-top[hidden] { display: none !important; }
+.pre-stepbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.pre-steps { display: grid; gap: 0; }
+.pre-stepbtn {
+  min-width: 0; min-height: 46px; padding: 4px 2px; border-radius: 12px; background: var(--fill); color: var(--quiet);
+  font-size: calc(14.5px * var(--fs, 1)); font-weight: 700; line-height: 1.2;
+  display: inline-flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+.pre-stepbtn .psn { font-weight: 800; }
+.pre-stepbtn.is-on { background: var(--accent); color: var(--on-accent); }
+.pre-stepbtn.is-past { background: var(--accent-soft); color: var(--accent); }
+.pre-stepbtn:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.pre-nav { flex: none; padding: 10px 24px 4px; background: var(--sheet-bg); }
+.pre-nav[hidden] { display: none !important; }
+.pre-body.is-step { overflow-x: hidden; }
+.pre-body.is-step .pre-sec > summary { pointer-events: none; }
+.pre-body.is-step .pre-sec > summary .pre-sec-chev { display: none; }
+.pre-sec.hy-anim-r { animation: hyInR 220ms cubic-bezier(.2, .7, .3, 1) both; }
+.pre-sec.hy-anim-l { animation: hyInL 220ms cubic-bezier(.2, .7, .3, 1) both; }
+
+/* ---------- 4) 서류 도감 — 한 장씩 좌우로 넘기기 ---------- */
+.docfocus-bar { display: none; }
+#panelDocs.is-docfocus .docfocus-bar {
+  display: flex; position: sticky; top: var(--topnav-h, 100px); z-index: 29; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 6px 16px 6px 6px; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.dfb-back {
+  min-height: 44px; padding: 0 10px; color: var(--accent); font-size: calc(15.5px * var(--fs, 1)); font-weight: 800;
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+}
+.dfb-pos {
+  flex: none; padding: 3px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent);
+  font-size: calc(14.5px * var(--fs, 1)); font-weight: 800; white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+body.docs-focus .tocbar { display: none !important; }
+body.docs-focus .tocside { display: none !important; }
+#panelDocs.is-docfocus { overflow-x: clip; }
+#panelDocs.is-docfocus .docslay { display: block; }
+#panelDocs.is-docfocus .docs-main { max-width: 680px; padding-bottom: 116px; }
+#panelDocs.is-docfocus .docs-main > :not(#docFocusBar):not(#sec1) { display: none !important; }
+#panelDocs.is-docfocus #sec1 > :not(.dlist) { display: none !important; }
+#panelDocs.is-docfocus .dlist { display: block !important; }
+#panelDocs.is-docfocus .dcard { display: none !important; }
+#panelDocs.is-docfocus .dcard.is-focus { display: block !important; }
+#panelDocs.is-docfocus .dcard.is-focus::before { display: none !important; }
+#panelDocs.is-docfocus .dbody { padding-bottom: 4px; }
+.docfocus-entry { display: flex; width: calc(100% - 48px); margin: -4px 24px 10px; justify-content: center; }
+.docnav {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 40; width: 100%; max-width: 1000px;
+  padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); background: var(--fade);
+}
+.docnav[hidden] { display: none !important; }
+.docnav-row { display: flex; gap: 8px; max-width: 680px; margin: 0 auto; }
+.docnav-btn {
+  flex: 1 1 0; min-width: 0; min-height: 58px; padding: 6px 6px; border-radius: 16px; background: var(--btn-weak-bg); color: var(--btn-weak-fg);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.2;
+  transition: transform 120ms ease-out, opacity 140ms ease-out;
+}
+.docnav-btn .dnb-a { font-size: calc(16.5px * var(--fs, 1)); font-weight: 800; white-space: nowrap; }
+.docnav-btn .dnb-b { font-size: calc(13.5px * var(--fs, 1)); font-weight: 700; opacity: .85; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.docnav-btn.docnav-next { background: var(--btn-solid); color: var(--btn-solid-fg); }
+.docnav-btn:disabled { opacity: .42; }
+.docnav-btn:active { transform: scale(.98); }
+.docnav-tip { max-width: 680px; margin: 6px auto 0; text-align: center; font-size: calc(13.5px * var(--fs, 1)); font-weight: 600; color: var(--quiet); line-height: 1.3; }
+
+/* ---------- 6) 다시 열면 이어하기 배너 + 자동 넘김 보조 ---------- */
+.resume-bar {
+  display: flex; align-items: center; gap: 6px; padding: 4px 10px 4px 24px;
+  background: var(--accent-soft); border-bottom: 1px solid var(--line);
+}
+.resume-bar[hidden] { display: none !important; }
+.rb-tx { flex: 1 1 auto; min-width: 0; font-size: calc(13.5px * var(--fs, 1)); font-weight: 700; color: var(--accent); line-height: 1.35; overflow-wrap: anywhere; }
+.rb-reset {
+  flex: none; min-height: 36px; padding: 0 12px; border-radius: 99px; background: var(--bg); color: var(--accent);
+  font-size: calc(13.5px * var(--fs, 1)); font-weight: 800; white-space: nowrap; line-height: 1.2;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.rb-reset.is-arm { background: var(--danger-soft); color: var(--danger); box-shadow: inset 0 0 0 1.5px var(--danger); }
+.rb-close { flex: none; width: 40px; height: 40px; border-radius: 50%; color: var(--accent); display: inline-grid; place-items: center; font-size: 15px; font-weight: 700; }
+
+/* ---------- 7) 서류 도감: 발급 사이트별 숏컷 동선 ---------- */
+.docshortcut-btn {
+  width: 100%; min-height: 52px; padding: 8px 12px; border-radius: 14px; background: var(--accent); color: var(--on-accent);
+  font-size: calc(16px * var(--fs, 1)); font-weight: 800; line-height: 1.3;
+  display: flex; align-items: center; justify-content: center; gap: 4px; text-align: center;
+}
+.docshortcut-btn:active { transform: scale(.985); }
+.docshortcut-btn b { font-weight: 800; }
+.sheet--dcs { padding-bottom: 0; }
+.dcs-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 12px 24px 8px; display: grid; gap: 10px; align-content: start; }
+.dcs-head { font-size: calc(15px * var(--fs, 1)); font-weight: 700; color: var(--mid); line-height: 1.5; }
+.sheet--dcs .sheet-sub b, .dcs-body .dcs-head b { color: var(--accent); font-weight: 800; }
+.dcs-head b { color: var(--accent); font-weight: 800; }
+.dcs-auto { background: var(--accent-soft); border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; }
+.dcs-auto-h { display: flex; align-items: center; gap: 6px; font-size: calc(16.5px * var(--fs, 1)); font-weight: 800; color: var(--text); line-height: 1.4; }
+.dcs-auto-h .dcs-cnt { background: var(--accent); color: var(--on-accent); }
+.dcs-auto-t { font-size: calc(15.5px * var(--fs, 1)); font-weight: 800; color: var(--accent); line-height: 1.5; }
+.dcs-auto-s { font-size: calc(14px * var(--fs, 1)); font-weight: 500; color: var(--mid); line-height: 1.5; }
+.dcs-grp { background: var(--fill); border-radius: 14px; padding: 12px 14px; display: grid; gap: 6px; }
+.dcs-grp-h { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.dcs-grp-t { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: calc(17px * var(--fs, 1)); font-weight: 800; color: var(--text); line-height: 1.35; }
+.dcs-cnt { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: calc(13.5px * var(--fs, 1)); font-weight: 800; line-height: 1; flex: none; }
+.dcs-link { flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; border-radius: 12px; background: var(--accent); color: var(--on-accent); font-size: calc(14.5px * var(--fs, 1)); font-weight: 800; text-decoration: none; white-space: nowrap; }
+.dcs-link:active { transform: scale(.97); }
+.dcs-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.dcs-list li { font-size: calc(15.5px * var(--fs, 1)); font-weight: 600; color: var(--text); line-height: 1.45; overflow-wrap: anywhere; }
+.dcs-tag { display: inline-flex; align-items: center; padding: 1px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-size: calc(13px * var(--fs, 1)); font-weight: 800; vertical-align: 1px; white-space: nowrap; }
+.dcs-tip { font-size: calc(14px * var(--fs, 1)); font-weight: 500; color: var(--mid); line-height: 1.5; }
+.dcs-sub { font-size: calc(13.5px * var(--fs, 1)); font-weight: 500; color: var(--quiet); line-height: 1.45; }
+.dcs-empty { font-size: calc(15.5px * var(--fs, 1)); font-weight: 600; color: var(--quiet); line-height: 1.55; padding: 16px 0; }
+.dcs-law { flex: none; padding: 8px 24px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--sheet-bg); font-size: calc(13.5px * var(--fs, 1)); font-weight: 600; color: var(--quiet); line-height: 1.45; }
+@media (hover: hover) { .dcs-link:hover { opacity: .9; } .docshortcut-btn:hover { opacity: .92; } }
+.cmp-body:focus { outline: none; }
+
+/* ---------- 10) '보기' 알약 · 큰 글씨 팝업 · 겉은 요약/치명 경고 강조 ---------- */
+.hy-view {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 13px;
+  border-radius: 99px; background: var(--accent-soft); color: var(--accent);
+  font-size: calc(14px * var(--fs, 1)); font-weight: 800; white-space: nowrap; line-height: 1.2;
+}
+.hy-view:active { transform: scale(.96); }
+.dtitleline .hy-view { margin-left: 2px; }
+.dtitleline .dtts { display: none; }   /* 제목줄 🔊 중복 제거 → 설명·읽어주기는 [보기] 팝업 하나로 */
+.dcard[data-doc] .dhead { align-items: flex-start; }
+.doriginal-hide { display: none !important; }
+.sheet--help .hbody { font-size: calc(18px * var(--fs, 1)); line-height: 1.8; padding: 16px 24px 18px; }
+.sheet--help .hbody p { margin: 0 0 14px; }
+.sheet--help .hbody p:last-child { margin-bottom: 0; }
+.sheet--help .hbody ul, .sheet--help .hbody ol { margin: 0 0 14px; padding-left: 22px; display: grid; gap: 8px; }
+.sheet--help .hbody li { line-height: 1.7; }
+.hv-extra { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
+.hv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 24px 10px; }
+.hv-tools[hidden] { display: none !important; }
+.hv-tools .tts-btn { min-height: 44px; padding: 0 12px; background: var(--fill); }
+.hv-link {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 99px;
+  background: var(--accent); color: var(--on-accent); font-size: calc(14.5px * var(--fs, 1)); font-weight: 800;
+  text-decoration: none; white-space: nowrap;
+}
+.hv-link[hidden] { display: none !important; }
+.hv-nav { display: flex; align-items: center; gap: 8px; padding: 10px 24px 0; }
+.hv-nav[hidden] { display: none !important; }
+.hv-navb { flex: 1 1 0; min-height: 48px; border-radius: 14px; background: var(--fill); color: var(--text); font-size: calc(16px * var(--fs, 1)); font-weight: 800; }
+.hv-navb:disabled { opacity: .32; }
+.hv-pos { flex: none; min-width: 58px; text-align: center; font-size: calc(14px * var(--fs, 1)); font-weight: 800; color: var(--quiet); }
+@media (hover: hover) { .hv-navb:hover:not(:disabled), .hv-view:hover { filter: brightness(.97); } }
+
+/* 서류 도감 카드 — 겉은 1줄 요약 + 치명 경고만 (상세는 [보기] 팝업으로) */
+#panelDocs .dcard[data-doc] .dmeta,
+#panelDocs .dcard[data-doc] .dbadge { display: none; }
+#panelDocs .dcard[data-doc] .dkind { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+#panelDocs .dcard[data-doc] .ddesc { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+#panelDocs .dcard[data-doc] .dbody { gap: 7px; padding-top: 2px; padding-bottom: 10px; }
+.dcrit {
+  display: flex; align-items: flex-start; gap: 5px; padding: 7px 10px; border-radius: 10px;
+  background: var(--danger-soft); color: var(--danger);
+  font-size: calc(14.5px * var(--fs, 1)); font-weight: 800; line-height: 1.42;
+}
+.dcrit span:last-child { min-width: 0; overflow-wrap: anywhere; }
+/* 결격사유: 긴 부가 설명(pre-info)은 [보기] 팝업으로, 겉엔 제목·진행·치명 경고만 */
+#preCauses .pre-cause-b > .pre-info { display: none; }
+.pre-cause summary .hy-view { min-height: 36px; padding: 0 11px; font-size: calc(13.5px * var(--fs, 1)); }
+.pre-k .hy-view { margin-left: 6px; vertical-align: middle; }
+.chk-q--one .chk-qt .hy-view { align-self: flex-start; margin-top: 2px; }
+.chk-qt .hy-view { margin-left: 2px; }
+.cmp-body:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); border-radius: 12px; }
+
+/* ---------- 5) 상품 비교표: 2027 소진공 정책자금 5종 ---------- */
+.chk-termrow { flex-wrap: wrap; gap: 8px; }
+.cmp-entry-wrap { padding: 2px 24px 4px; display: flex; }
+.cmp-entry { width: 100%; }
+.sheet--cmp { padding-bottom: 0; }
+.cmp-top { flex: none; padding: 8px 24px 0; display: grid; gap: 8px; }
+.cmp-headrow { display: flex; align-items: center; gap: 10px; }
+.cmp-headrow .ck-topl { flex: 1 1 auto; }
+.cmp-fnote { color: var(--accent); font-weight: 800; }
+.cmp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cmp-chip { min-height: 40px; padding: 0 12px; border-radius: 99px; background: var(--fill); color: var(--mid); font-size: calc(14px * var(--fs, 1)); font-weight: 700; white-space: nowrap; line-height: 1.2; }
+.cmp-chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 800; }
+.cmp-chip:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+.cmp-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 12px 24px 8px; display: grid; gap: 8px; align-content: start; }
+.cmp-body.is-step { overflow-x: hidden; }
+.cmp-card { background: var(--fill); border-radius: 18px; padding: 14px 14px 12px; display: grid; gap: 6px; min-width: 0; }
+.cmp-cardtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cmp-cat { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 99px; background: var(--accent); color: var(--on-accent); font-size: calc(13.5px * var(--fs, 1)); font-weight: 800; line-height: 1.3; white-space: nowrap; }
+.cmp-name { font-size: calc(24px * var(--fs, 1)); font-weight: 800; color: var(--text); line-height: 1.3; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.cmp-when { margin-top: -4px; }
+.cmp-badge { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 99px; background: var(--bg); color: var(--accent); font-size: calc(14.5px * var(--fs, 1)); font-weight: 800; line-height: 1.35; white-space: nowrap; }
+.cmp-facts { display: grid; gap: 0; margin-top: 2px; }
+.cmp-row { display: grid; grid-template-columns: minmax(64px, 30%) minmax(0, 1fr); gap: 8px; padding: 8px 0; border-top: 1px solid var(--line-strong); align-items: start; }
+.cmp-row dt { font-size: calc(14px * var(--fs, 1)); font-weight: 800; color: var(--quiet); line-height: 1.55; word-break: keep-all; }
+.cmp-row dd { font-size: calc(16px * var(--fs, 1)); font-weight: 500; color: var(--mid); line-height: 1.55; overflow-wrap: anywhere; }
+.cmp-row dd b { color: var(--text); font-weight: 800; }
+.cmp-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.cmp-acts .gj { text-decoration: none; }
+.cmp-nav { flex: none; padding: 8px 24px 2px; background: var(--sheet-bg); }
+.cmp-nav[hidden] { display: none !important; }
+.cmp-law { flex: none; padding: 6px 24px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--sheet-bg); font-size: calc(13.5px * var(--fs, 1)); font-weight: 600; color: var(--quiet); line-height: 1.45; }
+.cmp-allhead { padding: 2px 2px 0; font-size: calc(14.5px * var(--fs, 1)); font-weight: 700; color: var(--quiet); line-height: 1.45; }
+.cmp-mini { width: 100%; text-align: left; background: var(--fill); border-radius: 16px; padding: 12px 14px; display: grid; gap: 4px; min-width: 0; transition: opacity 140ms ease-out, box-shadow 140ms ease-out; }
+.cmp-mini.is-hit { box-shadow: inset 0 0 0 2px var(--accent); background: var(--accent-soft); }
+.cmp-mini.is-off { opacity: .5; }
+.cmp-mini-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.cmp-mini-head .cmp-badge { background: var(--bg); }
+.cmp-mini-name { font-size: calc(19px * var(--fs, 1)); font-weight: 800; color: var(--text); line-height: 1.35; }
+.cmp-mini-rows { display: grid; gap: 2px; }
+.cmp-mini-row { font-size: calc(15px * var(--fs, 1)); font-weight: 600; color: var(--mid); line-height: 1.45; overflow-wrap: anywhere; }
+.cmp-mini-row em { font-style: normal; font-weight: 800; color: var(--quiet); margin-right: 4px; }
+.cmp-mini-go { justify-self: start; font-size: calc(14.5px * var(--fs, 1)); font-weight: 800; color: var(--accent); margin-top: 2px; }
+@media (hover: hover) {
+  .cmp-mini:hover { filter: brightness(.98); }
+  .cmp-chip:hover { background: var(--accent-soft); color: var(--accent); }
+  .cmp-chip[aria-pressed="true"]:hover { background: var(--accent); color: var(--on-accent); }
+}
 </style>
 </head>
 <body>
@@ -1218,6 +1515,11 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <button type="button" class="tab" id="tabDocs" role="tab" aria-selected="false" aria-controls="panelDocs" tabindex="-1">서류 도감</button>
     <button type="button" class="tab" id="tabCheck" role="tab" aria-selected="false" aria-controls="panelCheck" tabindex="-1">나도 될까?</button>
   </div>
+  <div class="resume-bar" id="resumeBar" hidden role="status">
+    <span class="rb-tx">지난번에 보던 곳부터 이어서 열었어요</span>
+    <button type="button" class="rb-reset" id="resumeReset">처음부터</button>
+    <button type="button" class="rb-close" id="resumeClose" aria-label="이어하기 안내 닫기">✕</button>
+  </div>
   <div class="tocbar" id="tocBar" hidden>
     <button type="button" class="tocbar-l" id="tocBtn" aria-haspopup="dialog" aria-controls="tocWrap" aria-expanded="false">
       <span class="tocbar-t">목차</span><span class="tocbar-dot" aria-hidden="true">·</span><span class="tocbar-cur" id="tocCur">내 상황 고르기</span>
@@ -1242,8 +1544,11 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
       <div class="glossbox findgloss" id="findGlossBox" hidden aria-live="polite"></div>
     </div>
     <div class="wz-top">
-      <span class="step-txt"><b id="wzNow">1</b> / 4 · <span id="wzName">연도·지역</span></span>
-      <button type="button" class="tipbtn" id="wzTipBtn" data-help="tip.0" aria-label="연도·지역 팁 보기">팁 <span class="hq" aria-hidden="true">?</span></button>
+      <span class="step-txt"><span class="st-step"><b id="wzNow">1</b> / 4 · <span id="wzName">연도·지역</span></span><span class="st-all">전체 보기 · 4단계 한눈에</span></span>
+      <span class="wz-tools">
+        <button type="button" class="hy-pill" id="wzViewPill" aria-pressed="false" aria-label="네 단계를 한 화면에 위아래로 모두 펼쳐 보기">전체 보기</button>
+        <button type="button" class="tipbtn" id="wzTipBtn" data-help="tip.0" aria-label="연도·지역 팁 보기">팁 <span class="hq" aria-hidden="true">?</span></button>
+      </span>
     </div>
     <div class="progwrap">
       <div class="prog" id="wzProg" role="progressbar" aria-label="단계 진행률" aria-valuemin="1" aria-valuemax="4" aria-valuenow="1"><i id="wzProgFill"></i></div>
@@ -1257,7 +1562,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
 
     <div class="wz-track" id="wzTrack" tabindex="0" role="group" aria-roledescription="4단계 입력" aria-label="내 가게 정보 4단계 · 옆으로 밀거나 다음 버튼으로 이동">
 
-      <section class="wz-slide" data-step="0" aria-label="1단계 연도·지역">
+      <section class="wz-slide" data-step="0" data-alllabel="1단계 · 연도·지역" aria-label="1단계 연도·지역">
         <h2 class="q-title">어디에 있는 가게의<br><span id="qYear">2027</span>년 공고를 찾을까요?</h2>
         <p class="q-sub">전국 공통 사업과 우리 동네 시·군·구 공고를 한 번에 검색하는 AI 지시문을 만들어 드려요.</p>
         <div class="wz-body">
@@ -1281,7 +1586,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
         </div>
       </section>
 
-      <section class="wz-slide" data-step="1" aria-label="2단계 시·도">
+      <section class="wz-slide" data-step="1" data-alllabel="2단계 · 시·도" aria-label="2단계 시·도">
         <h2 class="q-title">어느 시·도에<br>가게가 있나요?</h2>
         <p class="q-sub">시·도를 고르면 다음 단계에서 그 지역의 시·군·구를 바로 고를 수 있어요.</p>
         <div class="wz-body">
@@ -1314,7 +1619,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
         </div>
       </section>
 
-      <section class="wz-slide" data-step="2" aria-label="3단계 시·군·구">
+      <section class="wz-slide" data-step="2" data-alllabel="3단계 · 시·군·구" aria-label="3단계 시·군·구">
         <h2 class="q-title">시·군·구는<br>어디인가요?</h2>
         <p class="q-sub">구가 없거나 잘 모르면 비워 둬도 돼요.</p>
         <div class="wz-body">
@@ -1334,7 +1639,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
         </div>
       </section>
 
-      <section class="wz-slide" data-step="3" aria-label="4단계 업종·업력">
+      <section class="wz-slide" data-step="3" data-alllabel="4단계 · 업종·업력" aria-label="4단계 업종·업력">
         <h2 class="q-title">업종과 업력은<br>어떻게 되세요?</h2>
         <p class="q-sub">골라 주면 조건에 맞는 공고만 더 정확히 찾아 줘요. 몰라도 비워 둬도 돼요.</p>
         <div class="wz-body">
@@ -1398,6 +1703,9 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
         </button>
         <p class="hint" id="promptHint" hidden></p>
         <p class="hint">복사 버튼이 안 되면 지시문을 길게 눌러 직접 복사해도 돼요.</p>
+      </div>
+      <div class="cmp-entry-wrap">
+        <button type="button" class="hy-pill cmp-entry" id="cmpOpenBtn2" data-cmpentry="1" aria-haspopup="dialog" aria-controls="cmpWrap">대리·직접·대환 5종 비교 →</button>
       </div>
     </section>
 
@@ -1526,6 +1834,10 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
         </div>
       </aside>
       <div class="docs-main">
+      <div class="docfocus-bar" id="docFocusBar" hidden>
+        <button type="button" class="dfb-back" id="docFocusBack" aria-label="서류 목록으로 돌아가기">← 목록으로</button>
+        <span class="dfb-pos" id="docFocusPos" aria-hidden="true">1 / 14</span>
+      </div>
       <section class="dsec sitsec" id="secSit" aria-labelledby="secSitH">
         <header class="hd">
           <h2 class="hd-t" id="secSitH">내 상황 고르기</h2>
@@ -1612,6 +1924,10 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
           <button type="button" class="kchip" data-kind="auto" aria-pressed="false">자동 확인 <b>7</b></button>
           <button type="button" class="kchip" data-kind="direct" aria-pressed="false">직접 챙김 <b>7</b>+</button>
         </div>
+        <button type="button" class="hy-pill docfocus-entry" id="docFocusStart" data-dopen="">한 장씩 크게 보며 14장 연속 확인 →</button>
+        <div class="docshortcut-card" id="docShortcutCard" hidden>
+          <button type="button" class="docshortcut-btn" id="docShortcutBtn" aria-haspopup="dialog" aria-controls="docShortcutWrap">내가 고른 <b id="docShortcutN">0</b>장 → 발급 사이트별 숏컷 보기</button>
+        </div>
 
         <p class="flabel" id="flBasic"><span>기본 7종 — 정책자금 필수</span></p>
         <div class="dlist" id="docListBasic">
@@ -1624,7 +1940,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-biz"><span class="dno" aria-hidden="true">①</span> 사업자등록증명</label>
-        <button type="button" class="hstep qchip" data-help="step.biz" aria-label="사업자등록증명 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.biz" aria-label="사업자등록증명 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 사업자등록증명</span>
     </div>
@@ -1652,7 +1968,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-idcard"><span class="dno" aria-hidden="true">②</span> 대표자 신분증</label>
-        <button type="button" class="hstep qchip" data-help="step.idcard" aria-label="대표자 신분증 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.idcard" aria-label="대표자 신분증 보기">보기</button>
       </div>
       <span class="doff">주민등록증 · 운전면허증 · 모바일신분증 앱</span>
     </div>
@@ -1679,7 +1995,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-ntax"><span class="dno" aria-hidden="true">③</span> 국세 납세증명서</label>
-        <button type="button" class="hstep qchip" data-help="step.ntax" aria-label="국세 납세증명서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.ntax" aria-label="국세 납세증명서 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 국세 납세증명서</span>
     </div>
@@ -1708,7 +2024,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-ltax"><span class="dno" aria-hidden="true">④</span> 지방세 납세증명서</label>
-        <button type="button" class="hstep qchip" data-help="step.ltax" aria-label="지방세 납세증명서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.ltax" aria-label="지방세 납세증명서 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 지방세 납세증명서</span>
     </div>
@@ -1737,7 +2053,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-res"><span class="dno" aria-hidden="true">⑤</span> 주민등록등본</label>
-        <button type="button" class="hstep qchip" data-help="step.res" aria-label="주민등록등본 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.res" aria-label="주민등록등본 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 주민등록표 등본(초본)</span>
     </div>
@@ -1764,7 +2080,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-vat"><span class="dno" aria-hidden="true">⑥</span> 부가세 신고 매출 증명서</label>
-        <button type="button" class="hstep qchip" data-help="step.vat" aria-label="부가세 신고 매출 증명서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.vat" aria-label="부가세 신고 매출 증명서 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 부가가치세과세표준증명</span>
     </div>
@@ -1797,7 +2113,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-staff"><span class="dno" aria-hidden="true">⑦</span> 상시근로자 확인서류</label>
-        <button type="button" class="hstep qchip" data-help="step.staff" aria-label="상시근로자 확인서류 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.staff" aria-label="상시근로자 확인서류 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 건강보험 자격득실확인서 · 소상공인확인서</span>
     </div>
@@ -1828,7 +2144,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-fam"><span class="dno" aria-hidden="true">⑧</span> 가족관계증명서</label>
-        <button type="button" class="hstep qchip" data-help="step.fam" aria-label="가족관계증명서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.fam" aria-label="가족관계증명서 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 가족관계증명서</span>
     </div>
@@ -1855,7 +2171,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-seal"><span class="dno" aria-hidden="true">⑨</span> 인감증명서 · 본인서명사실확인서</label>
-        <button type="button" class="hstep qchip" data-help="step.seal" aria-label="인감증명서·본인서명사실확인서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.seal" aria-label="인감증명서·본인서명사실확인서 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 인감증명서 / 본인서명사실확인서</span>
     </div>
@@ -1883,7 +2199,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-lease"><span class="dno" aria-hidden="true">⑩</span> 사업장 임대차계약서 사본</label>
-        <button type="button" class="hstep qchip" data-help="step.lease" aria-label="사업장 임대차계약서 사본 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.lease" aria-label="사업장 임대차계약서 사본 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 임대차계약서 사본 (직접 스캔)</span>
     </div>
@@ -1910,7 +2226,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-lic"><span class="dno" aria-hidden="true">⑪</span> 영업신고증 재발급</label>
-        <button type="button" class="hstep qchip" data-help="step.lic" aria-label="영업신고증 재발급 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.lic" aria-label="영업신고증 재발급 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 식품영업 허가증 등 재발급</span>
     </div>
@@ -1937,7 +2253,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-bank"><span class="dno" aria-hidden="true">⑫</span> 통장사본 · 금융거래확인서 · 부채증명원</label>
-        <button type="button" class="hstep qchip" data-help="step.bank" aria-label="통장사본·금융거래확인서·부채증명원 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.bank" aria-label="통장사본·금융거래확인서·부채증명원 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 통장사본 / 금융거래확인서 / 여신증명서(부채증명원)</span>
     </div>
@@ -1964,7 +2280,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-corp"><span class="dno" aria-hidden="true">⑬</span> 법인등기부등본</label>
-        <button type="button" class="hstep qchip" data-help="step.corp" aria-label="법인등기부등본 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.corp" aria-label="법인등기부등본 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 법인등기사항증명서 (말소사항 포함)</span>
     </div>
@@ -1997,7 +2313,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <label class="deasy" for="doc-fs"><span class="dno" aria-hidden="true">⑭</span> 표준재무제표증명</label>
-        <button type="button" class="hstep qchip" data-help="step.fs" aria-label="표준재무제표증명 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.fs" aria-label="표준재무제표증명 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 표준재무제표증명 (개인·법인 메뉴 따로)</span>
     </div>
@@ -2029,7 +2345,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <span class="deasy"><span class="dxmark" aria-hidden="true">＋</span>직원 급여 세금 신고서 (원천징수이행상황신고서)</span>
-        <button type="button" class="hstep qchip" data-help="step.wht" aria-label="직원 급여 세금 신고서 (원천징수이행상황신고서) — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.wht" aria-label="직원 급여 세금 신고서 (원천징수이행상황신고서) 보기">보기</button>
       </div>
       <span class="doff">공문서명 · 월별 원천징수이행상황신고서 — 직원 있는 매장만</span>
     </div>
@@ -2045,7 +2361,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <span class="deasy"><span class="dxmark" aria-hidden="true">＋</span>4대보험 개인별 고지·산출내역</span>
-        <button type="button" class="hstep qchip" data-help="step.edi" aria-label="4대보험 개인별 고지·산출내역 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.edi" aria-label="4대보험 개인별 고지·산출내역 보기">보기</button>
       </div>
       <span class="doff">건강보험 사업장 전용 사이트(edi.nhis.or.kr) · 직원 있는 매장만</span>
     </div>
@@ -2062,7 +2378,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <span class="deasy"><span class="dxmark" aria-hidden="true">＋</span>4대보험 사업장 가입자 명부</span>
-        <button type="button" class="hstep qchip" data-help="step.roster" aria-label="4대보험 사업장 가입자 명부 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.roster" aria-label="4대보험 사업장 가입자 명부 보기">보기</button>
       </div>
       <span class="doff">4대보험 가입자 명부 사이트(www.4insure.or.kr) · 직원 있는 매장만</span>
     </div>
@@ -2079,7 +2395,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <span class="deasy"><span class="dxmark" aria-hidden="true">＋</span>4대보험 완납증명서</span>
-        <button type="button" class="hstep qchip" data-help="step.wannap" aria-label="4대보험 완납증명서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.wannap" aria-label="4대보험 완납증명서 보기">보기</button>
       </div>
       <span class="doff">4대보험 납부·완납 사이트(si4n.nhis.or.kr) · 법인 필수</span>
     </div>
@@ -2096,7 +2412,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <span class="deasy"><span class="dxmark" aria-hidden="true">＋</span>가게·집 등기부등본 (등기사항전부증명서)</span>
-        <button type="button" class="hstep qchip" data-help="step.regprop" aria-label="가게·집 등기부등본 (등기사항전부증명서) — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.regprop" aria-label="가게·집 등기부등본 (등기사항전부증명서) 보기">보기</button>
       </div>
       <span class="doff">옛날 바뀐 내역까지 다 보이는 등기부 — 직접대출 등 해당 시</span>
     </div>
@@ -2113,7 +2429,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <span class="deasy"><span class="dxmark" aria-hidden="true">＋</span>대출금 만기연장 애로 확인서</span>
-        <button type="button" class="hstep qchip" data-help="step.maturity" aria-label="대출금 만기연장 애로 확인서 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.maturity" aria-label="대출금 만기연장 애로 확인서 보기">보기</button>
       </div>
       <span class="doff">"만기연장이 어렵다"는 은행 확인서 (지점장 직인) — 만기연장 애로 시</span>
     </div>
@@ -2128,7 +2444,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <span class="deasy"><span class="dxmark" aria-hidden="true">＋</span>매출 15%↓ 추정자료</span>
-        <button type="button" class="hstep qchip" data-help="step.sales15" aria-label="매출 15%↓ 추정자료 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.sales15" aria-label="매출 15%↓ 추정자료 보기">보기</button>
       </div>
       <span class="doff">매출이 15% 줄었다는 자료 — 일시적경영애로(대리)만</span>
     </div>
@@ -2143,7 +2459,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <span class="deasy"><span class="dxmark" aria-hidden="true">＋</span>금리우대 증빙서류</span>
-        <button type="button" class="hstep qchip" data-help="step.rate" aria-label="금리우대 증빙서류 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.rate" aria-label="금리우대 증빙서류 보기">보기</button>
       </div>
       <span class="doff">금리우대 해당 시 — 노란우산·고용보험·풍수해·화재공제·컨설팅</span>
     </div>
@@ -2158,7 +2474,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <span class="deasy"><span class="dxmark" aria-hidden="true">＋</span>법인 추가 서류 (인감증명·주주명부)</span>
-        <button type="button" class="hstep qchip" data-help="step.corpadd" aria-label="법인 추가 서류 (인감증명·주주명부) — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.corpadd" aria-label="법인 추가 서류 (인감증명·주주명부) 보기">보기</button>
       </div>
       <span class="doff">법인인감증명서 · 주주명부 — 법인만</span>
     </div>
@@ -2173,7 +2489,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <span class="deasy"><span class="dxmark" aria-hidden="true">＋</span>대리 방문 3종 세트</span>
-        <button type="button" class="hstep qchip" data-help="step.proxy" aria-label="대리 방문 3종 세트 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.proxy" aria-label="대리 방문 3종 세트 보기">보기</button>
       </div>
       <span class="doff">위임장 + (법인)인감증명서 + 대리인 신분증 — 대리 방문 시</span>
     </div>
@@ -2188,7 +2504,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     <div class="dnames">
       <div class="dtitleline">
         <span class="deasy"><span class="dxmark" aria-hidden="true">＋</span>화면에서 쓰는 신청 서식</span>
-        <button type="button" class="hstep qchip" data-help="step.forms" aria-label="화면에서 쓰는 신청 서식 — 어느 메뉴 눌러서 떼나요? 발급 순서 보기"><span class="qchip-v">순서 <b aria-hidden="true">?</b></span></button>
+        <button type="button" class="hy-view" data-viewgrp="docs" data-help="step.forms" aria-label="화면에서 쓰는 신청 서식 보기">보기</button>
       </div>
       <span class="doff">융자신청서 · 자가진단 · 정보 동의서 · 사전고지 확인서 (+ 직접대출 사업계획서)</span>
     </div>
@@ -2484,6 +2800,13 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     </footer>
       </div>
     </div>
+    <div class="docnav" id="docNav" hidden>
+      <div class="docnav-row">
+        <button type="button" class="docnav-btn" id="docNavPrev" aria-label="이전 서류"><span class="dnb-a">← 이전 서류</span><span class="dnb-b" id="docNavPrevN">처음</span></button>
+        <button type="button" class="docnav-btn docnav-next" id="docNavNext" aria-label="다음 서류"><span class="dnb-a">다음 서류 →</span><span class="dnb-b" id="docNavNextN">(2/14)</span></button>
+      </div>
+      <p class="docnav-tip">← → 방향키·옆으로 밀기로도 넘어가요</p>
+    </div>
   </section>
 
   <section class="panel" id="panelCheck" role="tabpanel" aria-labelledby="tabCheck" hidden>
@@ -2493,7 +2816,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
           <h3 class="sech" id="checkH">나도 지원받을 수 있을까? — 30초 자가진단</h3>
           <p>질문 7개에 <b>네 / 아니오 / 잘 모름</b> 큰 버튼으로 답하면 돼요. 답을 고르는 대로 결과가 바뀌어요. (2027 공고 제2026-705호 기준)</p>
         </header>
-        <div class="chk-termrow"><button type="button" class="btn-soft chk-termbtn" id="chkTermBtn" data-gopen=""><span class="hq" aria-hidden="true">?</span> 모르는 말 찾아보기</button></div>
+        <div class="chk-termrow"><button type="button" class="btn-soft chk-termbtn" id="chkTermBtn" data-gopen=""><span class="hq" aria-hidden="true">?</span> 모르는 말 찾아보기</button><button type="button" class="hy-pill" id="cmpOpenBtn" data-cmpentry="1" aria-haspopup="dialog" aria-controls="cmpWrap">대리·직접·대환 5종 비교 →</button></div>
 
         <section class="pre-entry" id="preEntry" aria-labelledby="preEntryH">
           <div>
@@ -2502,10 +2825,23 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
           </div>
           <button type="button" class="pre-entry-btn" id="preOpenBtn" data-preopen="" aria-haspopup="dialog" aria-controls="preWrap">신용·빚·결격사유 해결 준비 →</button>
         </section>
+        <div class="ck-top" id="ckTop">
+          <div class="ck-topl">
+            <span class="chk-count" id="ckCount">질문 <b>1</b> / 7</span>
+            <div class="chk-prog" id="ckProg" role="progressbar" aria-label="자가진단 진행률" aria-valuemin="0" aria-valuemax="7" aria-valuenow="1"><i id="ckFill"></i></div>
+          </div>
+          <button type="button" class="hy-pill" id="ckViewPill" aria-pressed="false" aria-label="질문 7개를 한 화면에 위아래로 모두 보기">전체 보기</button>
+        </div>
         <div id="checkList"></div>
         <div id="checkResult" class="chk-res" aria-live="polite"></div>
         <p class="chk-law">※ 이 결과는 참고용이며 최종 심사·자격 판단은 소진공·보증기관·은행 기준입니다.</p>
       </section>
+    </div>
+    <div id="ckCta" hidden>
+      <div class="cta-row cta-step no-prev" id="ckStepRow">
+        <button type="button" class="btn btn-s" id="ckPrev" aria-label="이전 질문으로">이전</button>
+        <button type="button" class="btn btn-p" id="ckNext" aria-label="다음 질문으로"><span id="ckNextLabel">다음</span></button>
+      </div>
     </div>
   </section>
 
@@ -2558,7 +2894,18 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
       </div>
       <button type="button" class="sheet-close" id="preClose" aria-label="사전 점검 닫기">✕</button>
     </header>
-    <p class="pre-priv" id="prePriv">입력한 빚·점수·날짜는 내 휴대폰/브라우저 안에만 저장돼요. 어디에도 안 보내요!</p>
+    <div class="pre-privrow">
+      <p class="pre-priv" id="prePriv">입력한 빚·점수·날짜는 내 휴대폰/브라우저 안에만 저장돼요. 어디에도 안 보내요!</p>
+      <button type="button" class="hy-pill" id="preViewPill" aria-pressed="false" aria-label="네 가지를 한 화면에 위아래로 모두 보기">전체 보기</button>
+    </div>
+    <div class="pre-top" id="preTop">
+      <div class="pre-stepbar" role="group" aria-label="사전 점검 4단계 바로 가기">
+        <button type="button" class="pre-stepbtn is-on" data-prestep="0" aria-current="step"><span class="psn" aria-hidden="true">①</span><span class="pst">조회</span></button>
+        <button type="button" class="pre-stepbtn" data-prestep="1"><span class="psn" aria-hidden="true">②</span><span class="pst">내 빚</span></button>
+        <button type="button" class="pre-stepbtn" data-prestep="2"><span class="psn" aria-hidden="true">③</span><span class="pst">결격</span></button>
+        <button type="button" class="pre-stepbtn" data-prestep="3"><span class="psn" aria-hidden="true">④</span><span class="pst">D-day</span></button>
+      </div>
+    </div>
     <div class="pre-body" id="preBody">
 
       <details class="pre-sec" id="preSec1">
@@ -2569,19 +2916,19 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
         </summary>
         <div class="pre-sec-b">
           <div class="pre-card">
-            <p class="pre-k"><span class="pre-badge">1순위</span> 한국신용정보원 <b>크레딧포유</b></p>
+            <p class="pre-k"><span class="pre-badge">1순위</span> 한국신용정보원 <b>크레딧포유</b><button type="button" class="hy-view" data-help="free.credit4u" data-viewgrp="free" aria-label="크레딧포유 보기">보기</button></p>
             <p class="pre-d">은행·카드·저축은행·보험·<b>대부업 대출</b> + <b>채무보증</b> + <b>연체</b> + <b>공공정보</b> + <b>통신채무</b>까지 한 번에 열람 · PDF 발급</p>
             <p class="pre-s">인터넷이 어려우면 <b>ARS 1544-6640</b> — 전화로 음성 안내를 들을 수 있어요.</p>
             <div class="pre-links"><a class="pre-go" href="https://www.credit4u.or.kr" target="_blank" rel="noopener noreferrer">크레딧포유 열기 ↗</a></div>
           </div>
           <div class="pre-card">
-            <p class="pre-k">금융결제원 <b>어카운트인포</b></p>
+            <p class="pre-k">금융결제원 <b>어카운트인포</b><button type="button" class="hy-view" data-help="free.payinfo" data-viewgrp="free" aria-label="어카운트인포 보기">보기</button></p>
             <p class="pre-d">계좌·자동이체·대출을 한 번에 대조하는 무료 서비스예요.</p>
             <p class="pre-s">방금 받은 대출은 최대 5영업일 시차 · 대부업 대출은 안 나와요!</p>
             <div class="pre-links"><a class="pre-go" href="https://www.payinfo.or.kr" target="_blank" rel="noopener noreferrer">어카운트인포 열기 ↗</a></div>
           </div>
           <div class="pre-card">
-            <p class="pre-k"><b>NICE지키미</b> · <b>올크레딧</b></p>
+            <p class="pre-k"><b>NICE지키미</b> · <b>올크레딧</b><button type="button" class="hy-view" data-help="free.nice" data-viewgrp="free" aria-label="NICE지키미 보기">보기</button></p>
             <p class="pre-d">각 연 3회(4개월마다) 무료 — <b>소진공 NCB = NICE 점수</b>!</p>
             <p class="pre-s">신용점수 조회 자체는 점수에 영향 0이에요.</p>
             <div class="pre-links"><a class="pre-go" href="https://www.credit.co.kr" target="_blank" rel="noopener noreferrer">NICE지키미 열기 ↗</a><a class="pre-go pre-go-2" href="https://www.allcredit.co.kr" target="_blank" rel="noopener noreferrer">올크레딧 열기 ↗</a></div>
@@ -2646,10 +2993,66 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
       </details>
 
     </div>
+    <div class="pre-nav" id="preNav">
+      <div class="cta-row cta-step no-prev" id="preStepRow">
+        <button type="button" class="btn btn-s" id="prePrev" aria-label="이전 단계로">이전 단계</button>
+        <button type="button" class="btn btn-p" id="preNext" aria-label="다음 단계로"><span id="preNextLabel">다음 단계</span></button>
+      </div>
+    </div>
     <div class="pre-foot">
       <p class="pre-foot-warn">신청 시점에 자동 검증되면 나중에 납부해도 되살리기 어려워요. 애매하면 누르기 전에 <a href="tel:1533-0100">1533-0100</a>(소진공 자금상담)에 먼저 물어보세요!</p>
       <p class="pre-foot-law">이 결과는 참고용이며 최종 심사·자격 판단은 소진공·보증기관·은행 기준입니다.</p>
     </div>
+  </section>
+</div>
+<div class="sheetwrap" id="cmpWrap" hidden>
+  <div class="sheet-bg" id="cmpBackdrop"></div>
+  <section class="sheet sheet--cmp" role="dialog" aria-modal="true" aria-labelledby="cmpTitle">
+    <header class="sheet-head">
+      <div class="sheet-t">
+        <span class="hcat" id="cmpCat">2027 소진공 정책자금</span>
+        <h3 id="cmpTitle">대리·직접·대환 5종 비교</h3>
+      </div>
+      <button type="button" class="sheet-close" id="cmpClose" aria-label="상품 비교표 닫기">✕</button>
+    </header>
+    <div class="cmp-top" id="cmpTop">
+      <div class="cmp-headrow">
+        <div class="ck-topl">
+          <span class="chk-count" id="cmpCount">상품 <b>1</b> / 5</span>
+          <div class="chk-prog" id="cmpProg" role="progressbar" aria-label="상품 비교 진행" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"><i id="cmpFill"></i></div>
+        </div>
+        <button type="button" class="hy-pill" id="cmpViewPill" aria-pressed="false" aria-label="5종을 한눈에 표로 비교하기">한눈에 표</button>
+      </div>
+      <div class="cmp-chips" role="group" aria-label="3초 내 상황 필터">
+        <button type="button" class="cmp-chip is-on" data-cmpfilter="all" aria-pressed="true">전체</button>
+        <button type="button" class="cmp-chip" data-cmpfilter="jan4" aria-pressed="false">1/4 먼저 열림</button>
+        <button type="button" class="cmp-chip" data-cmpfilter="refi" aria-pressed="false">7%↑ 갈아타기</button>
+        <button type="button" class="cmp-chip" data-cmpfilter="low" aria-pressed="false">점수 839↓ / 재도전</button>
+      </div>
+    </div>
+    <div class="cmp-body" id="cmpBody"></div>
+    <div class="cmp-nav" id="cmpNav">
+      <div class="cta-row cta-step no-prev" id="cmpStepRow">
+        <button type="button" class="btn btn-s" id="cmpPrev" aria-label="이전 상품">이전</button>
+        <button type="button" class="btn btn-p" id="cmpNext" aria-label="다음 상품"><span id="cmpNextLabel">다음</span></button>
+      </div>
+    </div>
+    <p class="cmp-law">2027 공고 제2026-705호 기준 · 세부 한도/금리는 변동 가능 · 최종 확인 ols.semas.or.kr / 1533-0100</p>
+  </section>
+</div>
+<div class="sheetwrap" id="docShortcutWrap" hidden>
+  <div class="sheet-bg" id="docShortcutBackdrop"></div>
+  <section class="sheet sheet--dcs" role="dialog" aria-modal="true" aria-labelledby="docShortcutTitle">
+    <header class="sheet-head">
+      <div class="sheet-t">
+        <span class="hcat">서류 도감 · 발급 동선</span>
+        <h3 id="docShortcutTitle">발급 사이트별 숏컷 동선</h3>
+        <p class="sheet-sub" id="docShortcutSub">체크한 서류를 사이트별로 묶었어요 — 한 번 로그인으로 끝내세요!</p>
+      </div>
+      <button type="button" class="sheet-close" id="docShortcutClose" aria-label="숏컷 동선 닫기">✕</button>
+    </header>
+    <div class="dcs-body" id="docShortcutBody" tabindex="0"></div>
+    <p class="dcs-law">※ 사이트 메뉴·발급 조건은 바뀔 수 있어요 · 공식 사이트에서 최신 안내를 확인하세요.</p>
   </section>
 </div>
 <div class="sheetwrap" id="tocWrap" hidden>
@@ -2704,7 +3107,16 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
       </div>
       <button type="button" class="sheet-close" id="helpClose" aria-label="도움말 닫기">✕</button>
     </header>
+    <div class="hv-tools" id="helpTools" hidden>
+      <button type="button" class="tts-btn hv-tts" data-tts="help" aria-label="이 설명 읽어주기" aria-pressed="false"><span class="tts-ic" aria-hidden="true">🔊</span><span class="tts-tx">⏸ 멈춤</span></button>
+      <a class="hv-link" id="helpLink" href="#" target="_blank" rel="noopener noreferrer" hidden>공식 사이트 열기 ↗</a>
+    </div>
     <div class="hbody" id="helpBody" tabindex="0"></div>
+    <div class="hv-nav" id="helpNav" hidden>
+      <button type="button" class="hv-navb" id="helpPrev">← 이전</button>
+      <span class="hv-pos" id="helpPos">1 / 1</span>
+      <button type="button" class="hv-navb" id="helpNext">다음 →</button>
+    </div>
     <div class="hfoot">
       <button type="button" class="btn-soft" id="helpOk">확인했어요</button>
     </div>
@@ -3084,6 +3496,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
   function wzSlides() { return el.wzTrack.querySelectorAll('.wz-slide'); }
   function wzSize() {
     if (!el.wzTrack) return;
+    if (typeof findView !== 'undefined' && findView === 'all') { el.wzTrack.style.height = ''; return; }
     var sl = wzSlides()[wzStep];
     if (!sl) return;
     var h = sl.offsetHeight;
@@ -3092,6 +3505,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
   function wzReduce() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
 
   function wzApply(i) {
+    if (typeof findView !== 'undefined' && findView === 'all') { wzStep = i; return; }
     wzStep = i;
     el.wzNow.textContent = String(i + 1);
     el.wzName.textContent = WZ_NAMES[i];
@@ -3126,8 +3540,10 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
   }
 
   function wzGo(i, instant) {
+    if (typeof findView !== 'undefined' && findView === 'all') return;
     var slides = wzSlides();
     i = Math.max(0, Math.min(slides.length - 1, i));
+    try { if (i > 0) localStorage.setItem('gf_find_step', String(i)); else localStorage.removeItem('gf_find_step'); } catch (e) {}
     wzLock = i;
     clearTimeout(wzLockTimer);
     wzLockTimer = setTimeout(function () { wzLock = null; wzSync(); }, 700);
@@ -3136,6 +3552,8 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
   }
 
   function wzSync() {
+    if (typeof findView !== 'undefined' && findView === 'all') return;
+    if (typeof panelFindEl !== 'undefined' && panelFindEl && panelFindEl.hidden) return;
     var slides = wzSlides();
     var sl = el.wzTrack.scrollLeft;
     var best = 0, bd = Infinity;
@@ -3151,6 +3569,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
   }
 
   function wzOnScroll() {
+    if (typeof findView !== 'undefined' && findView === 'all') return;
     if (wzRaf !== null) return;
     wzRaf = window.requestAnimationFrame(function () {
       wzRaf = null;
@@ -3183,6 +3602,31 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
         wzGo(parseInt(st.getAttribute('data-step'), 10));
       });
     }
+    /* 2027-01-03 하이브리드: 손가락 좌우 스와이프 (수평 ≥55px · 수직의 1.5배, 입력칸 위 제외) */
+    var wzT = null;
+    el.wzTrack.addEventListener('touchstart', function (e) {
+      wzLock = null;
+      if (typeof findView !== 'undefined' && findView === 'all') { wzT = null; return; }
+      var tg = e.target;
+      if (tg && tg.closest && tg.closest('input:not([type="checkbox"]):not([type="radio"]),select,textarea,[contenteditable="true"]')) { wzT = null; return; }
+      if (!e.touches || e.touches.length !== 1) { wzT = null; return; }
+      wzT = { x: e.touches[0].clientX, y: e.touches[0].clientY, step: wzStep };
+    }, { passive: true });
+    el.wzTrack.addEventListener('touchend', function (e) {
+      if (!wzT) return;
+      var t = wzT; wzT = null;
+      if (typeof findView !== 'undefined' && findView === 'all') return;
+      var ch = e.changedTouches && e.changedTouches[0];
+      if (!ch) return;
+      var dx = ch.clientX - t.x, dy = ch.clientY - t.y;
+      if (Math.abs(dx) >= 55 && Math.abs(dx) >= Math.abs(dy) * 1.5) {
+        var tgt = t.step + (dx < 0 ? 1 : -1);
+        findReview = (dx > 0);
+        hyFindCancelAuto();
+        if (tgt >= 0 && tgt < WZ_NAMES.length && tgt !== t.step) wzGo(tgt);
+      }
+    }, { passive: true });
+    el.wzTrack.addEventListener('touchcancel', function () { wzT = null; }, { passive: true });
     el.wzPrev.addEventListener('click', function () { if (wzStep > 0) wzGo(wzStep - 1); });
     el.wzNext.addEventListener('click', function () {
       if (wzStep >= WZ_NAMES.length - 1) {
@@ -4068,7 +4512,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
   applySearch();
   refreshDocs();
   updateLoc();
-  var _t0 = v2sget('tab');
+  var _t0 = v2sget('tab') || (function () { try { return localStorage.getItem('gf_last_tab'); } catch (e) { return null; } })();
   setTab((_t0 === 'docs' || _t0 === 'check') ? _t0 : 'find', true);
   if (topnavEl) topnavEl.classList.toggle('is-stuck', window.scrollY > 2);
   if (currentTab === 'docs') spyUpdate();
@@ -4833,16 +5277,21 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
   function checkEval() {
     var gates = ['workers', 'bizno', 'taxdue', 'exclude'];
     var answered = 0, fails = [], unks = [];
+    function qidx(id) { for (var k = 0; k < CHECK_Q.length; k++) if (CHECK_Q[k].id === id) return k; return -1; }
     for (var i = 0; i < gates.length; i++) {
       var q = null;
       for (var j = 0; j < CHECK_Q.length; j++) if (CHECK_Q[j].id === gates[i]) q = CHECK_Q[j];
       var a = checkAns[gates[i]];
       if (a) answered++;
-      if (a === 'no') fails.push(q.no);
-      else if (a === 'unknown') unks.push(q.unk);
+      if (a === 'no') fails.push({ t: q.no, idx: qidx(gates[i]), label: (qidx(gates[i]) + 1) + '번 수정하기 →' });
+      else if (a === 'unknown') unks.push({ t: q.unk, idx: qidx(gates[i]), label: (qidx(gates[i]) + 1) + '번 수정하기 →' });
     }
     if (answered < gates.length) {
-      return { cls: '', title: '기본 관문 4개만 먼저 답해 주세요 (' + answered + '/4)', lines: [], action: '네 / 아니오 / 잘 모름 중 하나를 누르면 바로 결과를 보여 드려요.' };
+      var fi = -1;
+      for (var g2 = 0; g2 < gates.length; g2++) if (!checkAns[gates[g2]]) { fi = qidx(gates[g2]); break; }
+      return { cls: '', title: '기본 관문 4개만 먼저 답해 주세요 (' + answered + '/4)',
+        lines: fi >= 0 ? [{ t: '아직 답하지 않은 질문이 있어요.', idx: fi, label: (fi + 1) + '번 질문으로 →' }] : [],
+        action: '네 / 아니오 / 잘 모름 중 하나를 누르면 바로 결과를 보여 드려요.' };
     }
     if (fails.length) {
       return { cls: 'stop', title: '🛑 지금 막히는 이유가 있어요', lines: fails, action: '세금이 밀렸다면 홈택스·위택스에서 확인·정리 → 애매하면 소상공인 정책자금 1533-0100에 전화해 보세요.' };
@@ -4851,26 +5300,30 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
       return { cls: 'warn', title: '⚠️ 조건 확인이 필요해요', lines: unks, action: '확인한 뒤 다시 눌러 보세요. 모르면 1533-0100 또는 소진공 지역센터(전국 80곳)에 물어보세요.' };
     }
     var recs = [], recUnk = [];
-    if (checkAns.hwan === 'yes') recs.push('<b>대환대출</b> (1월 4일 10:00 대리대출) — 신용점수 919점 이하·2025.12.31 이전 대출·연 7% 이상(또는 만기연장 애로)·최근 3개월 성실상환. <b>합산 한도 5,000만 원 차감</b> 안내!');
-    else if (checkAns.hwan === 'unknown') recUnk.push('대환대출 — 신용점수(919점 이하)·기존 대출 실행일·금리를 확인해 보세요.');
-    if (checkAns.aero_d === 'yes') recs.push('<b>일시적경영애로 대리대출</b> (1월 4일 10:00) — 매출 15%↓ 추정자료(카드·현금영수증·세금계산서 합계표)를 준비!');
-    else if (checkAns.aero_d === 'unknown') recUnk.push('일시적경영애로(대리) — 최근 1년 매출이 15% 줄었는지 확인해 보세요.');
-    if (checkAns.aero_j === 'yes') recs.push('<b>일시적경영애로 직접대출</b> (1월 11일) — <b>부결·전액 포기 시 6개월 재신청 제한</b> 주의!');
-    else if (checkAns.aero_j === 'unknown') recUnk.push('일시적경영애로(직접) — 공고문의 8가지 사유(고용위기·상권활성화구역 등)를 확인해 보세요.');
+    function u(idx, t) { return { t: t, idx: idx, label: (idx + 1) + '번 수정하기 →' }; }
+    if (checkAns.hwan === 'yes') recs.push({ t: '<b>대환대출</b> (1월 4일 10:00 대리대출) — 신용점수 919점 이하·2025.12.31 이전 대출·연 7% 이상(또는 만기연장 애로)·최근 3개월 성실상환. <b>합산 한도 5,000만 원 차감</b> 안내!', idx: -1 });
+    else if (checkAns.hwan === 'unknown') recUnk.push(u(qidx('hwan'), '대환대출 — 신용점수(919점 이하)·기존 대출 실행일·금리를 확인해 보세요.'));
+    if (checkAns.aero_d === 'yes') recs.push({ t: '<b>일시적경영애로 대리대출</b> (1월 4일 10:00) — 매출 15%↓ 추정자료(카드·현금영수증·세금계산서 합계표)를 준비!', idx: -1 });
+    else if (checkAns.aero_d === 'unknown') recUnk.push(u(qidx('aero_d'), '일시적경영애로(대리) — 최근 1년 매출이 15% 줄었는지 확인해 보세요.'));
+    if (checkAns.aero_j === 'yes') recs.push({ t: '<b>일시적경영애로 직접대출</b> (1월 11일) — <b>부결·전액 포기 시 6개월 재신청 제한</b> 주의!', idx: -1 });
+    else if (checkAns.aero_j === 'unknown') recUnk.push(u(qidx('aero_j'), '일시적경영애로(직접) — 공고문의 8가지 사유(고용위기·상권활성화구역 등)를 확인해 보세요.'));
     if (recs.length) {
       return { cls: 'ok', title: '✅ 도전해 보세요', lines: recs.concat(recUnk), action: '바로 할 일: 세무사님께 카톡 복붙 → 서류 도감의 직접 챙김 서류 확인 → 궁금하면 1533-0100' };
     }
     if (recUnk.length) {
       return { cls: 'warn', title: '⚠️ 조건 확인이 필요해요', lines: recUnk, action: '확인한 뒤 다시 눌러 보세요. 모르면 1533-0100에 전화해 보세요.' };
     }
-    return { cls: 'warn', title: '⚠️ 조건 확인이 필요해요', lines: ['기본 요건은 되지만 지금 자금별 조건에는 해당하지 않아요.'], action: '공고 찾기 탭에서 내 동네 다른 지원사업을 찾아보세요.' };
+    return { cls: 'warn', title: '⚠️ 조건 확인이 필요해요', lines: [{ t: '기본 요건은 되지만 지금 자금별 조건에는 해당하지 않아요.', idx: -1 }], action: '공고 찾기 탭에서 내 동네 다른 지원사업을 찾아보세요.' };
   }
   function renderCheckResult() {
     var box = $('checkResult');
     if (!box) return;
     var r = checkEval();
     var h = '<div class="cr-head"><p class="cr-t">' + r.title + '</p>' + ttsBtnHTML('check', '이 결과 읽어주기') + '</div>';
-    if (r.lines && r.lines.length) h += '<ul>' + r.lines.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>';
+    if (r.lines && r.lines.length) h += '<ul>' + r.lines.map(function (x) {
+      return '<li><span class="cr-li-tx">' + x.t + '</span>' +
+        (x.idx >= 0 ? '<button type="button" class="cr-fix" data-chkfix="' + x.idx + '">' + (x.label || ((x.idx + 1) + '번 수정하기 →')) + '</button>' : '') + '</li>';
+    }).join('') + '</ul>';
     if (r.action) h += '<p class="cr-act">👉 ' + r.action + '</p>';
     if (r.cls === 'stop' || r.cls === 'warn') {
       var preFocus = (checkAns.taxdue === 'no' || checkAns.taxdue === 'unknown') ? 'cause:tax' : 'cause';
@@ -4879,26 +5332,141 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     if (r.cls) h += gfCheckJumps();
     box.className = 'chk-res' + (r.cls ? ' ' + r.cls : '');
     box.innerHTML = h;
+    /* 2027-01-03 하이브리드: 단계별 모드에서는 결과 화면(7/7 다음)에서만 결과 카드 표시 */
+    box.hidden = (typeof chkView !== 'undefined' && chkView === 'step' && chkStep < CHECK_Q.length);
   }
+
+  /* ---------- 2027-01-03 하이브리드: 나도 될까? 단계별(좌우) ↔ 전체 보기(위아래) ---------- */
+  var CHK_VIEW_KEY = 'gf_view_check';
+  var chkView = 'step';
+  var chkStep = 0;        /* 0~6 질문, 7 = 결과 */
+  var chkReview = false;  /* 이전으로 돌아와 수정 중이면 자동 넘김 금지 */
+  var chkTimer = null;
+  var chkDir = 1;
+
+  function chkAnsweredCount() {
+    var n = 0;
+    for (var i = 0; i < CHECK_Q.length; i++) if (checkAns[CHECK_Q[i].id]) n++;
+    return n;
+  }
+  function chkFirstOpenIdx() {
+    for (var i = 0; i < CHECK_Q.length; i++) if (!checkAns[CHECK_Q[i].id]) return i;
+    return CHECK_Q.length;
+  }
+  function chkQIndex(id) { for (var i = 0; i < CHECK_Q.length; i++) if (CHECK_Q[i].id === id) return i; return -1; }
+
+  function chkQuestionHTML(q) {
+    var cur = checkAns[q.id] || '';
+    var btns = [['yes', '네'], ['no', '아니오'], ['unknown', '잘 모름']].map(function (o) {
+      return '<button type="button" class="chk-btn" data-check="' + q.id + '" data-val="' + o[0] + '" aria-pressed="' + (cur === o[0] ? 'true' : 'false') + '">' + o[1] + '</button>';
+    }).join('');
+    return '<div class="chk-q chk-q--one" data-qid="' + q.id + '">' +
+      '<p class="chk-qt"><span class="chk-qtx">' + q.t + '</span>' +
+      '<button type="button" class="hy-view" data-help="q.' + q.id + '" data-viewgrp="check" aria-label="이 질문 설명 보기">보기</button>' +
+      ttsBtnHTML('checkq', '이 질문 읽어주기') + '</p>' +
+      '<p class="chk-qs">' + q.s + '</p>' +
+      '<div class="chk-btns" role="group" aria-label="답 고르기">' + btns + '</div>' +
+      '</div>';
+  }
+
+  function chkUpdateTop() {
+    var cnt = $('ckCount'), fill = $('ckFill'), prog = $('ckProg');
+    if (!cnt) return;
+    var n = CHECK_Q.length;
+    if (chkView === 'step') {
+      var isRes = chkStep >= n;
+      cnt.innerHTML = isRes ? '<b>결과</b>' : '질문 <b>' + (chkStep + 1) + '</b> / ' + n;
+      if (fill) fill.style.width = Math.round(((isRes ? n : chkStep + 1) / n) * 100) + '%';
+      if (prog) prog.setAttribute('aria-valuenow', String(isRes ? n : chkStep + 1));
+    } else {
+      var a = chkAnsweredCount();
+      cnt.innerHTML = '진행률 <b>' + a + '</b> / ' + n;
+      if (fill) fill.style.width = Math.round((a / n) * 100) + '%';
+      if (prog) prog.setAttribute('aria-valuenow', String(a));
+    }
+  }
+
+  function chkSyncCta() {
+    var bar = $('ckCta');
+    var show = (currentTab === 'check' && chkView === 'step');
+    var sec = $('checkSec');
+    if (sec) sec.classList.toggle('has-chkbar', show);
+    if (!bar) return;
+    bar.hidden = !show;
+    if (!show) return;
+    var n = CHECK_Q.length, isRes = chkStep >= n;
+    var row = $('ckStepRow'), prev = $('ckPrev'), next = $('ckNext'), lab = $('ckNextLabel');
+    if (row) row.classList.toggle('no-prev', chkStep === 0);
+    if (prev) prev.disabled = (chkStep === 0);
+    if (next) {
+      next.hidden = isRes;
+      if (lab) lab.textContent = (chkStep === n - 1) ? '결과 보기' : '다음';
+      next.setAttribute('aria-label', (chkStep === n - 1) ? '결과 보기' : ((chkStep + 2) + '번 질문으로'));
+      next.classList.toggle('is-last', chkStep === n - 1);
+    }
+  }
+
   function renderCheck() {
     var box = $('checkList');
     if (!box || !CHECK_Q) return;
-    var h = '', lastGrp = '';
-    for (var i = 0; i < CHECK_Q.length; i++) {
-      var q = CHECK_Q[i], cur = checkAns[q.id] || '';
-      var grp = q.grp || lastGrp || '';
-      if (grp && grp !== lastGrp) { h += '<p class="chk-grp">' + grp + '</p>'; lastGrp = grp; }
-      h += '<div class="chk-q" data-qid="' + q.id + '"><p class="chk-qt"><span class="chk-qtx">' + q.t + '</span>' +
-        (q.help ? '<button type="button" class="hqbtn" data-help="' + q.help + '" aria-label="모르는 말 뜻 보기"><span class="hq" aria-hidden="true">?</span></button>' : '') + '</p>' +
-        '<p class="chk-qs">' + q.s + '</p>' +
-        '<div class="chk-btns" role="group" aria-label="답 고르기">' +
-        [['yes', '네'], ['no', '아니오'], ['unknown', '잘 모름']].map(function (o) {
-          return '<button type="button" class="chk-btn" data-check="' + q.id + '" data-val="' + o[0] + '" aria-pressed="' + (cur === o[0] ? 'true' : 'false') + '">' + o[1] + '</button>';
-        }).join('') + '</div></div>';
+    var sec = $('checkSec');
+    if (sec) sec.classList.toggle('is-chkstep', chkView === 'step');
+    var pill = $('ckViewPill');
+    if (pill) {
+      var isAll = (chkView === 'all');
+      pill.textContent = isAll ? '단계별' : '전체 보기';
+      pill.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+      pill.setAttribute('aria-label', isAll ? '질문을 하나씩 좌우로 넘기며 보기' : '질문 7개를 한 화면에 위아래로 모두 보기');
     }
-    box.innerHTML = h;
+    var h = '', i;
+    if (chkView === 'step') {
+      if (chkStep < 0) chkStep = 0;
+      if (chkStep > CHECK_Q.length) chkStep = CHECK_Q.length;
+      var dirCls = chkDir < 0 ? 'hy-anim-l' : 'hy-anim-r';
+      if (chkStep >= CHECK_Q.length) {
+        h = '<div class="chk-stage ' + dirCls + '"><p class="chk-reslabel"><b>결과</b> · 7개 질문 완료</p></div>';
+      } else {
+        var q = CHECK_Q[chkStep];
+        h = '<div class="chk-stage ' + dirCls + '">' + (q.grp ? '<p class="chk-grp chk-grp--one">' + q.grp + '</p>' : '') + chkQuestionHTML(q) + '</div>';
+      }
+      box.innerHTML = h;
+    } else {
+      var lastGrp = '';
+      for (i = 0; i < CHECK_Q.length; i++) {
+        var q2 = CHECK_Q[i], cur = checkAns[q2.id] || '';
+        var grp = q2.grp || lastGrp || '';
+        if (grp && grp !== lastGrp) { h += '<p class="chk-grp">' + grp + '</p>'; lastGrp = grp; }
+        h += '<div class="chk-q" data-qid="' + q2.id + '"><p class="chk-qt"><span class="chk-qtx">' + q2.t + '</span>' +
+          '<button type="button" class="hy-view" data-help="q.' + q2.id + '" data-viewgrp="check" aria-label="이 질문 설명 보기">보기</button>' + '</p>' +
+          '<p class="chk-qs">' + q2.s + '</p>' +
+          '<div class="chk-btns" role="group" aria-label="답 고르기">' +
+          [['yes', '네'], ['no', '아니오'], ['unknown', '잘 모름']].map(function (o) {
+            return '<button type="button" class="chk-btn" data-check="' + q2.id + '" data-val="' + o[0] + '" aria-pressed="' + (cur === o[0] ? 'true' : 'false') + '">' + o[1] + '</button>';
+          }).join('') + '</div></div>';
+      }
+      box.innerHTML = '<p class="chk-allhead">질문 7개 전체 · 위아래로 내려가며 답을 고치세요</p>' + h;
+    }
+    chkUpdateTop();
     renderCheckResult();
+    chkSyncCta();
   }
+
+  function chkGo(i, dir) {
+    if (chkView !== 'step') return;
+    var n = CHECK_Q.length;
+    i = Math.max(0, Math.min(n, i));
+    if (dir === undefined) dir = (i >= chkStep) ? 1 : -1;
+    chkDir = dir;
+    chkStep = i;
+    try { localStorage.setItem('gf_chk_step', String(i)); } catch (eCS) {}
+    clearTimeout(chkTimer); chkTimer = null;
+    renderCheck();
+    var top = $('ckTop');
+    if (top && top.scrollIntoView) {
+      try { top.scrollIntoView({ behavior: wzReduce() ? 'auto' : 'smooth', block: 'start' }); } catch (e) { try { top.scrollIntoView(); } catch (e2) {} }
+    }
+  }
+
   document.addEventListener('click', function (e) {
     var cb = e.target && e.target.closest ? e.target.closest('.chk-btn[data-check]') : null;
     if (!cb) return;
@@ -4907,9 +5475,87 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     v2set('check.' + id, val);
     var sib = cb.parentNode.querySelectorAll('.chk-btn');
     for (var i = 0; i < sib.length; i++) sib[i].setAttribute('aria-pressed', sib[i] === cb ? 'true' : 'false');
-    renderCheckResult();
+    if (chkView === 'step') {
+      var idx = chkQIndex(id);
+      renderCheckResult();
+      chkUpdateTop();
+      /* 자동 넘김: 약 280ms 선택 피드백 후 다음 질문으로 (이전으로 돌아와 수정 중이면 멈춤) */
+      if (!chkReview && idx === chkStep) {
+        clearTimeout(chkTimer);
+        chkTimer = setTimeout(function () {
+          chkTimer = null;
+          if (chkView !== 'step' || chkReview || chkStep !== idx) return;
+          chkGo(chkStep + 1, 1);
+        }, 280);
+      }
+    } else {
+      renderCheckResult();
+      chkUpdateTop();
+    }
   });
 
+  /* 결과 카드의 막히는 항목 → 해당 번호 질문으로 즉시 이동 */
+  document.addEventListener('click', function (e) {
+    var fx = e.target && e.target.closest ? e.target.closest('[data-chkfix]') : null;
+    if (!fx) return;
+    var idx = parseInt(fx.getAttribute('data-chkfix'), 10);
+    if (isNaN(idx) || idx < 0 || idx >= CHECK_Q.length) return;
+    clearTimeout(chkTimer); chkTimer = null;
+    if (chkView === 'step') {
+      chkReview = true;
+      chkGo(idx, idx < chkStep ? -1 : 1);
+      var q = document.querySelector('#checkList .chk-q');
+      if (q) gfHi(q);
+    } else {
+      var qel = document.querySelector('#checkList .chk-q[data-qid="' + CHECK_Q[idx].id + '"]');
+      gfScroll(qel || $('checkSec'));
+    }
+  });
+
+  if ($('ckViewPill')) $('ckViewPill').addEventListener('click', function () {
+    var nxt = (chkView === 'all') ? 'step' : 'all';
+    try { localStorage.setItem(CHK_VIEW_KEY, nxt); } catch (e) {}
+    chkView = nxt;
+    clearTimeout(chkTimer); chkTimer = null;
+    if (nxt === 'step') { chkReview = false; chkStep = chkFirstOpenIdx(); chkDir = 1; try { localStorage.setItem('gf_chk_step', String(chkStep)); } catch (eCS2) {} }
+    renderCheck();
+    if (nxt === 'step') {
+      setTimeout(function () { var t = $('ckTop'); if (t && t.scrollIntoView) { try { t.scrollIntoView({ behavior: wzReduce() ? 'auto' : 'smooth', block: 'start' }); } catch (e) {} } }, 40);
+    } else {
+      setTimeout(function () { var s = $('checkSec'); if (s && s.scrollIntoView) { try { s.scrollIntoView({ behavior: 'auto', block: 'start' }); } catch (e) {} } }, 40);
+    }
+    showToast(nxt === 'all' ? '전체 보기 — 질문 7개를 위아래로 한눈에' : '단계별 — 좌우로 한 질문씩');
+  });
+  if ($('ckPrev')) $('ckPrev').addEventListener('click', function () { chkReview = true; chkGo(chkStep - 1, -1); });
+  if ($('ckNext')) $('ckNext').addEventListener('click', function () { chkReview = false; chkGo(chkStep + 1, 1); });
+
+  /* 자가진단 단계별 좌우 스와이프 (수평 ≥55px · 수직의 1.5배) */
+  (function () {
+    var box = $('checkList');
+    if (!box) return;
+    var ckT = null;
+    box.addEventListener('touchstart', function (e) {
+      if (chkView !== 'step' || currentTab !== 'check') { ckT = null; return; }
+      var tg = e.target;
+      if (tg && tg.closest && tg.closest('input:not([type="checkbox"]):not([type="radio"]),textarea,select,[contenteditable="true"]')) { ckT = null; return; }
+      if (!e.touches || e.touches.length !== 1) { ckT = null; return; }
+      ckT = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (!ckT) return;
+      var t = ckT; ckT = null;
+      if (chkView !== 'step' || currentTab !== 'check') return;
+      var ch = e.changedTouches && e.changedTouches[0];
+      if (!ch) return;
+      var dx = ch.clientX - t.x, dy = ch.clientY - t.y;
+      if (Math.abs(dx) >= 55 && Math.abs(dx) >= Math.abs(dy) * 1.5) {
+        clearTimeout(chkTimer); chkTimer = null;
+        chkReview = (dx > 0); /* 뒤로 = 수정 중, 앞으로 = 계속 진행 */
+        chkGo(chkStep + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+    box.addEventListener('touchcancel', function () { ckT = null; }, { passive: true });
+  })();
 
   /* ===================== 2027-01-02: 전체 용어 검색(🔍) · 내부 원터치 연결 ===================== */
   var G_DOC_LABELS = {"biz": "사업자등록증명", "idcard": "대표자 신분증", "ntax": "국세 납세증명서", "ltax": "지방세 납세증명서", "res": "주민등록등본", "vat": "부가세 신고 매출 증명서", "staff": "상시근로자 확인서류", "fam": "가족관계증명서", "seal": "인감증명서", "lease": "사업장 임대차계약서 사본", "lic": "영업신고증 재발급", "bank": "통장사본·금융거래확인서", "corp": "법인등기부등본", "fs": "표준재무제표증명"};
@@ -5337,6 +5983,7 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
       h += '<details class="pre-cause" data-cause="' + c.id + '">' +
         '<summary><span class="pre-cause-ttl">' + c.n + ' ' + c.t + '</span>' +
         '<span class="pre-cause-n' + (done === c.steps.length ? ' is-done' : '') + '" data-cnt="' + c.id + '">' + (done === c.steps.length ? '✓ 완료' : done + '/' + c.steps.length) + '</span>' +
+        '<button type="button" class="hy-view" data-help="cause.' + c.id + '" data-viewgrp="causes" aria-label="' + c.t + ' 보기">보기</button>' +
         '<svg class="glyph pre-sec-chev" aria-hidden="true"><use href="#glyph-chevron-down"></use></svg></summary>' +
         '<div class="pre-cause-b">' +
           '<div class="pre-steps">' + stepsH + '</div>' +
@@ -5434,6 +6081,82 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     var b = preOpener; preOpener = null;
     if (refocus && b && b.focus) { try { b.focus({ preventScroll: true }); } catch (e) { try { b.focus(); } catch (e2) {} } }
   }
+  var PRE_VIEW_KEY = 'gf_view_pre';
+  var preView = 'step';
+  var preStep = 0, preDir = 1;
+  var preSecEls = [$('preSec1'), $('preSec2'), $('preSec3'), $('preSec4')];
+  var preStepBtns = Array.prototype.slice.call(document.querySelectorAll('.pre-stepbtn'));
+
+  function preApplyState(animate) {
+    var all = (preView === 'all');
+    var sheet = preWrapEl ? preWrapEl.querySelector('.sheet--pre') : null;
+    if (sheet) sheet.classList.toggle('is-preall', all);
+    var body = $('preBody');
+    if (body) body.classList.toggle('is-step', !all);
+    var top = $('preTop'); if (top) top.hidden = all;
+    var nav = $('preNav'); if (nav) nav.hidden = all;
+    var pill = $('preViewPill');
+    if (pill) {
+      pill.textContent = all ? '단계별' : '전체 보기';
+      pill.setAttribute('aria-pressed', all ? 'true' : 'false');
+      pill.setAttribute('aria-label', all ? '네 가지를 단계별로 하나씩 보기' : '네 가지를 한 화면에 위아래로 모두 보기');
+    }
+    for (var i = 0; i < preSecEls.length; i++) {
+      var sc = preSecEls[i]; if (!sc) continue;
+      if (all) { sc.hidden = false; }
+      else { sc.hidden = (i !== preStep); if (i === preStep) sc.open = true; }
+    }
+    for (var b = 0; b < preStepBtns.length; b++) {
+      var bi = parseInt(preStepBtns[b].getAttribute('data-prestep'), 10);
+      var on = (bi === preStep);
+      preStepBtns[b].classList.toggle('is-on', on && !all);
+      preStepBtns[b].classList.toggle('is-past', !all && bi < preStep);
+      if (on && !all) preStepBtns[b].setAttribute('aria-current', 'step');
+      else preStepBtns[b].removeAttribute('aria-current');
+    }
+    if (!all) { try { localStorage.setItem('gf_pre_step', String(preStep)); } catch (ePS) {} }
+    var row = $('preStepRow'), prev = $('prePrev'), next = $('preNext'), nlab = $('preNextLabel');
+    if (row) row.classList.toggle('no-prev', preStep === 0);
+    if (prev) prev.disabled = (preStep === 0);
+    if (next) next.disabled = (preStep === preSecEls.length - 1);
+    if (nlab) nlab.textContent = (preStep === preSecEls.length - 1) ? '마지막 단계' : '다음 단계';
+    if (animate && !all) {
+      var cur = preSecEls[preStep];
+      if (cur) {
+        cur.classList.remove('hy-anim-r', 'hy-anim-l');
+        void cur.offsetWidth;
+        cur.classList.add(preDir < 0 ? 'hy-anim-l' : 'hy-anim-r');
+      }
+    }
+  }
+
+  function preGo(i, dir) {
+    if (preView !== 'step') return;
+    i = Math.max(0, Math.min(preSecEls.length - 1, i));
+    if (i === preStep) { preApplyState(false); return; }
+    preDir = (dir !== undefined) ? dir : (i > preStep ? 1 : -1);
+    preStep = i;
+    preApplyState(true);
+    var body = $('preBody'); if (body) body.scrollTop = 0;
+  }
+
+  function setPreView(mode, persist) {
+    preView = (mode === 'all') ? 'all' : 'step';
+    try { if (persist) localStorage.setItem(PRE_VIEW_KEY, preView); } catch (e) {}
+    if (preView === 'all') {
+      for (var i = 0; i < preSecEls.length; i++) if (preSecEls[i]) preSecEls[i].open = (i === preStep);
+      preApplyState(false);
+      var cur = preSecEls[preStep];
+      setTimeout(function () {
+        if (cur && cur.scrollIntoView) { try { cur.scrollIntoView({ behavior: wzReduce() ? 'auto' : 'smooth', block: 'start' }); } catch (e) {} }
+      }, 40);
+    } else {
+      preApplyState(false);
+      var body = $('preBody'); if (body) body.scrollTop = 0;
+    }
+    showToast(preView === 'all' ? '전체 보기 — 네 가지를 위아래로 한눈에' : '단계별 — 좌우로 한 단계씩');
+  }
+
   function openPreSheet(focusKey) {
     if (!preWrapEl) return;
     if (termOpen) closeTermSheet(false);
@@ -5450,6 +6173,16 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     if (s1) s1.open = false; if (s2) s2.open = false; if (s3) s3.open = false; if (s4) s4.open = false;
     var body = $('preBody');
     if (body) body.scrollTop = 0;
+    var savedView = 'step';
+    try { savedView = localStorage.getItem(PRE_VIEW_KEY) === 'all' ? 'all' : 'step'; } catch (e0) {}
+    preView = savedView;
+    var savedPreStep = 0;
+    try { savedPreStep = parseInt(localStorage.getItem('gf_pre_step'), 10); } catch (e0b) {}
+    if (!isFinite(savedPreStep) || savedPreStep < 0 || savedPreStep > 3) savedPreStep = 0;
+    var jumpStep = (focusKey === 'cause:tax' || focusKey === 'cause') ? 2 : savedPreStep;
+    preStep = jumpStep;
+    preDir = 1;
+    preApplyState(false);
     if (focusKey === 'cause:tax' || focusKey === 'cause') {
       if (s3) s3.open = true;
       if (focusKey === 'cause:tax') {
@@ -5463,9 +6196,47 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
       }, 80);
     } else {
       if (s1) s1.open = true;
+      if (body) body.scrollTop = 0;
     }
     if (preCloseEl) { try { preCloseEl.focus({ preventScroll: true }); } catch (e3) {} }
   }
+  if ($('prePrev')) $('prePrev').addEventListener('click', function () { preGo(preStep - 1, -1); });
+  if ($('preNext')) $('preNext').addEventListener('click', function () { preGo(preStep + 1, 1); });
+  if ($('preViewPill')) $('preViewPill').addEventListener('click', function () { setPreView(preView === 'all' ? 'step' : 'all', true); });
+  for (var _pbi = 0; _pbi < preStepBtns.length; _pbi++) {
+    preStepBtns[_pbi].addEventListener('click', function () {
+      var i = parseInt(this.getAttribute('data-prestep'), 10);
+      preGo(i, i < preStep ? -1 : 1);
+    });
+  }
+  if ($('preBody')) $('preBody').addEventListener('toggle', function (e) {
+    if (preView === 'step' && e.target && e.target.classList && e.target.classList.contains('pre-sec') && !e.target.open) e.target.open = true;
+  }, true);
+  /* 사전 점검 단계별 좌우 스와이프 (입력칸·가로 스크롤 영역 위 제외) */
+  (function () {
+    var body = $('preBody');
+    if (!body) return;
+    var preT = null;
+    body.addEventListener('touchstart', function (e) {
+      if (preView !== 'step' || !preOpenState) { preT = null; return; }
+      var tg = e.target;
+      if (tg && tg.closest && tg.closest('input:not([type="checkbox"]):not([type="radio"]),textarea,select,[contenteditable="true"]')) { preT = null; return; }
+      if (tg && hyIsHScroll(tg, body)) { preT = null; return; }
+      if (!e.touches || e.touches.length !== 1) { preT = null; return; }
+      preT = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+    body.addEventListener('touchend', function (e) {
+      if (!preT) return;
+      var t = preT; preT = null;
+      if (preView !== 'step' || !preOpenState) return;
+      var ch = e.changedTouches && e.changedTouches[0];
+      if (!ch) return;
+      var dx = ch.clientX - t.x, dy = ch.clientY - t.y;
+      if (Math.abs(dx) >= 55 && Math.abs(dx) >= Math.abs(dy) * 1.5) preGo(preStep + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    }, { passive: true });
+    body.addEventListener('touchcancel', function () { preT = null; }, { passive: true });
+  })();
+
   if (preCloseEl) preCloseEl.addEventListener('click', function () { closePreSheet(true); });
   if (preBackdropEl) preBackdropEl.addEventListener('click', function () { closePreSheet(true); });
   document.addEventListener('click', function (e) {
@@ -5563,6 +6334,9 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     var kind = b.getAttribute('data-tts') || '', root = null;
     if (kind === 'gcard') root = b.closest('.gcard');
     else if (kind === 'check') root = $('checkResult');
+    else if (kind === 'checkq') root = b.closest('.chk-q');
+    else if (kind === 'cmp') root = b.closest('.cmp-card');
+    else if (kind === 'help') root = b.closest('.sheet');
     else if (kind === 'cause') root = b.closest('.pre-cause-b');
     else if (kind === 'dcard') root = b.closest('.dcard');
     if (!root) return;
@@ -5580,11 +6354,1039 @@ html[data-fs="xl"] .pre-foot { padding-top: 6px; }
     }
   })();
 
+  /* ===================== 2027-01-03: 좌우(단계) + 위아래(전체 보기) 하이브리드 UX ===================== */
+  var FIND_VIEW_KEY = 'gf_view_find';
+  function hyGet(key, def) { try { var v = localStorage.getItem(key); return (v === 'all' || v === 'step') ? v : def; } catch (e) { return def; } }
+  function hySet(key, v) { try { localStorage.setItem(key, v); } catch (e) {} }
+  function hyTopH() { return (topnavEl ? topnavEl.getBoundingClientRect().height : 0); }
+  function hyIsHScroll(el, root) {
+    var p = el;
+    while (p && p !== root && p.nodeType === 1) {
+      var cs = null; try { cs = window.getComputedStyle(p); } catch (e) {}
+      if (cs && (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && p.scrollWidth > p.clientWidth + 2) return true;
+      p = p.parentNode;
+    }
+    return false;
+  }
+
+  /* ---------- 1. 공고 찾기: 단계별 ↔ 전체 보기 ---------- */
+  var findView = hyGet(FIND_VIEW_KEY, 'step');
+  var hyBooted = false;
+  function applyFindView(mode, persist, silent) {
+    findView = (mode === 'all') ? 'all' : 'step';
+    if (persist) hySet(FIND_VIEW_KEY, findView);
+    var all = (findView === 'all');
+    var pf = $('panelFind');
+    if (pf) pf.classList.toggle('find-all', all);
+    if (el.wzTrack) {
+      el.wzTrack.classList.toggle('is-all', all);
+      if (all) el.wzTrack.style.height = '';
+    }
+    var pill = $('wzViewPill');
+    if (pill) {
+      pill.textContent = all ? '단계별' : '전체 보기';
+      pill.setAttribute('aria-pressed', all ? 'true' : 'false');
+      pill.setAttribute('aria-label', all ? '단계별로 하나씩 보기 (좌우로 넘기기)' : '네 단계를 한 화면에 위아래로 모두 펼쳐 보기');
+    }
+    if (el.wzTipBtn) el.wzTipBtn.hidden = all ? true : !(HELP && HELP['tip.' + wzStep]);
+    if (!all && hyBooted) {
+      wzApply(wzStep);
+      window.requestAnimationFrame(function () { wzSize(); wzGo(wzStep, true); });
+    }
+    syncCta();
+    if (!silent) showToast(all ? '전체 보기 — 4단계를 위아래로 한눈에' : '단계별 — 좌우로 한 단계씩');
+  }
+  if ($('wzViewPill')) $('wzViewPill').addEventListener('click', function () {
+    applyFindView(findView === 'all' ? 'step' : 'all', true);
+  });
+
+  /* ---------- 4. 서류 도감: 한 장씩 좌우로 넘기기 (상세 포커스 모드) ---------- */
+  var docFocusId = null, docFocusDir = 1, docFocusPrev = null, docFocusOpener = null;
+  function docCardEl(id) { return document.querySelector('#panelDocs .dcard[data-doc="' + id + '"]'); }
+  function docFocusOrder() {
+    var out = [], cards = document.querySelectorAll('#sec1 .dcard[data-doc]');
+    for (var i = 0; i < cards.length; i++) if (!cards[i].hidden) out.push(cards[i].getAttribute('data-doc'));
+    if (!out.length) for (var j = 0; j < cards.length; j++) out.push(cards[j].getAttribute('data-doc'));
+    return out;
+  }
+  function docFocusUpdate() {
+    var ord = docFocusOrder(), idx = ord.indexOf(docFocusId), n = ord.length;
+    var pos = $('docFocusPos'); if (pos) pos.textContent = (idx + 1) + ' / ' + n;
+    var prev = $('docNavPrev'), next = $('docNavNext');
+    if (prev) {
+      prev.disabled = (idx <= 0);
+      var pn = $('docNavPrevN'); if (pn) pn.textContent = idx > 0 ? '(' + idx + '/' + n + ')' : '처음';
+      prev.setAttribute('aria-label', idx > 0 ? '이전 서류 (' + idx + '/' + n + ')' : '이전 서류 없음');
+    }
+    if (next) {
+      next.disabled = (idx >= n - 1);
+      var nn = $('docNavNextN'); if (nn) nn.textContent = (idx < n - 1) ? '(' + (idx + 2) + '/' + n + ')' : '마지막';
+      next.setAttribute('aria-label', (idx < n - 1) ? '다음 서류 (' + (idx + 2) + '/' + n + ')' : '다음 서류 없음');
+    }
+  }
+  function docFocusShow(id, dir) {
+    var ord = docFocusOrder();
+    var idx = ord.indexOf(id);
+    if (idx < 0) return;
+    var prevIdx = ord.indexOf(docFocusId);
+    docFocusDir = (dir !== undefined) ? dir : (idx >= prevIdx ? 1 : -1);
+    docFocusId = id;
+    var cards = document.querySelectorAll('#panelDocs .dcard[data-doc]');
+    for (var i = 0; i < cards.length; i++) cards[i].classList.toggle('is-focus', cards[i].getAttribute('data-doc') === id);
+    docFocusUpdate();
+    var card = docCardEl(id);
+    if (card) {
+      card.classList.remove('hy-zoom');
+      void card.offsetWidth;
+      card.classList.add('hy-zoom');
+    }
+    try { window.scrollTo(0, 0); } catch (e) { window.scrollTo(0, 0); }
+  }
+  function docFocusOpen(id) {
+    var ord0 = docFocusOrder();
+    if (ord0.indexOf(id) < 0) id = ord0[0] || 'biz';
+    if (!docFocusId) docFocusPrev = { y: (window.pageYOffset || document.documentElement.scrollTop || 0) };
+    if (preOpenState) closePreSheet(false);
+    if (termOpen) closeTermSheet(false);
+    if (helpOpen) closeHelpSheet(false);
+    if (tocOpen) closeTocSheet(false);
+    if (sheetOpen) { sheetOpen = false; var cw = $('chkWrap'); if (cw) cw.hidden = true; }
+    toggleSavePop(false);
+    var pd = $('panelDocs');
+    if (pd) pd.classList.add('is-docfocus');
+    document.body.classList.add('docs-focus');
+    var bar = $('docFocusBar'); if (bar) bar.hidden = false;
+    docFocusShow(id, 1);
+    measureTopnav();
+    syncCta();
+  }
+  function docFocusClose(refocus) {
+    if (!docFocusId && !document.body.classList.contains('docs-focus')) return;
+    docFocusId = null;
+    var pd = $('panelDocs'); if (pd) pd.classList.remove('is-docfocus');
+    document.body.classList.remove('docs-focus');
+    var cards = document.querySelectorAll('#panelDocs .dcard[data-doc]');
+    for (var i = 0; i < cards.length; i++) cards[i].classList.remove('is-focus', 'hy-anim-r', 'hy-anim-l', 'hy-zoom');
+    var bar = $('docFocusBar'); if (bar) bar.hidden = true;
+    var dn = $('docNav'); if (dn) dn.hidden = true;
+    var y = docFocusPrev ? docFocusPrev.y : null;
+    docFocusPrev = null;
+    measureTopnav();
+    if (y != null) { try { window.scrollTo(0, y); } catch (e) {} }
+    syncCta();
+    var op = docFocusOpener; docFocusOpener = null;
+    if (refocus && op && op.focus) { try { op.focus({ preventScroll: true }); } catch (e2) {} }
+  }
+  function docFocusGo(i, dir) {
+    if (!docFocusId) return;
+    var ord = docFocusOrder();
+    if (i < 0 || i >= ord.length) return;
+    docFocusShow(ord[i], dir);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-dopen]') : null;
+    if (!b) return;
+    e.preventDefault();
+    docFocusOpener = b;
+    docFocusOpen(b.getAttribute('data-dopen') || docFocusOrder()[0]);
+  });
+  if ($('docFocusBack')) $('docFocusBack').addEventListener('click', function () { docFocusClose(true); });
+  if ($('docNavPrev')) $('docNavPrev').addEventListener('click', function () { var i = docFocusOrder().indexOf(docFocusId); if (i > 0) docFocusGo(i - 1, -1); });
+  if ($('docNavNext')) $('docNavNext').addEventListener('click', function () { var ord = docFocusOrder(); var i = ord.indexOf(docFocusId); if (i < ord.length - 1) docFocusGo(i + 1, 1); });
+  /* 카드마다 '이 서류 한 장씩 크게 보기 →' 링크 추가 + 맨 위 진입 버튼 */
+  (function () {
+    var cards = document.querySelectorAll('#panelDocs .dcard[data-doc]');
+    for (var i = 0; i < cards.length; i++) {
+      var id = cards[i].getAttribute('data-doc');
+      var wrap = cards[i].querySelector('.dlinks2');
+      if (!wrap) { wrap = document.createElement('div'); wrap.className = 'dlinks2'; cards[i].appendChild(wrap); }
+      if (wrap.querySelector('[data-dopen]')) continue;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'ql dopen-btn'; b.setAttribute('data-dopen', id);
+      b.textContent = '이 서류 한 장씩 크게 보기 →';
+      wrap.appendChild(b);
+    }
+  })();
+  /* 서류 도감 상세 좌우 스와이프 (입력칸·가로 스크롤 영역 위 제외) */
+  (function () {
+    var pd = $('panelDocs');
+    if (!pd) return;
+    var docT = null;
+    pd.addEventListener('touchstart', function (e) {
+      if (!docFocusId || currentTab !== 'docs') { docT = null; return; }
+      var tg = e.target;
+      if (tg && tg.closest && tg.closest('input:not([type="checkbox"]):not([type="radio"]),textarea,select,[contenteditable="true"]')) { docT = null; return; }
+      if (tg && hyIsHScroll(tg, pd)) { docT = null; return; }
+      if (!e.touches || e.touches.length !== 1) { docT = null; return; }
+      docT = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+    pd.addEventListener('touchend', function (e) {
+      if (!docT) return;
+      var t = docT; docT = null;
+      if (!docFocusId || currentTab !== 'docs') return;
+      var ch = e.changedTouches && e.changedTouches[0];
+      if (!ch) return;
+      var dx = ch.clientX - t.x, dy = ch.clientY - t.y;
+      if (Math.abs(dx) >= 55 && Math.abs(dx) >= Math.abs(dy) * 1.5) {
+        var i = docFocusOrder().indexOf(docFocusId);
+        docFocusGo(i + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+    pd.addEventListener('touchcancel', function () { docT = null; }, { passive: true });
+  })();
+
+  /* ---------- 5. 상품 비교표: 2027 소진공 정책자금 5종 (한 장씩 ↔ 한눈에 표) ---------- */
+  var CMP_ITEMS = [
+    {
+      id: 'aero', cat: '대리대출', name: '일시적경영애로자금', when: '1/4(월) 10:00 오픈', tags: ['jan4'], preset: 'aero',
+      facts: [
+        ['한도', '최대 <b>7,000만 원</b>'],
+        ['기간', '<b>2년 거치 · 3년 분할</b>'],
+        ['금리', '정책자금 기준금리'],
+        ['대상', '최근 1기간 매출 <b>15%↓</b>'],
+        ['신청처', '은행 · 지역신보 (대리대출)'],
+        ['주의', '세금 체납 유예는 <b>직접대출만 예외</b>'],
+        ['꼭 챙길 것', '매출 15%↓ 추정자료 — 카드·현금영수증·세금계산서 합계표']
+      ],
+      mini: [['한도', '최대 7,000만 원'], ['기간', '2년 거치 · 3년 분할'], ['대상', '최근 1기간 매출 15%↓']]
+    },
+    {
+      id: 'hwan', cat: '대리대출', name: '대환대출', when: '1/4(월) 10:00 오픈', tags: ['jan4', 'refi'], preset: 'hwan',
+      facts: [
+        ['한도', '최대 <b>5,000만 원</b> · 합산 한도 차감 안내'],
+        ['기간·금리', '<b>10년</b> · <b>연 4.5% 고정</b>'],
+        ['대상', '신용점수 <b>NCB 919점↓</b>'],
+        ['조건', '<b>2025.12.31</b> 이전 받은 <b>연 7%↑</b> 고금리 · 은행 만기연장 애로 · 최근 3개월 성실상환'],
+        ['신청처', '취급은행 <b>12곳</b> · 100% 신용대출 (대리대출)'],
+        ['주의', '세금 체납 유예는 <b>직접대출만 예외</b>']
+      ],
+      mini: [['한도', '최대 5,000만 원'], ['금리·기간', '연 4.5% 고정 · 10년'], ['대상', 'NCB 919점↓ · 2025.12.31 이전 7%↑']]
+    },
+    {
+      id: 'direct', cat: '직접대출', name: '소진공 직접대출', when: '1/11(월) 오픈', tags: ['low'], preset: null,
+      facts: [
+        ['신청처', '소진공 <b>직접 신청</b> (직접대출)'],
+        ['작성 기한', '<b>24시간</b> — 정책우선도 평가 당일 자정'],
+        ['주의', '<b>부결·전액 포기 시 6개월</b> 재신청 제한'],
+        ['대상', '신용취약(<b>NCB 839점↓</b>) · 재도전특별자금(성실상환 <b>6회차↑</b>) · 일시적경영애로 직접(공고 <b>8가지 사유</b>) 등'],
+        ['세금 체납', '<b>체납 유예는 직접대출만 예외</b>']
+      ],
+      mini: [['오픈', '1/11(월)'], ['대상', 'NCB 839점↓ · 재도전 6회차↑'], ['주의', '부결·전액 포기 시 6개월 제한']]
+    },
+    {
+      id: 'growth', cat: '직접대출', name: '성장촉진자금', when: '1/26(화) 오픈', tags: [], preset: null,
+      facts: [
+        ['신청처', '소진공 직접대출'],
+        ['한도·금리', '세부 한도·금리·조건은 <b>공고문 원문 확인</b>'],
+        ['안내', '확인된 수치만 안내해요 — 공고문 원문에서 조건을 확인한 뒤 준비하세요.']
+      ],
+      mini: [['오픈', '1/26(화)'], ['한도·금리', '공고문 원문 확인']]
+    },
+    {
+      id: 'rate', cat: '이차보전', name: '소상공인 이차보전', when: '3월 중 예정 · 별도 공고', tags: [], preset: null,
+      facts: [
+        ['내용', '정부·지자체가 <b>은행 이자 일부</b> 지원'],
+        ['일정', '<b>3월 중</b> 별도 공고'],
+        ['금리·한도', '세부 금리·한도는 <b>3월 공고 후 업데이트</b> 안내']
+      ],
+      mini: [['예정', '3월 중 별도 공고'], ['내용', '은행 이자 일부 지원']]
+    }
+  ];
+  var CMP_FILTERS = { all: '전체', jan4: '1/4 먼저 열림', refi: '7%↑ 갈아타기', low: '점수 839↓ / 재도전' };
+  var cmpWrapEl = $('cmpWrap'), cmpBackdropEl = $('cmpBackdrop'), cmpCloseEl = $('cmpClose');
+  var cmpOpen = false, cmpView = 'step', cmpFilter = 'all', cmpStep = 0, cmpDir = 1, cmpOpener = null;
+
+  function cmpDeck() {
+    var a = [];
+    for (var i = 0; i < CMP_ITEMS.length; i++) if (cmpFilter === 'all' || CMP_ITEMS[i].tags.indexOf(cmpFilter) >= 0) a.push(i);
+    return a;
+  }
+  function cmpCardHTML(it) {
+    var rows = it.facts.map(function (f) { return '<div class="cmp-row"><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('');
+    return '<div class="cmp-card hy-anim-' + (cmpDir < 0 ? 'l' : 'r') + '" data-cmpcard="' + it.id + '">' +
+      '<div class="cmp-cardtop"><span class="cmp-cat">' + it.cat + '</span>' + ttsBtnHTML('cmp', '이 상품 설명 읽어주기') + '</div>' +
+      '<h4 class="cmp-name">' + it.name + '</h4>' +
+      '<p class="cmp-when"><span class="cmp-badge">' + it.when + '</span></p>' +
+      '<dl class="cmp-facts">' + rows + '</dl>' +
+      '<div class="cmp-acts">' +
+        '<button type="button" class="gj cmp-docsbtn" data-cmpdocs="' + it.id + '">필요 서류 보기 →</button>' +
+        '<a class="gj gj-2" href="https://ols.semas.or.kr" target="_blank" rel="noopener noreferrer">공식 공고 ↗</a>' +
+      '</div></div>';
+  }
+  function cmpMiniHTML(it, i) {
+    var m = it.mini.map(function (r) { return '<span class="cmp-mini-row"><em>' + r[0] + '</em> ' + r[1] + '</span>'; }).join('');
+    var active = (cmpFilter !== 'all');
+    var hit = (!active || it.tags.indexOf(cmpFilter) >= 0);
+    var mcls = !active ? '' : (hit ? ' is-hit' : ' is-off');
+    return '<button type="button" class="cmp-mini' + mcls + '" data-cmpopen="' + i + '">' +
+      '<span class="cmp-mini-head"><span class="cmp-cat">' + it.cat + '</span><span class="cmp-badge">' + it.when + '</span></span>' +
+      '<span class="cmp-mini-name">' + it.name + '</span>' +
+      '<span class="cmp-mini-rows">' + m + '</span>' +
+      '<span class="cmp-mini-go">자세히 보기 →</span></button>';
+  }
+  function cmpRender() {
+    var body = $('cmpBody'); if (!body) return;
+    var deck = cmpDeck(); if (!deck.length) deck = [0, 1, 2, 3, 4];
+    var cnt = $('cmpCount'), fill = $('cmpFill'), prog = $('cmpProg'), pill = $('cmpViewPill'), nav = $('cmpNav');
+    var chips = document.querySelectorAll('.cmp-chip');
+    for (var c = 0; c < chips.length; c++) {
+      var con = chips[c].getAttribute('data-cmpfilter') === cmpFilter;
+      chips[c].setAttribute('aria-pressed', con ? 'true' : 'false');
+      chips[c].classList.toggle('is-on', con);
+    }
+    var all = (cmpView === 'all');
+    if (pill) {
+      pill.textContent = all ? '한 장씩' : '한눈에 표';
+      pill.setAttribute('aria-pressed', all ? 'true' : 'false');
+      pill.setAttribute('aria-label', all ? '한 장씩 좌우로 넘기며 보기' : '5종을 한눈에 표로 비교하기');
+    }
+    body.classList.toggle('is-step', !all);
+    body.classList.toggle('is-all', all);
+    if (nav) nav.hidden = (all || deck.length < 2);
+    var h = '';
+    if (!all) {
+      if (cmpStep >= deck.length) cmpStep = deck.length - 1;
+      if (cmpStep < 0) cmpStep = 0;
+      var gi = deck[cmpStep], it = CMP_ITEMS[gi];
+      if (cnt) cnt.innerHTML = '상품 <b>' + (cmpStep + 1) + '</b> / ' + deck.length + (cmpFilter === 'all' ? '' : ' · <span class="cmp-fnote">' + CMP_FILTERS[cmpFilter] + '</span>');
+      if (fill) fill.style.width = Math.round(((cmpStep + 1) / deck.length) * 100) + '%';
+      if (prog) { prog.setAttribute('aria-valuemax', String(deck.length)); prog.setAttribute('aria-valuenow', String(cmpStep + 1)); }
+      h = cmpCardHTML(it);
+      var row = $('cmpStepRow'), prev = $('cmpPrev'), next = $('cmpNext'), lab = $('cmpNextLabel');
+      if (row) row.classList.toggle('no-prev', cmpStep === 0);
+      if (prev) prev.disabled = (cmpStep === 0);
+      if (next) {
+        next.disabled = (cmpStep >= deck.length - 1);
+        if (lab) lab.textContent = (cmpStep >= deck.length - 1) ? '마지막 상품' : '다음';
+        next.setAttribute('aria-label', (cmpStep >= deck.length - 1) ? '마지막 상품이에요' : ((cmpStep + 2) + '번째 상품으로'));
+      }
+    } else {
+      if (cnt) cnt.innerHTML = '5종 한눈에 비교' + (cmpFilter === 'all' ? '' : ' · <span class="cmp-fnote">' + CMP_FILTERS[cmpFilter] + ' 강조</span>');
+      if (fill) fill.style.width = '100%';
+      if (prog) { prog.setAttribute('aria-valuemax', '5'); prog.setAttribute('aria-valuenow', '5'); }
+      var order = [], i, j;
+      for (i = 0; i < CMP_ITEMS.length; i++) if (cmpFilter === 'all' || CMP_ITEMS[i].tags.indexOf(cmpFilter) >= 0) order.push(i);
+      for (j = 0; j < CMP_ITEMS.length; j++) if (order.indexOf(j) < 0) order.push(j);
+      h = '<p class="cmp-allhead">5종을 위아래로 비교해 보세요 · 카드를 누르면 한 장씩 자세히 봐요</p>';
+      for (var k = 0; k < order.length; k++) h += cmpMiniHTML(CMP_ITEMS[order[k]], order[k]);
+    }
+    body.innerHTML = h;
+    body.scrollTop = 0;
+    if (cmpView === 'step') { try { localStorage.setItem('gf_cmp_step', String(cmpStep)); } catch (eCS3) {} }
+  }
+  function cmpGo(i, dir) {
+    if (cmpView !== 'step') return;
+    var deck = cmpDeck(); if (!deck.length) return;
+    i = Math.max(0, Math.min(deck.length - 1, i));
+    if (i === cmpStep) return;
+    cmpDir = (dir !== undefined) ? dir : (i > cmpStep ? 1 : -1);
+    cmpStep = i;
+    cmpRender();
+  }
+  function openCmpSheet() {
+    if (!cmpWrapEl) return;
+    if (preOpenState) closePreSheet(false);
+    if (termOpen) closeTermSheet(false);
+    if (helpOpen) closeHelpSheet(false);
+    if (tocOpen) closeTocSheet(false);
+    if (sheetOpen) { sheetOpen = false; var cw = $('chkWrap'); if (cw) cw.hidden = true; }
+    toggleSavePop(false);
+    cmpOpener = document.activeElement;
+    cmpOpen = true;
+    cmpView = hyGet('gf_view_cmp', 'step');
+    var sf = ''; try { sf = localStorage.getItem('gf_cmp_filter') || ''; } catch (eC0) {}
+    cmpFilter = (sf === 'all' || sf === 'jan4' || sf === 'refi' || sf === 'low') ? sf : 'all';
+    var ss = 0; try { ss = parseInt(localStorage.getItem('gf_cmp_step'), 10); } catch (eC1) {}
+    if (!isFinite(ss) || ss < 0) ss = 0;
+    cmpStep = Math.min(ss, Math.max(0, cmpDeck().length - 1)); cmpDir = 1;
+    cmpRender();
+    cmpWrapEl.hidden = false;
+    syncBodyLock();
+    if (cmpCloseEl) { try { cmpCloseEl.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function closeCmpSheet(refocus) {
+    if (!cmpOpen) return;
+    cmpOpen = false;
+    if (cmpWrapEl) cmpWrapEl.hidden = true;
+    syncBodyLock();
+    var b = cmpOpener; cmpOpener = null;
+    if (refocus && b && b.focus) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var en = t.closest('[data-cmpentry]');
+    if (en) { e.preventDefault(); openCmpSheet(); return; }
+    var fl = t.closest('.cmp-chip[data-cmpfilter]');
+    if (fl) {
+      cmpFilter = fl.getAttribute('data-cmpfilter') || 'all';
+      cmpStep = 0;
+      hySet('gf_cmp_filter', cmpFilter);
+      try { localStorage.setItem('gf_cmp_step', '0'); } catch (eCF) {}
+      cmpRender();
+      var dk = cmpDeck();
+      var cbody = $('cmpBody');
+      if (cbody) { cbody.setAttribute('tabindex', '-1'); try { cbody.focus({ preventScroll: true }); } catch (eF) {} }
+      showToast(cmpFilter === 'all' ? '전체 5종' : CMP_FILTERS[cmpFilter] + ' — ' + dk.length + '종만 골라 보여요');
+      return;
+    }
+    var op = t.closest('[data-cmpopen]');
+    if (op) {
+      var gi = parseInt(op.getAttribute('data-cmpopen'), 10);
+      if (isNaN(gi) || !CMP_ITEMS[gi]) return;
+      if (cmpDeck().indexOf(gi) < 0) { cmpFilter = 'all'; hySet('gf_cmp_filter', 'all'); }
+      var deck = cmpDeck();
+      cmpView = 'step';
+      hySet('gf_view_cmp', 'step');
+      cmpDir = 1;
+      cmpStep = Math.max(0, deck.indexOf(gi));
+      cmpRender();
+      return;
+    }
+    var db = t.closest('[data-cmpdocs]');
+    if (db) {
+      e.preventDefault();
+      var did = db.getAttribute('data-cmpdocs'), item = null;
+      for (var i = 0; i < CMP_ITEMS.length; i++) if (CMP_ITEMS[i].id === did) item = CMP_ITEMS[i];
+      closeCmpSheet(false);
+      gfJump('needocs', '');
+      if (item && item.preset) setTimeout(function () { try { applyPreset(item.preset); } catch (err) {} }, 60);
+      return;
+    }
+  });
+  if ($('cmpViewPill')) $('cmpViewPill').addEventListener('click', function () {
+    cmpView = (cmpView === 'all') ? 'step' : 'all';
+    hySet('gf_view_cmp', cmpView);
+    if (cmpView === 'step') { var dk2 = cmpDeck(); if (cmpStep >= dk2.length) cmpStep = 0; }
+    cmpRender();
+    showToast(cmpView === 'all' ? '한눈에 표 — 5종을 위아래로 비교' : '한 장씩 — 좌우로 넘기며 보기');
+  });
+  if (cmpCloseEl) cmpCloseEl.addEventListener('click', function () { closeCmpSheet(true); });
+  if (cmpBackdropEl) cmpBackdropEl.addEventListener('click', function () { closeCmpSheet(true); });
+  if ($('cmpPrev')) $('cmpPrev').addEventListener('click', function () { cmpGo(cmpStep - 1, -1); });
+  if ($('cmpNext')) $('cmpNext').addEventListener('click', function () { cmpGo(cmpStep + 1, 1); });
+  /* 비교표 한 장씩 보기 좌우 스와이프 */
+  (function () {
+    var body = $('cmpBody'); if (!body) return;
+    var cmT = null;
+    body.addEventListener('touchstart', function (e) {
+      if (!cmpOpen || cmpView !== 'step') { cmT = null; return; }
+      var tg = e.target;
+      if (tg && tg.closest && tg.closest('input:not([type="checkbox"]):not([type="radio"]),textarea,select,[contenteditable="true"]')) { cmT = null; return; }
+      if (!e.touches || e.touches.length !== 1) { cmT = null; return; }
+      cmT = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+    body.addEventListener('touchend', function (e) {
+      if (!cmT) return; var t = cmT; cmT = null;
+      if (!cmpOpen || cmpView !== 'step') return;
+      var ch = e.changedTouches && e.changedTouches[0]; if (!ch) return;
+      var dx = ch.clientX - t.x, dy = ch.clientY - t.y;
+      if (Math.abs(dx) >= 55 && Math.abs(dx) >= Math.abs(dy) * 1.5) cmpGo(cmpStep + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    }, { passive: true });
+    body.addEventListener('touchcancel', function () { cmT = null; }, { passive: true });
+  })();
+
+  /* ---------- CTA / 탭 연동 ---------- */
+  var _ctaModeBase = ctaMode;
+  ctaMode = function () {
+    if (docFocusId && currentTab === 'docs') return 'none';
+    if (currentTab === 'find' && findView === 'all') return 'main';
+    return _ctaModeBase();
+  };
+  var _syncCtaBase = syncCta;
+  syncCta = function () {
+    _syncCtaBase();
+    var dn = $('docNav');
+    if (dn) dn.hidden = !(docFocusId && currentTab === 'docs');
+  };
+  var _setTabBase2 = setTab;
+  setTab = function (name, silent) {
+    if (name !== 'docs' && docFocusId) docFocusClose(false);
+    _setTabBase2(name, silent);
+    if (!silent) { try { localStorage.setItem('gf_last_tab', currentTab); } catch (eTL) {} }
+    if (currentTab === 'find' && hyBooted && findView === 'step') {
+      /* 숨겨 있던 동안 위치가 0으로 밀리지 않게 현재 단계에 다시 맞춤 */
+      try { wzSize(); wzGo(wzStep, true); } catch (eWF) {}
+    }
+    chkSyncCta();
+  };
+  var _closePreBase = closePreSheet;
+  closePreSheet = function (refocus) {
+    _closePreBase(refocus);
+  };
+  var _syncBodyLockBase = syncBodyLock;
+  syncBodyLock = function () {
+    _syncBodyLockBase();
+    if (cmpOpen || dcsOpen) document.body.classList.add('sheet-open');
+  };
+
+  /* ---------- PC 키보드 ←/→ (입력칸 포커스 제외) ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target;
+    if (t && t.closest && t.closest('input:not([type="checkbox"]):not([type="radio"]),textarea,select,[contenteditable="true"],[contenteditable=""]')) return;
+    if (t && t.closest && t.closest('#wzTrack')) return; /* 기존 위저드 핸들러가 처리 */
+    var dir = (e.key === 'ArrowRight') ? 1 : -1;
+    if (dcsOpen) return;
+    if (cmpOpen) {
+      if (cmpView === 'step') { e.preventDefault(); cmpGo(cmpStep + dir, dir); }
+      return;
+    }
+    if (preOpenState) {
+      if (preView === 'step') { e.preventDefault(); preGo(preStep + dir, dir); }
+      return;
+    }
+    if (termOpen || helpOpen || tocOpen || sheetOpen) return;
+    var sp = $('savePop'); if (sp && !sp.hidden) return;
+    if (currentTab === 'docs') {
+      if (docFocusId) { e.preventDefault(); docFocusGo(docFocusOrder().indexOf(docFocusId) + dir, dir); }
+      return;
+    }
+    if (currentTab === 'check') {
+      if (chkView === 'step') {
+        e.preventDefault();
+        clearTimeout(chkTimer); chkTimer = null;
+        chkReview = (dir < 0);
+        chkGo(chkStep + dir, dir);
+      }
+      return;
+    }
+    if (currentTab === 'find' && findView === 'step') {
+      e.preventDefault();
+      wzGo(wzStep + dir);
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (dcsOpen) { closeDocShortcut(true); return; }
+    if (cmpOpen) { closeCmpSheet(true); return; }
+    if (preOpenState || termOpen || helpOpen || tocOpen || sheetOpen) return;
+    if (docFocusId) docFocusClose(true);
+  });
+
+  /* ---------- 6) 선택 시 자동 다음 이동 (공고 찾기 1~4단계) ---------- */
+  var findAutoTimer = null, findReview = false;
+  var findPrev = { sido: '', sigungu: '', gu: '', industry: '', tenure: '', year: null };
+  function hyFindCancelAuto() { clearTimeout(findAutoTimer); findAutoTimer = null; }
+  function hyFindSyncPrev() {
+    findPrev.sido = el.sido.value; findPrev.sigungu = el.sigungu.value; findPrev.gu = el.gu.value;
+    findPrev.industry = el.industry.value; findPrev.tenure = el.tenure.value;
+    findPrev.year = CURRENT_YEAR + yearOffset;
+  }
+  function hyFindAuto(step, wasEmpty) {
+    if (findView !== 'step') return;                /* 전체 보기에서는 자동 넘김 없음 */
+    if (wzStep !== step) return;
+    if (findReview && !wasEmpty) return;             /* 이전으로 돌아와 기존 값 수정 중이면 방해 금지 */
+    clearTimeout(findAutoTimer);
+    findAutoTimer = setTimeout(function () {
+      findAutoTimer = null;
+      if (findView !== 'step' || wzStep !== step) return;
+      if (step >= WZ_NAMES.length - 1) {
+        /* 4단계 최종 선택 → 지시문(결과) 영역으로 부드러운 스크롤·포커스 */
+        el.promptCard.scrollIntoView({ behavior: wzReduce() ? 'auto' : 'smooth', block: 'start' });
+        try { el.promptBox.focus({ preventScroll: true }); } catch (err) { el.promptBox.focus(); }
+        return;
+      }
+      findReview = false;
+      wzGo(step + 1);
+    }, 290);
+  }
+  (function () {
+    /* 1단계: 기준 연도 단일 선택 + 예시로 채우기(프리셋) */
+    if (el.yearSeg) el.yearSeg.addEventListener('click', function (ev) {
+      var b = ev.target && ev.target.closest ? ev.target.closest('.seg-btn') : null;
+      if (!b) return;
+      var yv = CURRENT_YEAR + parseInt(b.getAttribute('data-offset'), 10);
+      var wasSame = (findPrev.year === yv);
+      findPrev.year = yv;
+      if (!wasSame) hyFindAuto(0, false);
+    });
+    if ($('exampleBtn')) $('exampleBtn').addEventListener('click', function () {
+      findPrev.sido = el.sido.value; findPrev.sigungu = el.sigungu.value; findPrev.gu = el.gu.value;
+      findPrev.industry = el.industry.value; findPrev.tenure = el.tenure.value;
+      hyFindAuto(0, true);
+    });
+    /* 2단계: 시·도 change */
+    el.sido.addEventListener('change', function () {
+      var nv = el.sido.value, wasEmpty = !findPrev.sido;
+      var changed = (nv !== findPrev.sido);
+      findPrev.sido = nv;
+      if (changed && nv) hyFindAuto(1, wasEmpty);
+    });
+    /* 3단계: 시·군·구 change + 주요 시·군 빠른 선택 칩 */
+    el.sigungu.addEventListener('change', function () {
+      var nv = el.sigungu.value.trim(), wasEmpty = !findPrev.sigungu;
+      var changed = (nv !== findPrev.sigungu);
+      findPrev.sigungu = nv;
+      if (changed && nv) hyFindAuto(2, wasEmpty);
+    });
+    el.gu.addEventListener('change', function () {
+      var nv = el.gu.value.trim(), wasEmpty = !findPrev.gu;
+      var changed = (nv !== findPrev.gu);
+      findPrev.gu = nv;
+      if (changed && nv && el.sigungu.value.trim()) hyFindAuto(2, wasEmpty);
+    });
+    if (el.chips) el.chips.addEventListener('click', function (ev) {
+      if (ev.target && ev.target.closest && ev.target.closest('.chip')) {
+        findPrev.sigungu = el.sigungu.value.trim(); findPrev.gu = el.gu.value.trim();
+        hyFindAuto(2, true);
+      }
+    });
+    /* 4단계: 업종·업력 모두 골라지면 결과(지시문)로 이동 — 직접 입력(기타) 중엔 넘기지 않음 */
+    function findStep4Check(wasEmpty) {
+      var ind = el.industry.value;
+      var hasInd = !!ind && ind !== '기타';
+      var hasTen = !!el.tenure.value;
+      if (hasInd && hasTen) hyFindAuto(3, wasEmpty);
+    }
+    el.industry.addEventListener('change', function () {
+      var nv = el.industry.value, wasEmpty = !findPrev.industry;
+      findPrev.industry = nv;
+      if (nv !== '기타') findStep4Check(wasEmpty);
+    });
+    el.tenure.addEventListener('change', function () {
+      var nv = el.tenure.value, wasEmpty = !findPrev.tenure;
+      findPrev.tenure = nv;
+      findStep4Check(wasEmpty);
+    });
+    el.industryText.addEventListener('change', function () { /* 텍스트 입력 중 자동 넘김 없음 */ });
+    /* 이전/다음/단계점: 수정 모드 표시 */
+    el.wzPrev.addEventListener('click', function () { findReview = true; hyFindCancelAuto(); });
+    el.wzNext.addEventListener('click', function () { findReview = false; hyFindCancelAuto(); });
+    if (el.wzProgHits) el.wzProgHits.addEventListener('click', function (ev) {
+      var hit = ev.target && ev.target.closest ? ev.target.closest('.prog-hit') : null;
+      if (!hit) return;
+      var to = parseInt(hit.getAttribute('data-step'), 10);
+      findReview = (to <= wzStep);
+      hyFindCancelAuto();
+    }, true);
+  })();
+
+  /* ---------- 7) 사전 점검 D-day 상황 칩 → 바로 아래 날짜 입력으로 포커스 ---------- */
+  document.addEventListener('click', function (e) {
+    var ch = e.target && e.target.closest ? e.target.closest('[data-ddsit]') : null;
+    if (!ch) return;
+    if (!preOpenState) return;
+    setTimeout(function () {
+      var inp = $('preDdayDate');
+      if (!inp) return;
+      try { inp.scrollIntoView({ behavior: wzReduce() ? 'auto' : 'smooth', block: 'center' }); } catch (e2) {}
+      try { inp.focus({ preventScroll: true }); } catch (e3) {}
+    }, 70);
+  });
+
+  /* ---------- 8) 다시 열면 이어하기 — 저장 상태 감지·배너·처음부터 ---------- */
+  function hyNum(key, def) { try { var v = parseInt(localStorage.getItem(key), 10); return isFinite(v) ? v : def; } catch (e) { return def; } }
+  function hySetNum(key, v) { try { localStorage.setItem(key, String(v)); } catch (e) {} }
+  var RESUME_KEEP = { gf_font_scale: 1, gf_theme_mode: 1 };
+  var RESUME_DATA_KEYS = ['gf_view_find', 'gf_view_check', 'gf_view_pre', 'gf_view_cmp', 'gf_find_step', 'gf_chk_step', 'gf_pre_step', 'gf_cmp_filter', 'gf_cmp_step', 'gf_doc_kind', 'gf_doc_preset', 'gf_last_tab'];
+  function hyHasSaved() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (!k) continue;
+        if (k.indexOf('grantfinder.') === 0) return true;
+        if (RESUME_DATA_KEYS.indexOf(k) >= 0) return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function hyShowResume() {
+    var bar = $('resumeBar'); if (!bar) return;
+    bar.hidden = false;
+    measureTopnav();
+  }
+  function hyHideResume() {
+    var bar = $('resumeBar'); if (!bar || bar.hidden) return;
+    bar.hidden = true;
+    measureTopnav();
+  }
+  var resumeArmTimer = null;
+  if ($('resumeReset')) $('resumeReset').addEventListener('click', function () {
+    var b = this;
+    if (b.getAttribute('data-arm') === '1') {
+      clearTimeout(resumeArmTimer);
+      try {
+        var del = [];
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (!k || RESUME_KEEP[k]) continue;
+          if (k.indexOf('grantfinder.') === 0 || RESUME_DATA_KEYS.indexOf(k) >= 0) del.push(k);
+        }
+        for (var j = 0; j < del.length; j++) localStorage.removeItem(del[j]);
+        sessionStorage.clear();
+      } catch (e) {}
+      hyHideResume();
+      try { location.reload(); } catch (e2) {}
+      return;
+    }
+    b.setAttribute('data-arm', '1');
+    b.classList.add('is-arm');
+    b.textContent = '정말 처음부터? 다시 누르기';
+    clearTimeout(resumeArmTimer);
+    resumeArmTimer = setTimeout(function () {
+      b.removeAttribute('data-arm');
+      b.classList.remove('is-arm');
+      b.textContent = '처음부터';
+    }, 3200);
+  });
+  if ($('resumeClose')) $('resumeClose').addEventListener('click', function () { hyHideResume(); });
+  /* 다른 곳을 한 번이라도 누르면 조용히 숨김 (1회 interaction) */
+  document.addEventListener('click', function (e) {
+    var bar = $('resumeBar');
+    if (!bar || bar.hidden) return;
+    if (e.target && e.target.closest && e.target.closest('#resumeBar')) return;
+    hyHideResume();
+  }, true);
+
+  /* 서류 도감 필터·프리셋 저장 (기존 applyPreset/onDocToggle 래핑) */
+  var _applyPresetBase = applyPreset;
+  applyPreset = function (key) { _applyPresetBase(key); hySet('gf_doc_preset', key); };
+  var _onDocToggleBase = onDocToggle;
+  onDocToggle = function (inp) { _onDocToggleBase(inp); hySet('gf_doc_preset', ''); };
+  if ($('presetClear')) $('presetClear').addEventListener('click', function () { hySet('gf_doc_preset', ''); });
+  eachNode(kindBtns, function (b) {
+    b.addEventListener('click', function () { hySet('gf_doc_kind', docKind); });
+  });
+
+  /* boot 뒤 1회 실행: 저장된 단계·필터·프리셋 복원 + 이어하기 배너 */
+  function hyBoot() {
+    hyBooted = true;
+    if (findView === 'step') {
+      var st = Math.max(0, Math.min(WZ_NAMES.length - 1, hyNum('gf_find_step', 0)));
+      wzApply(st); wzSize(); wzGo(st, true);
+    } else {
+      /* 전체 보기로 열렸어도 저장된 단계 번호는 기억해 둔다 (단계별 복귀 시 그 단계로) */
+      wzStep = Math.max(0, Math.min(WZ_NAMES.length - 1, hyNum('gf_find_step', 0)));
+    }
+    hyFindSyncPrev();
+    var dk = null; try { dk = localStorage.getItem('gf_doc_kind'); } catch (eD) {}
+    if (dk === 'auto' || dk === 'direct' || dk === 'all') {
+      docKind = dk;
+      eachNode(kindBtns, function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-kind') === dk ? 'true' : 'false'); });
+    }
+    var pk = null; try { pk = localStorage.getItem('gf_doc_preset'); } catch (eP) {}
+    if (pk && has(PRESETS, pk) && sameSet(checkedIds(), PRESETS[pk].docs)) applyPreset(pk);
+    applySearch();
+    refreshDocs();
+    hyUpdDocShortcut();
+    if (hyHasSaved()) hyShowResume();
+    measureTopnav();
+  }
+
+  /* ---------- 9) 서류 도감: 한글 ㄱㄴㄷ 정렬 + 발급 사이트별 숏컷 동선 ---------- */
+  var DOC_CIRCLE = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭'.split('');
+  function hyDocSortKey(card) {
+    var e = card.querySelector('.deasy'); if (!e) return '';
+    var cl = e.cloneNode(true);
+    var kill = cl.querySelectorAll('.dno, .dxmark, .tts-btn');
+    for (var k = 0; k < kill.length; k++) if (kill[k].parentNode) kill[k].parentNode.removeChild(kill[k]);
+    return (cl.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  function hySortDocs() {
+    function sortList(listId) {
+      var list = document.getElementById(listId); if (!list) return;
+      var cards = [];
+      for (var c = 0; c < list.children.length; c++) if (list.children[c].classList && list.children[c].classList.contains('dcard')) cards.push(list.children[c]);
+      cards.sort(function (a, b) { return hyDocSortKey(a).localeCompare(hyDocSortKey(b), 'ko'); });
+      for (var i = 0; i < cards.length; i++) list.appendChild(cards[i]);
+    }
+    sortList('docListBasic');
+    sortList('docListExtra');
+    var nos = document.querySelectorAll('#docListBasic .dcard[data-doc] .dno, #docListExtra .dcard[data-doc] .dno');
+    for (var i = 0; i < nos.length && i < DOC_CIRCLE.length; i++) nos[i].textContent = DOC_CIRCLE[i];
+    sortList('docListX');
+  }
+  var DOC_SITE = { biz: 'hometax', idcard: 'direct', ntax: 'hometax', ltax: 'wetax', res: 'gov24', vat: 'hometax', staff: 'insure', fam: 'family', seal: 'gov24', lease: 'direct', lic: 'gov24', bank: 'direct', corp: 'iros', fs: 'hometax' };
+  var DOC_SITE_GROUPS = [
+    { id: 'hometax', label: '홈택스', links: [['홈택스 열기 ↗', 'https://www.hometax.go.kr']], tip: '사업자등록증명 · 부가가치세과세표준증명 · 표준재무제표증명 · 국세납세증명서' },
+    { id: 'gov24', label: '정부24', links: [['정부24 열기 ↗', 'https://www.gov.kr']], tip: '주민등록표 등·초본 · 지방세납세증명서 · 인감 · 영업신고' },
+    { id: 'wetax', label: '위택스', links: [['위택스 열기 ↗', 'https://www.wetax.go.kr']], tip: '지방세 납부 · 납세증명' },
+    { id: 'iros', label: '인터넷등기소', links: [['인터넷등기소 열기 ↗', 'https://www.iros.go.kr']], tip: '등기사항전부증명서 = 발급용 · 말소사항 포함 1,400원' },
+    { id: 'insure', label: '4대보험', links: [['4대사회보험 열기 ↗', 'https://www.4insure.or.kr'], ['국민건강보험 열기 ↗', 'https://www.nhis.or.kr']], tip: '자격득실확인서 · 가입자 명부 · 완납증명서' },
+    { id: 'family', label: '전자가족관계', links: [['전자가족관계 열기 ↗', 'https://efamily.scourt.go.kr']], tip: '가족관계 · 혼인관계 증명서' },
+    { id: 'direct', label: '직접 준비', links: [], tip: '휴대폰 카메라로 촬영하거나 스캔 앱으로 PDF로 저장해 두세요.' }
+  ];
+  var dcsOpen = false, dcsOpener = null, dcsWrapEl = $('docShortcutWrap'), dcsBackdropEl = $('docShortcutBackdrop'), dcsCloseEl = $('docShortcutClose');
+  function hyDocName(id) {
+    var c = docCardEl(id);
+    if (c) {
+      var e = c.querySelector('.deasy');
+      if (e) {
+        var cl = e.cloneNode(true);
+        var kill = cl.querySelectorAll('.dno, .dxmark, .tts-btn, button');
+        for (var k = 0; k < kill.length; k++) if (kill[k].parentNode) kill[k].parentNode.removeChild(kill[k]);
+        return (cl.textContent || '').replace(/\s+/g, ' ').trim();
+      }
+    }
+    return (DOC_INFO && DOC_INFO[id]) ? DOC_INFO[id].label : id;
+  }
+  function hyDocKindOf(id) { var c = docCardEl(id); return c ? (c.getAttribute('data-kind') || 'direct') : 'direct'; }
+  function hyCheckedInOrder() {
+    /* 필터/검색과 무관하게 화면 ㄱㄴㄷ 순서(DOM 순)의 체크된 서류 전부 */
+    var cards = document.querySelectorAll('#sec1 .dcard[data-doc]'), ids = [];
+    for (var i = 0; i < cards.length; i++) { var id = cards[i].getAttribute('data-doc'); if (checked[id]) ids.push(id); }
+    return ids;
+  }
+  function hyRenderShortcut() {
+    var body = $('docShortcutBody'); if (!body) return;
+    var ids = hyCheckedInOrder();
+    var h = '';
+    if (!ids.length) {
+      var dsub0 = $('docShortcutSub');
+      if (dsub0) dsub0.textContent = '체크한 서류를 사이트별로 묶었어요 — 한 번 로그인으로 끝내세요!';
+      h = '<p class="dcs-empty">아직 체크한 서류가 없어요. 서류를 체크하면 발급 사이트별로 묶어 드려요.</p>';
+    } else {
+      var dsub = $('docShortcutSub');
+      if (dsub) dsub.innerHTML = '체크한 <b>' + ids.length + '장</b>을 발급 사이트별로 묶었어요 — 한 번 로그인으로 끝내세요!';
+      /* 자동 확인 별도 분리 안내 */
+      var autos = [];
+      for (var a = 0; a < ids.length; a++) if (hyDocKindOf(ids[a]) === 'auto') autos.push(ids[a]);
+      if (autos.length) {
+        h += '<section class="dcs-auto" data-dcsgrp="auto">' +
+          '<div class="dcs-auto-h">자동 확인 (공공 마이데이터) <span class="dcs-cnt">' + autos.length + '</span></div>' +
+          '<p class="dcs-auto-t">소진공 동의하면 자동 확인! 따로 안 떼셔도 돼요.</p>' +
+          '<p class="dcs-auto-s">조회 실패 · 정보 불일치 · 은행/지역신보 창구에서 요구할 때만 아래 사이트에서 PDF로 보완하세요.</p>' +
+          '</section>';
+      }
+      for (var g = 0; g < DOC_SITE_GROUPS.length; g++) {
+        var grp = DOC_SITE_GROUPS[g], items = [];
+        for (var j = 0; j < ids.length; j++) if (DOC_SITE[ids[j]] === grp.id) items.push(ids[j]);
+        if (!items.length) continue;
+        h += '<section class="dcs-grp" data-dcsgrp="' + grp.id + '">';
+        h += '<div class="dcs-grp-h"><h4 class="dcs-grp-t">' + grp.label + ' <span class="dcs-cnt">' + items.length + '</span></h4>';
+        for (var l = 0; l < grp.links.length; l++) h += '<a class="dcs-link" href="' + grp.links[l][1] + '" target="_blank" rel="noopener noreferrer">' + grp.links[l][0] + '</a>';
+        h += '</div>';
+        h += '<ul class="dcs-list">' + items.map(function (x) {
+          return '<li>' + hyDocName(x) + (hyDocKindOf(x) === 'auto' ? ' <span class="dcs-tag">자동 확인</span>' : '') + '</li>';
+        }).join('') + '</ul>';
+        if (grp.tip) h += '<p class="dcs-tip">' + grp.tip + '</p>';
+        h += '</section>';
+      }
+    }
+    body.innerHTML = h;
+    body.scrollTop = 0;
+  }
+  function hyUpdDocShortcut() {
+    var card = $('docShortcutCard'), n = $('docShortcutN');
+    var cnt = checkedIds().length;
+    if (n) n.textContent = String(cnt);
+    if (card) card.hidden = (cnt === 0);
+  }
+  function openDocShortcut() {
+    if (!dcsWrapEl) return;
+    if (preOpenState) closePreSheet(false);
+    if (cmpOpen) closeCmpSheet(false);
+    if (termOpen) closeTermSheet(false);
+    if (helpOpen) closeHelpSheet(false);
+    if (tocOpen) closeTocSheet(false);
+    if (sheetOpen) { sheetOpen = false; var cw = $('chkWrap'); if (cw) cw.hidden = true; }
+    toggleSavePop(false);
+    dcsOpener = document.activeElement;
+    dcsOpen = true;
+    hyRenderShortcut();
+    dcsWrapEl.hidden = false;
+    syncBodyLock();
+    if (dcsCloseEl) { try { dcsCloseEl.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  function closeDocShortcut(refocus) {
+    if (!dcsOpen) return;
+    dcsOpen = false;
+    if (dcsWrapEl) dcsWrapEl.hidden = true;
+    syncBodyLock();
+    var b = dcsOpener; dcsOpener = null;
+    if (refocus && b && b.focus) { try { b.focus({ preventScroll: true }); } catch (e) {} }
+  }
+  if ($('docShortcutBtn')) $('docShortcutBtn').addEventListener('click', openDocShortcut);
+  if (dcsCloseEl) dcsCloseEl.addEventListener('click', function () { closeDocShortcut(true); });
+  if (dcsBackdropEl) dcsBackdropEl.addEventListener('click', function () { closeDocShortcut(true); });
+  var _updateSummaryBase = updateSummary;
+  updateSummary = function () { _updateSummaryBase(); hyUpdDocShortcut(); };
+  hySortDocs();
+
+  /* ---------- 10) '보기' 큰 글씨 팝업 + 치명 경고 배지 ---------- */
+  var DOC_CRIT = {
+    idcard: '유효기간 확인 · 여권은 여권정보증명서 함께 동봉',
+    ntax: '1건이라도 밀리면 탈락! (홈택스에서 확인)',
+    ltax: '1건이라도 밀리면 탈락! (위택스·정부24 확인)',
+    res: '주민번호 뒷자리 대표자 본인만 표시 · 제3자 가림',
+    seal: '온라인 불가 · 주민센터 방문만 (인감 600원 / 본인서명 무료)',
+    lease: '자가 건물이면 등기부등본 제출용 1,400원으로 대신',
+    lic: '잃어버렸을 때만 · 온라인 2,000원',
+    corp: '발급용 1,400원 / 열람용 1,100원 불인정',
+    fs: '간편장부면 이 서류 대신 부가세 신고 매출 증명서'
+  };
+  function hyApplyCrit() {
+    var cards = document.querySelectorAll('#panelDocs .dcard[data-doc]');
+    for (var i = 0; i < cards.length; i++) {
+      var id = cards[i].getAttribute('data-doc');
+      if (!DOC_CRIT[id] || cards[i].querySelector('.dcrit')) continue;
+      var db = cards[i].querySelector('.dbody'); if (!db) continue;
+      var el = document.createElement('p'); el.className = 'dcrit';
+      el.innerHTML = '<span aria-hidden="true">⚠️</span><span>' + DOC_CRIT[id] + '</span>';
+      db.insertBefore(el, db.firstChild);
+    }
+  }
+  var HV_EXTRA = null, hvSeq = null, hvIdx = 0;
+  var HV_FREE_SEQ = ['free.credit4u', 'free.payinfo', 'free.nice'];
+  var HV_CAUSE_LINK = {
+    tax: ['홈택스 열기 ↗', 'https://www.hometax.go.kr'],
+    overdue: ['크레딧포유 열기 ↗', 'https://www.credit4u.or.kr'],
+    low: ['NICE지키미 열기 ↗', 'https://www.credit.co.kr'],
+    seize: ['인터넷등기소 열기 ↗', 'https://www.iros.go.kr'],
+    again: ['소진공 공고문 열기 ↗', 'https://ols.semas.or.kr'],
+    five: ['소진공 공고문 열기 ↗', 'https://ols.semas.or.kr']
+  };
+  var HV_Q_LINK = {
+    workers: ['4대사회보험 열기 ↗', 'https://www.4insure.or.kr'],
+    bizno: ['정부24 열기 ↗', 'https://www.gov.kr'],
+    taxdue: ['홈택스 열기 ↗', 'https://www.hometax.go.kr'],
+    exclude: ['소진공 공고문 열기 ↗', 'https://ols.semas.or.kr'],
+    hwan: ['소진공 공고문 열기 ↗', 'https://ols.semas.or.kr'],
+    aero_d: ['소진공 공고문 열기 ↗', 'https://ols.semas.or.kr'],
+    aero_j: ['소진공 공고문 열기 ↗', 'https://ols.semas.or.kr']
+  };
+  function hvBuildExtra() {
+    if (HV_EXTRA) return;
+    HV_EXTRA = {};
+    for (var i = 0; i < CHECK_Q.length; i++) {
+      var q = CHECK_Q[i], lk = HV_Q_LINK[q.id];
+      var h = '<p>' + q.s + '</p>';
+      if (q.help && HELP[q.help] && HELP[q.help].html) h += HELP[q.help].html;
+      h += '<p><b>네</b> — ' + ((q.id === 'hwan' || q.id === 'aero_d' || q.id === 'aero_j') ? '해당되면 이 자금을 추천해 드려요.' : '이 관문은 통과예요.') + '</p>';
+      if (q.no) h += '<p><b>아니오일 때</b> — ' + q.no + '</p>';
+      if (q.unk) h += '<p><b>잘 모를 때</b> — ' + q.unk + '</p>';
+      if (q.id === 'taxdue') h += '<p><b>⚠️ 5만 원짜리 자동차세·주민세 1건으로도 탈락!</b> 국세는 홈택스, 지방세는 위택스에서 꼭 확인하세요.</p>';
+      HV_EXTRA['q.' + q.id] = { cat: '나도 될까? · ' + (i + 1) + '번 질문', title: q.t, html: h, link: lk ? { label: lk[0], href: lk[1] } : null };
+    }
+    for (var j = 0; j < PRE_CAUSES.length; j++) {
+      var c = PRE_CAUSES[j], cl = HV_CAUSE_LINK[c.id];
+      var steps = '';
+      for (var sj = 0; sj < c.steps.length; sj++) steps += '<li>' + c.steps[sj] + '</li>';
+      var hh = (c.warn ? '<p><b>⚠️ ' + c.warn + '</b></p>' : '') +
+        '<p><b>이렇게 하면 풀려요 — 체크 순서</b></p><ol>' + steps + '</ol>' + (c.extra || '');
+      HV_EXTRA['cause.' + c.id] = { cat: '사전 점검 · 결격사유 ' + c.n, title: c.t, html: hh, link: cl ? { label: cl[0], href: cl[1] } : null };
+    }
+    HV_EXTRA['free.credit4u'] = { cat: '사전 점검 · 무료 조회', title: '한국신용정보원 크레딧포유', html: '<p>은행·카드·저축은행·보험·<b>대부업 대출</b> + <b>채무보증</b> + <b>연체</b> + <b>공공정보</b> + <b>통신채무</b>까지 한 번에 열람 · PDF 발급</p><p><b>⚠️ 조회해도 점수 0점 하락!</b></p><p>인터넷이 어려우면 <b>ARS 1544-6640</b> — 전화로 음성 안내를 들을 수 있어요.</p>', link: { label: '크레딧포유 열기 ↗', href: 'https://www.credit4u.or.kr' } };
+    HV_EXTRA['free.payinfo'] = { cat: '사전 점검 · 무료 조회', title: '금융결제원 어카운트인포', html: '<p>계좌·자동이체·대출을 한 번에 대조하는 무료 서비스예요.</p><p><b>⚠️ 방금 받은 대출은 최대 5영업일 시차 · 대부업 대출은 안 나와요!</b></p>', link: { label: '어카운트인포 열기 ↗', href: 'https://www.payinfo.or.kr' } };
+    HV_EXTRA['free.nice'] = { cat: '사전 점검 · 무료 조회', title: 'NICE지키미 · 올크레딧', html: '<p>각 연 3회(4개월마다) 무료 — <b>소진공 NCB = NICE 점수</b>!</p><p><b>신용점수 조회 자체는 점수에 영향 0이에요.</b></p>', link: { label: 'NICE지키미 열기 ↗', href: 'https://www.credit.co.kr' } };
+  }
+  function hvSeqFor(grp) {
+    if (grp === 'docs') {
+      var out = [], bs = document.querySelectorAll('#panelDocs .hy-view[data-viewgrp="docs"]');
+      for (var i = 0; i < bs.length; i++) out.push(bs[i].getAttribute('data-help'));
+      return out;
+    }
+    if (grp === 'check') { var a = []; for (var j = 0; j < CHECK_Q.length; j++) a.push('q.' + CHECK_Q[j].id); return a; }
+    if (grp === 'causes') { var b = []; for (var k = 0; k < PRE_CAUSES.length; k++) b.push('cause.' + PRE_CAUSES[k].id); return b; }
+    if (grp === 'free') return HV_FREE_SEQ.slice();
+    return null;
+  }
+  function hvLinkFor(key) {
+    if (key.indexOf('step.') === 0) {
+      var id = key.slice(5);
+      var card = document.querySelector('.dcard[data-doc="' + id + '"]') || document.querySelector('.xcard[data-xdoc="' + id + '"]');
+      if (card) { var a = card.querySelector('.dlink[href^="https://"]'); if (a) return { label: '공식 사이트 열기 ↗', href: a.getAttribute('href') }; }
+    }
+    return null;
+  }
+  hvBuildExtra();
+  openHelpSheet = function (key, opener, hvKeep) {
+    hvBuildExtra();
+    var d = HELP[key] || HV_EXTRA[key];
+    if (!d || !helpWrapEl) return;
+    if (!hvKeep) {
+      var grp = (opener && opener.getAttribute) ? opener.getAttribute('data-viewgrp') : null;
+      if (!grp) grp = (key.indexOf('q.') === 0) ? 'check' : (key.indexOf('cause.') === 0) ? 'causes' : (key.indexOf('free.') === 0) ? 'free' : (key.indexOf('step.') === 0) ? 'docs' : null;
+      hvSeq = grp ? hvSeqFor(grp) : null;
+      hvIdx = hvSeq ? hvSeq.indexOf(key) : -1;
+      if (hvIdx < 0) hvSeq = null;
+    }
+    /* 사전 점검·비교표·숏컷 시트 위에서 열면 그 시트는 그대로 두고 팝업만 위에 띄운다 (닫으면 원래 자리로) */
+    if (sheetOpen) { sheetOpen = false; var cw2 = $('chkWrap'); if (cw2) cw2.hidden = true; }
+    toggleSavePop(false);
+    helpOpener = opener || document.activeElement;
+    if (helpCatEl) helpCatEl.textContent = d.cat || '설명';
+    if (helpTitleEl) helpTitleEl.textContent = d.title || '';
+    if (helpBodyEl) {
+      var bh = d.html || '';
+      if (key.indexOf('step.') === 0) {
+        /* 접어 둔 상세 정보(치명 경고·발급처·수수료·유효기간·배지)를 팝업에 그대로 담아 둔다 */
+        var cid = key.slice(5);
+        var card2 = document.querySelector('.dcard[data-doc="' + cid + '"]') || document.querySelector('.xcard[data-xdoc="' + cid + '"]');
+        if (card2) {
+          var picks = card2.querySelectorAll('.dcrit, .dmeta, .dbadge, .dnote');
+          if (picks.length) {
+            var box = document.createElement('div'); box.className = 'hv-extra';
+            for (var pi = 0; pi < picks.length; pi++) { var cl2 = picks[pi].cloneNode(true); cl2.removeAttribute('hidden'); box.appendChild(cl2); }
+            bh += box.outerHTML;
+          }
+        }
+      }
+      helpBodyEl.innerHTML = bh; helpBodyEl.scrollTop = 0;
+    }
+    var linkEl = $('helpLink'), lk = d.link || hvLinkFor(key);
+    if (linkEl) {
+      if (lk) { linkEl.hidden = false; linkEl.href = lk.href; linkEl.textContent = lk.label; }
+      else { linkEl.hidden = true; linkEl.removeAttribute('href'); }
+    }
+    if ($('helpTools')) $('helpTools').hidden = false;
+    var nav = $('helpNav');
+    if (nav) {
+      if (hvSeq && hvSeq.length > 1) {
+        nav.hidden = false;
+        $('helpPos').textContent = (hvIdx + 1) + ' / ' + hvSeq.length;
+        $('helpPrev').disabled = (hvIdx <= 0);
+        $('helpNext').disabled = (hvIdx >= hvSeq.length - 1);
+      } else nav.hidden = true;
+    }
+    helpOpen = true;
+    helpWrapEl.hidden = false;
+    syncBodyLock();
+    if (helpCloseEl) { try { helpCloseEl.focus({ preventScroll: true }); } catch (e) {} }
+  };
+  var _closeHelpBase = closeHelpSheet;
+  closeHelpSheet = function (refocus) { hvSeq = null; _closeHelpBase(refocus); };
+  function hvGo(d) {
+    if (!helpOpen || !hvSeq) return;
+    var n = hvIdx + d;
+    if (n < 0 || n >= hvSeq.length) return;
+    hvIdx = n;
+    openHelpSheet(hvSeq[hvIdx], null, true);
+  }
+  if ($('helpPrev')) $('helpPrev').addEventListener('click', function () { hvGo(-1); });
+  if ($('helpNext')) $('helpNext').addEventListener('click', function () { hvGo(1); });
+  document.addEventListener('click', function (e) {
+    var v = e.target && e.target.closest ? e.target.closest('.hy-view') : null;
+    if (v && v.closest('summary')) e.preventDefault();   /* summary 안 [보기]는 details 토글 대신 팝업만 */
+  });
+  document.addEventListener('keydown', function (e) {
+    if (!helpOpen || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+    e.preventDefault();
+    hvGo(e.key === 'ArrowRight' ? 1 : -1);
+  });
+  /* Esc: 아래 시트(사전 점검 등)는 그대로 두고 [보기] 팝업만 먼저 닫는다 */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !helpOpen) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closeHelpSheet(true);
+  }, true);
+  hyApplyCrit();
+
+  /* ---------- 하이브리드 초기화 ---------- */
+  chkView = hyGet(CHK_VIEW_KEY, 'step');
+  chkStep = Math.max(0, Math.min(CHECK_Q.length, hyNum('gf_chk_step', chkFirstOpenIdx())));
+  if (currentTab === 'check') renderCheck();
+  else chkSyncCta();
+  applyFindView(findView, false, true);
+
   /* ---------- boot ---------- */
   restore();
   renderAll(true);
   setupWizard();
   if (currentTab === 'check' && $('checkList') && !$('checkList').children.length) renderCheck();
+  hyBoot();
 })();
 </script>
 </body>
